@@ -1,0 +1,264 @@
+/* ============================================================================
+ * STYLESHEET UTAMA - APLIKASI SILSILAH KELUARGA BESAR
+ * ========================================================================== */
+:root {
+  --brand-primary: #1b4965;
+  --brand-secondary: #2d6a4f;
+  --brand-accent: #ca6702;
+  --bg-soft: #f4f7f9;
+  --card-male: #e8f3fb;
+  --border-male: #3b82c4;
+  --card-female: #fdf0f5;
+  --border-female: #d65a8a;
+  --line-color: #94a3b8;
+}
+
+body {
+  background-color: var(--bg-soft);
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  color: #1e293b;
+}
+
+.navbar-brand-custom {
+  background: linear-gradient(135deg, var(--brand-primary), #123347);
+}
+
+/* --- FAMILY TREE VISUALIZER --- */
+.tree-viewport {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: auto;
+  min-height: 520px;
+  max-height: 75vh;
+  padding: 2rem;
+  position: relative;
+  background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.tree-canvas {
+  display: inline-block;
+  min-width: 100%;
+  transform-origin: top center;
+  transition: transform 0.2s ease;
+}
+
+.tree ul {
+  padding-top: 24px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+
+.tree li {
+  list-style-type: none;
+  text-align: center;
+  position: relative;
+  padding: 24px 10px 0 10px;
+}
+
+.tree li::before,
+.tree li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  border-top: 2px solid var(--line-color);
+  width: 50%;
+  height: 24px;
+}
+
+.tree li::after {
+  right: auto;
+  left: 50%;
+  border-left: 2px solid var(--line-color);
+}
+
+.tree li:only-child::after,
+.tree li:only-child::before {
+  display: none;
+}
+
+.tree li:only-child {
+  padding-top: 0;
+}
+
+.tree li:first-child::before,
+.tree li:last-child::after {
+  border: 0 none;
+}
+
+.tree li:last-child::before {
+  border-right: 2px solid var(--line-color);
+  border-radius: 0 6px 0 0;
+}
+
+.tree li:first-child::after {
+  border-radius: 6px 0 0 0;
+}
+
+.tree ul ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  border-left: 2px solid var(--line-color);
+  width: 0;
+  height: 24px;
+}
+
+.couple-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+}
+
+.marriage-connector {
+  color: #e11d48;
+  font-size: 0.9rem;
+  padding: 0 2px;
+}
+
+.person-card {
+  width: 175px;
+  text-align: left;
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border: 2px solid #cbd5e1;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.person-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+}
+
+.person-card.male {
+  background: var(--card-male);
+  border-color: var(--border-male);
+}
+
+.person-card.female {
+  background: var(--card-female);
+  border-color: var(--border-female);
+}
+
+.person-card.deceased {
+  opacity: 0.88;
+  border-style: dashed;
+}
+
+.person-card.highlight {
+  outline: 3px solid #f59e0b;
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.25);
+}
+
+.person-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.person-name {
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.25;
+  color: #0f172a;
+}
+
+.person-meta {
+  font-size: 0.74rem;
+  color: #475569;
+}
+
+/* --- ADMIN SIDEBAR & CARDS --- */
+.admin-sidebar {
+  min-height: calc(100vh - 56px);
+  background: #0f293a;
+  color: #e2e8f0;
+}
+
+.admin-sidebar .nav-link {
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 4px;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.admin-sidebar .nav-link.active {
+  background: #1d6f96;
+  color: #fff;
+  font-weight: 600;
+}
+
+.stat-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  transition: transform 0.15s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+}
+
+.table-clean th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #475569;
+  background-color: #f8fafc;
+  white-space: nowrap;
+}
+
+.table-clean td {
+  vertical-align: middle;
+  font-size: 0.88rem;
+}
+
+.badge-deleted {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(2px);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.loading-overlay.show {
+  display: flex;
+}
