@@ -56,6 +56,12 @@ const Api = (() => {
       body: JSON.stringify({ action, token: getToken(), ...payload })
     });
     const json = await res.json();
+    if (json.status === 'unauthorized') {
+      clearSession();
+      const err = new Error(json.message || 'Sesi Anda telah berakhir. Silakan login kembali.');
+      err.code = 'UNAUTHORIZED';
+      throw err;
+    }
     if (json.status === 'error') throw new Error(json.message || 'Terjadi kesalahan server.');
     return json;
   }
@@ -117,6 +123,16 @@ const Api = (() => {
     return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
+  function normalizeImageUrl(url) {
+    if (!url) return '';
+    const str = String(url).trim();
+    const matchFile = str.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (matchFile) return `https://lh3.googleusercontent.com/d/${matchFile[1]}=w400`;
+    const matchOpen = str.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+    if (matchOpen) return `https://lh3.googleusercontent.com/d/${matchOpen[1]}=w400`;
+    return str;
+  }
+
   // Data demo lokal jika API_URL belum diisi pengguna
   function getDemoBundle() {
     return {
@@ -127,7 +143,7 @@ const Api = (() => {
         root_anggota_id: 'ANG-001',
         izinkan_akses_publik: 'TRUE',
         tampilkan_kontak_ke_anggota: 'TRUE',
-        versi_skema: '1.0.0'
+        versi_skema: '1.1.0'
       },
       data: {
         anggota: [
@@ -169,6 +185,7 @@ const Api = (() => {
     showToast,
     escapeHtml,
     formatDateId,
+    normalizeImageUrl,
     getDemoBundle
   };
 })();
