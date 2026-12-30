@@ -51,6 +51,18 @@
     <strong>Mode Demo Aktif:</strong> Anda belum mengisi <code>API_URL</code> pada file <code>js/config.js</code>. Data yang tampil saat ini adalah data simulasi lokal.
   </div>
 
+  <!-- Error Screen -->
+  <div id="errorScreen" class="container py-5 d-none">
+    <div class="card shadow-sm border-0 mx-auto text-center p-4" style="max-width: 480px;">
+      <div class="mb-3 text-danger"><i class="bi bi-exclamation-octagon-fill display-4"></i></div>
+      <h5 class="fw-bold">Gagal Terhubung ke Database</h5>
+      <p class="text-muted small mb-3" id="errorScreenMsg">Terjadi kendala saat memuat data dari server.</p>
+      <button type="button" class="btn btn-primary btn-sm" onclick="window.location.reload()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Muat Ulang
+      </button>
+    </div>
+  </div>
+
   <!-- Private Lock Screen -->
   <div id="privateLockScreen" class="container py-5 d-none">
     <div class="card shadow-sm border-0 mx-auto text-center p-4" style="max-width: 460px;">
@@ -130,7 +142,7 @@
         <div class="card-header bg-white py-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
           <h5 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2 text-primary"></i>Direktori Anggota Keluarga</h5>
           <div class="d-flex flex-wrap gap-2">
-            <input type="text" id="dirSearch" class="form-control form-control-sm" placeholder="Cari nama / domisili..." style="width: 210px;">
+            <input type="text" id="dirSearch" class="form-control form-control-sm" placeholder="Cari nama / ID / domisili..." style="width: 220px;">
             <select id="dirGenFilter" class="form-select form-select-sm" style="width: 140px;">
               <option value="">Semua Generasi</option>
             </select>
