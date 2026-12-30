@@ -33,6 +33,13 @@
     await refreshData();
   });
 
+  function handleAuthError(err) {
+    Api.showToast(err.message, 'danger');
+    if (err && err.code === 'UNAUTHORIZED') {
+      setTimeout(() => { window.location.href = 'login.html'; }, 800);
+    }
+  }
+
   function setupNavigation() {
     const desktopNav = document.getElementById('sidebarNavDesktop');
     const mobileNav = document.getElementById('sidebarNavMobile');
@@ -373,10 +380,10 @@
     db.app_config.forEach(c => { map[c.config_key] = c.config_value; });
 
     document.getElementById('cfgNamaTrah').value = map.nama_trah || '';
-    document.getElementById('cfgRootId').innerHTML = buildAnggotaOptions(map.root_anggota_id || '', false);
+    document.getElementById('cfgRootId').innerHTML = buildAnggotaOptions(map.root_anggota_id || '', true);
     document.getElementById('cfgAllowPublic').value = String(map.izinkan_akses_publik || 'FALSE').toUpperCase();
     document.getElementById('cfgShowContact').value = String(map.tampilkan_kontak_ke_anggota || 'TRUE').toUpperCase();
-    document.getElementById('cfgSchemaVer').value = map.versi_skema || '1.0.0';
+    document.getElementById('cfgSchemaVer').value = map.versi_skema || '1.1.0';
   }
 
   function bindRowButtons(container) {
@@ -554,7 +561,7 @@
       crudModal.hide();
       await refreshData();
     } catch (err) {
-      Api.showToast(err.message, 'danger');
+      handleAuthError(err);
     } finally {
       setLoading(false);
     }
@@ -572,7 +579,7 @@
       Api.showToast(isDelete ? 'Data berhasil di-soft delete.' : 'Data berhasil dipulihkan.', 'success');
       await refreshData();
     } catch (err) {
-      Api.showToast(err.message, 'danger');
+      handleAuthError(err);
     } finally {
       setLoading(false);
     }
@@ -583,16 +590,16 @@
     setLoading(true, 'Menyimpan konfigurasi aplikasi...');
     try {
       const configs = [
-        { config_key: 'nama_trah', config_value: document.getElementById('cfgNamaTrah').value.trim() },
-        { config_key: 'root_anggota_id', config_value: document.getElementById('cfgRootId').value },
-        { config_key: 'izinkan_akses_publik', config_value: document.getElementById('cfgAllowPublic').value },
-        { config_key: 'tampilkan_kontak_ke_anggota', config_value: document.getElementById('cfgShowContact').value }
+        { config_key: 'nama_trah', config_value: document.getElementById('cfgNamaTrah').value.trim(), deskripsi: 'Judul utama aplikasi silsilah' },
+        { config_key: 'root_anggota_id', config_value: document.getElementById('cfgRootId').value, deskripsi: 'ID anggota leluhur utama (root pohon)' },
+        { config_key: 'izinkan_akses_publik', config_value: document.getElementById('cfgAllowPublic').value, deskripsi: 'TRUE agar publik bisa melihat tanpa login' },
+        { config_key: 'tampilkan_kontak_ke_anggota', config_value: document.getElementById('cfgShowContact').value, deskripsi: 'TRUE agar role ANGGOTA melihat kontak KELUARGA' }
       ];
       await Api.post('updateConfig', { configs });
       Api.showToast('Pengaturan aplikasi berhasil disimpan!', 'success');
       await refreshData();
     } catch (err) {
-      Api.showToast(err.message, 'danger');
+      handleAuthError(err);
     } finally {
       setLoading(false);
     }
@@ -609,7 +616,7 @@
       e.target.reset();
       Api.showToast('PIN akses berhasil diubah!', 'success');
     } catch (err) {
-      Api.showToast(err.message, 'danger');
+      handleAuthError(err);
     } finally {
       setLoading(false);
     }
