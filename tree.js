@@ -124,7 +124,18 @@
       document.getElementById('navAppTitle').textContent = state.config.nama_trah || 'Silsilah Keluarga Besar';
       document.title = state.config.nama_trah || 'Silsilah Keluarga Besar';
 
-      state.currentRootId = state.config.root_anggota_id || (state.anggota[0] ? state.anggota[0].id : '');
+      // Pilih root yang valid; jika config root tidak ditemukan, fallback ke generasi paling atas
+      const cfgRoot = state.config.root_anggota_id;
+      if (cfgRoot && state.anggotaMap[cfgRoot]) {
+        state.currentRootId = cfgRoot;
+      } else if (state.anggota.length > 0) {
+        const sortedByGen = state.anggota
+          .slice()
+          .sort((a, b) => Number(a.generasi ?? 999) - Number(b.generasi ?? 999));
+        state.currentRootId = sortedByGen[0].id;
+      } else {
+        state.currentRootId = '';
+      }
 
       populateSelectors();
       renderStats();
@@ -134,6 +145,8 @@
 
       document.getElementById('mainAppContainer').classList.remove('d-none');
     } catch (err) {
+      document.getElementById('errorScreenMsg').textContent = err.message;
+      document.getElementById('errorScreen').classList.remove('d-none');
       Api.showToast('Gagal memuat data: ' + err.message, 'danger');
     } finally {
       loader.classList.remove('show');
@@ -180,11 +193,19 @@
 
   function getChildren(personId) {
     const childIds = new Set();
+    const myMarriageIds = new Set(
+      state.pernikahan
+        .filter(p => p.suami_id === personId || p.istri_id === personId)
+        .map(p => p.id)
+    );
+
     state.orangtua_anak.forEach(r => {
-      if (r.orangtua_id === personId && state.anggotaMap[r.anak_id]) {
+      if (!state.anggotaMap[r.anak_id]) return;
+      if (r.orangtua_id === personId || (r.pernikahan_id && myMarriageIds.has(r.pernikahan_id))) {
         childIds.add(r.anak_id);
       }
     });
+
     return Array.from(childIds)
       .map(id => state.anggotaMap[id])
       .sort((a, b) => (Number(a.anak_ke) || 99) - (Number(b.anak_ke) || 99));
@@ -199,8 +220,9 @@
   function createPersonCardHtml(p) {
     const genderCls = p.jenis_kelamin === 'L' ? 'male' : 'female';
     const deadCls = p.status_hidup === false ? 'deceased' : '';
-    const initials = (p.nama_lengkap || '?').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    const initials = (p.nama_lengkap || '?').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
     const avatarBg = p.jenis_kelamin === 'L' ? 'bg-primary text-white' : 'bg-danger text-white';
+    const photoSrc = Api.normalizeImageUrl(p.foto_url);
     const yearInfo = p.tanggal_lahir
       ? String(p.tanggal_lahir).slice(0, 4)
       : (p.perkiraan_tahun_lahir ? '~' + p.perkiraan_tahun_lahir : '');
@@ -211,8 +233,8 @@
     return `
       <div class="person-card ${genderCls} ${deadCls}" data-id="${Api.escapeHtml(p.id)}" data-name="${Api.escapeHtml(p.nama_lengkap)} ${Api.escapeHtml(p.nama_panggilan || '')}">
         <div class="d-flex align-items-center gap-2">
-          ${p.foto_url
-            ? `<img src="${Api.escapeHtml(p.foto_url)}" class="person-avatar" alt="Foto">`
+          ${photoSrc
+            ? `<img src="${Api.escapeHtml(photoSrc)}" class="person-avatar" alt="Foto" onerror="this.outerHTML='<div class=\\'person-avatar ${avatarBg}\\'>${Api.escapeHtml(initials)}</div>'">`
             : `<div class="person-avatar ${avatarBg}">${Api.escapeHtml(initials)}</div>`}
           <div class="overflow-hidden">
             <div class="person-name text-truncate" title="${Api.escapeHtml(p.nama_lengkap)}">${Api.escapeHtml(p.nama_lengkap)}</div>
@@ -353,9 +375,10 @@
 
     const filtered = state.anggota.filter(a => {
       const matchQ = !q ||
-        (a.nama_lengkap || '').toLowerCase().includes(q) ||
-        (a.nama_panggilan || '').toLowerCase().includes(q) ||
-        (a.alamat_domisili || '').toLowerCase().includes(q);
+        String(a.id || '').toLowerCase().includes(q) ||
+        String(a.nama_lengkap || '').toLowerCase().includes(q) ||
+        String(a.nama_panggilan || '').toLowerCase().includes(q) ||
+        String(a.alamat_domisili || '').toLowerCase().includes(q);
       const matchGen = gen === '' || String(a.generasi) === gen;
       const matchStatus = status === '' || String(a.status_hidup) === status;
       return matchQ && matchGen && matchStatus;
