@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silsilah Keluarga Besar</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay show">
+    <div class="spinner-border text-primary mb-2" role="status"></div>
+    <div class="fw-semibold text-secondary">Memuat data silsilah keluarga...</div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-brand-custom shadow-sm sticky-top">
+    <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
+        <i class="bi bi-diagram-3-fill fs-4 text-warning"></i>
+        <span id="navAppTitle">Silsilah Keluarga Besar</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link active" href="#" data-view="tree"><i class="bi bi-diagram-3 me-1"></i>Pohon Silsilah</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-view="directory"><i class="bi bi-people me-1"></i>Direktori Anggota</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-view="gallery"><i class="bi bi-images me-1"></i>Arsip Media</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2" id="navAuthArea">
+          <a href="login.html" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Demo / Setup Banner -->
+  <div id="demoBanner" class="alert alert-warning rounded-0 mb-0 py-2 text-center small d-none">
+    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+    <strong>Mode Demo Aktif:</strong> Anda belum mengisi <code>API_URL</code> pada file <code>js/config.js</code>. Data yang tampil saat ini adalah data simulasi lokal.
+  </div>
+
+  <!-- Private Lock Screen -->
+  <div id="privateLockScreen" class="container py-5 d-none">
+    <div class="card shadow-sm border-0 mx-auto text-center p-4" style="max-width: 460px;">
+      <div class="mb-3 text-primary"><i class="bi bi-shield-lock-fill display-3"></i></div>
+      <h4 class="fw-bold">Silsilah Bersifat Privat</h4>
+      <p class="text-muted">Akses publik sedang dinonaktifkan oleh admin keluarga. Silakan login menggunakan akun keluarga yang terdaftar untuk melihat pohon silsilah.</p>
+      <a href="login.html" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right me-1"></i>Login Anggota / Admin</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="mainAppContainer" class="container-fluid px-3 px-lg-4 py-4 d-none">
+
+    <!-- Statistik Ringkas -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card stat-card p-3">
+          <div class="small text-muted">Total Anggota</div>
+          <div class="fs-3 fw-bold text-primary" id="statTotal">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card stat-card p-3">
+          <div class="small text-muted">Masih Hidup</div>
+          <div class="fs-3 fw-bold text-success" id="statHidup">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card stat-card p-3">
+          <div class="small text-muted">Pernikahan</div>
+          <div class="fs-3 fw-bold text-danger" id="statNikah">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card stat-card p-3">
+          <div class="small text-muted">Jumlah Generasi</div>
+          <div class="fs-3 fw-bold text-warning" id="statGen">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: POHON SILSILAH -->
+    <section id="viewTree">
+      <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body py-2 px-3 d-flex flex-wrap gap-2 align-items-center justify-content-between">
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <div class="input-group input-group-sm" style="width: 240px;">
+              <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+              <input type="text" id="treeSearchInput" class="form-control" placeholder="Cari nama di pohon...">
+            </div>
+            <select id="rootSelector" class="form-select form-select-sm" style="width: 230px;">
+              <option value="">Titik Awal (Root)...</option>
+            </select>
+          </div>
+          <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary" id="btnZoomOut" title="Perkecil"><i class="bi bi-zoom-out"></i></button>
+            <button class="btn btn-outline-secondary" id="btnZoomReset" title="Reset Zoom">100%</button>
+            <button class="btn btn-outline-secondary" id="btnZoomIn" title="Perbesar"><i class="bi bi-zoom-in"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-viewport">
+        <div id="treeCanvas" class="tree-canvas tree"></div>
+      </div>
+      <div class="small text-muted mt-2 d-flex flex-wrap gap-3">
+        <span><span class="badge text-bg-primary">L</span> Laki-laki</span>
+        <span><span class="badge" style="background:#d65a8a">P</span> Perempuan</span>
+        <span><i class="bi bi-border-outer"></i> Garis putus-putus = Almarhum / Almarhumah</span>
+        <span><i class="bi bi-hand-index-thumb"></i> Klik kartu anggota untuk melihat biodata lengkap</span>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DIREKTORI ANGGOTA -->
+    <section id="viewDirectory" class="d-none">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+          <h5 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2 text-primary"></i>Direktori Anggota Keluarga</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <input type="text" id="dirSearch" class="form-control form-control-sm" placeholder="Cari nama / domisili..." style="width: 210px;">
+            <select id="dirGenFilter" class="form-select form-select-sm" style="width: 140px;">
+              <option value="">Semua Generasi</option>
+            </select>
+            <select id="dirStatusFilter" class="form-select form-select-sm" style="width: 140px;">
+              <option value="">Semua Status</option>
+              <option value="true">Masih Hidup</option>
+              <option value="false">Wafat</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover table-clean mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama Lengkap</th>
+                <th>L/P</th>
+                <th>Gen</th>
+                <th>Status</th>
+                <th>Domisili</th>
+                <th>Kontak</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="directoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ARSIP MEDIA -->
+    <section id="viewGallery" class="d-none">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-images me-2 text-primary"></i>Arsip Foto & Dokumen Keluarga</h5>
+      </div>
+      <div class="row g-3" id="galleryGrid"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal Detail Anggota -->
+  <div class="modal fade" id="personDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold" id="modalPersonName">Detail Anggota</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="modalPersonBody"></div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-primary btn-sm" id="btnSetAsRoot">
+            <i class="bi bi-diagram-3 me-1"></i>Jadikan Titik Awal Pohon
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/tree.js"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - Database Silsilah Keluarga</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay show">
+    <div class="spinner-border text-primary mb-2"></div>
+    <div class="fw-semibold text-secondary" id="loadingText">Memuat panel admin...</div>
+  </div>
+
+  <!-- Topbar -->
+  <nav class="navbar navbar-dark navbar-brand-custom px-3 shadow-sm sticky-top">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-outline-light btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+        <i class="bi bi-list"></i>
+      </button>
+      <a class="navbar-brand fw-bold mb-0 h6" href="admin.html">
+        <i class="bi bi-shield-check text-warning me-2"></i>Panel Admin Silsilah
+      </a>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <a href="index.html" class="btn btn-outline-light btn-sm"><i class="bi bi-diagram-3 me-1"></i>Lihat Web</a>
+      <button class="btn btn-outline-warning btn-sm" id="btnRefreshAll" title="Sinkronkan ulang dari Spreadsheet">
+        <i class="bi bi-arrow-clockwise"></i>
+      </button>
+      <span class="badge text-bg-light text-dark d-none d-sm-inline" id="adminBadgeUser">-</span>
+      <button class="btn btn-danger btn-sm" id="btnAdminLogout"><i class="bi bi-box-arrow-right"></i></button>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+
+      <!-- Sidebar Desktop -->
+      <aside class="col-lg-2 d-none d-lg-block admin-sidebar p-3">
+        <div class="small text-uppercase text-secondary fw-bold px-2 mb-2">Menu Utama</div>
+        <nav class="nav flex-column" id="sidebarNavDesktop">
+          <a class="nav-link active" href="#" data-section="dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a>
+          <a class="nav-link" href="#" data-section="anggota"><i class="bi bi-people"></i>Data Anggota</a>
+          <a class="nav-link" href="#" data-section="pernikahan"><i class="bi bi-heart"></i>Pernikahan</a>
+          <a class="nav-link" href="#" data-section="orangtua_anak"><i class="bi bi-diagram-2"></i>Relasi Ortu–Anak</a>
+          <a class="nav-link" href="#" data-section="arsip_media"><i class="bi bi-images"></i>Arsip Media</a>
+          <hr class="border-secondary my-2">
+          <div class="small text-uppercase text-secondary fw-bold px-2 mb-2">Sistem Web</div>
+          <a class="nav-link js-super-only" href="#" data-section="users"><i class="bi bi-person-badge"></i>Kelola Users</a>
+          <a class="nav-link" href="#" data-section="audit_log"><i class="bi bi-clock-history"></i>Audit Log</a>
+          <a class="nav-link js-super-only" href="#" data-section="app_config"><i class="bi bi-sliders"></i>Pengaturan Web</a>
+        </nav>
+      </aside>
+
+      <!-- Sidebar Mobile Offcanvas -->
+      <div class="offcanvas offcanvas-start admin-sidebar" tabindex="-1" id="mobileSidebar">
+        <div class="offcanvas-header border-bottom border-secondary">
+          <h6 class="offcanvas-title text-white fw-bold">Menu Admin</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+          <nav class="nav flex-column" id="sidebarNavMobile"></nav>
+        </div>
+      </div>
+
+      <!-- Main Workspace -->
+      <main class="col-lg-10 py-4 px-3 px-lg-4">
+
+        <!-- SECTION: DASHBOARD -->
+        <section id="sec-dashboard" class="admin-section">
+          <h4 class="fw-bold mb-3">Dashboard Database</h4>
+          <div class="row g-3 mb-4" id="dashboardCards"></div>
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-activity me-2 text-primary"></i>10 Aktivitas Terakhir (Audit Log)</div>
+            <div class="table-responsive">
+              <table class="table table-sm table-clean mb-0">
+                <thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Tabel</th><th>Record</th><th>Ringkasan</th></tr></thead>
+                <tbody id="dashRecentLogs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: ANGGOTA -->
+        <section id="sec-anggota" class="admin-section d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="fw-bold mb-0">Manajemen Data Anggota</h4>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <div class="form-check form-switch mb-0 me-2">
+                <input class="form-check-input" type="checkbox" id="toggleDeletedAnggota">
+                <label class="form-check-label small" for="toggleDeletedAnggota">Tampilkan Terhapus</label>
+              </div>
+              <input type="text" id="searchAnggota" class="form-control form-control-sm" placeholder="Cari nama / ID..." style="width:200px;">
+              <button class="btn btn-primary btn-sm" id="btnAddAnggota"><i class="bi bi-plus-lg me-1"></i>Tambah Anggota</button>
+            </div>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover table-clean mb-0">
+                <thead>
+                  <tr><th>ID</th><th>Nama Lengkap</th><th>L/P</th><th>Gen</th><th>Status</th><th>Privasi</th><th>HP</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="tblAnggota"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: PERNIKAHAN -->
+        <section id="sec-pernikahan" class="admin-section d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="fw-bold mb-0">Manajemen Data Pernikahan</h4>
+            <div class="d-flex gap-2 align-items-center">
+              <div class="form-check form-switch mb-0 me-2">
+                <input class="form-check-input" type="checkbox" id="toggleDeletedNikah">
+                <label class="form-check-label small" for="toggleDeletedNikah">Tampilkan Terhapus</label>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnAddNikah"><i class="bi bi-plus-lg me-1"></i>Tambah Pernikahan</button>
+            </div>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover table-clean mb-0">
+                <thead><tr><th>ID</th><th>Suami</th><th>Istri</th><th>Tgl Nikah</th><th>Status</th><th>Catatan</th><th>Aksi</th></tr></thead>
+                <tbody id="tblPernikahan"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: ORANGTUA_ANAK -->
+        <section id="sec-orangtua_anak" class="admin-section d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="fw-bold mb-0">Manajemen Relasi Orang Tua – Anak</h4>
+            <div class="d-flex gap-2 align-items-center">
+              <div class="form-check form-switch mb-0 me-2">
+                <input class="form-check-input" type="checkbox" id="toggleDeletedRelasi">
+                <label class="form-check-label small" for="toggleDeletedRelasi">Tampilkan Terhapus</label>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnAddRelasi"><i class="bi bi-plus-lg me-1"></i>Tambah Relasi</button>
+            </div>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover table-clean mb-0">
+                <thead><tr><th>ID</th><th>Anak</th><th>Orang Tua</th><th>Peran</th><th>Jenis</th><th>ID Nikah</th><th>Aksi</th></tr></thead>
+                <tbody id="tblRelasi"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: ARSIP MEDIA -->
+        <section id="sec-arsip_media" class="admin-section d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="fw-bold mb-0">Manajemen Arsip Media</h4>
+            <div class="d-flex gap-2 align-items-center">
+              <div class="form-check form-switch mb-0 me-2">
+                <input class="form-check-input" type="checkbox" id="toggleDeletedMedia">
+                <label class="form-check-label small" for="toggleDeletedMedia">Tampilkan Terhapus</label>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnAddMedia"><i class="bi bi-plus-lg me-1"></i>Tambah Media</button>
+            </div>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover table-clean mb-0">
+                <thead><tr><th>ID</th><th>Anggota Terkait</th><th>Tipe</th><th>Judul</th><th>Tahun</th><th>Link</th><th>Aksi</th></tr></thead>
+                <tbody id="tblMedia"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: USERS (SUPER ADMIN ONLY) -->
+        <section id="sec-users" class="admin-section d-none">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Manajemen Pengguna & Hak Akses</h4>
+            <button class="btn btn-primary btn-sm" id="btnAddUser"><i class="bi bi-person-plus me-1"></i>Tambah User</button>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-hover table-clean mb-0">
+                <thead><tr><th>ID</th><th>Email</th><th>Nama Tampilan</th><th>Role</th><th>Tautan Anggota</th><th>Aktif</th><th>Login Terakhir</th><th>Aksi</th></tr></thead>
+                <tbody id="tblUsers"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: AUDIT LOG -->
+        <section id="sec-audit_log" class="admin-section d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="fw-bold mb-0">Audit Log Aktivitas</h4>
+            <div class="d-flex gap-2">
+              <select id="filterLogAction" class="form-select form-select-sm" style="width:160px;">
+                <option value="">Semua Aksi</option>
+                <option value="CREATE">CREATE</option>
+                <option value="UPDATE">UPDATE</option>
+                <option value="SOFT_DELETE">SOFT_DELETE</option>
+                <option value="RESTORE">RESTORE</option>
+                <option value="LOGIN">LOGIN</option>
+              </select>
+              <input type="text" id="searchLog" class="form-control form-control-sm" placeholder="Cari log..." style="width:200px;">
+            </div>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover table-clean mb-0">
+                <thead><tr><th>Log ID</th><th>Waktu</th><th>User</th><th>Aksi</th><th>Tabel</th><th>Record</th><th>Ringkasan</th><th>Payload</th></tr></thead>
+                <tbody id="tblAuditLog"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: APP CONFIG (SUPER ADMIN ONLY) -->
+        <section id="sec-app_config" class="admin-section d-none">
+          <h4 class="fw-bold mb-3">Pengaturan Aplikasi Web</h4>
+          <div class="row g-4">
+            <div class="col-lg-7">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold">Konfigurasi Global (Tab <code>app_config</code>)</div>
+                <div class="card-body">
+                  <form id="formAppConfig">
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold small">Nama Trah / Judul Aplikasi</label>
+                      <input type="text" class="form-control" id="cfgNamaTrah" required>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold small">Leluhur Utama (Root Pohon Silsilah)</label>
+                      <select class="form-select" id="cfgRootId" required></select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold small">Izinkan Akses Publik (Tanpa Login)</label>
+                      <select class="form-select" id="cfgAllowPublic">
+                        <option value="TRUE">TRUE - Siapa saja dapat melihat pohon silsilah</option>
+                        <option value="FALSE">FALSE - Wajib login untuk membuka aplikasi</option>
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold small">Tampilkan Kontak (Visibilitas KELUARGA) ke Role ANGGOTA</label>
+                      <select class="form-select" id="cfgShowContact">
+                        <option value="TRUE">TRUE - Anggota yang login dapat melihat nomor HP & alamat keluarga</option>
+                        <option value="FALSE">FALSE - Hanya admin yang dapat melihat kontak keluarga</option>
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold small">Versi Skema Database</label>
+                      <input type="text" class="form-control" id="cfgSchemaVer" readonly>
+                    </div>
+                    <button type="submit" class="btn btn-primary fw-semibold"><i class="bi bi-save me-1"></i>Simpan Pengaturan</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-5">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold text-danger"><i class="bi bi-key-fill me-1"></i>Keamanan: Ganti PIN Akses</div>
+                <div class="card-body">
+                  <p class="small text-muted">PIN disimpan di <code>PropertiesService</code> Apps Script (tidak terlihat di Spreadsheet). Segera ganti dari PIN default <code>123456</code>.</p>
+                  <form id="formChangePin">
+                    <div class="mb-3">
+                      <label class="form-label small fw-semibold">PIN Lama</label>
+                      <input type="password" id="oldPin" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-semibold">PIN Baru (minimal 4 karakter)</label>
+                      <input type="password" id="newPin" class="form-control" minlength="4" required>
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger w-100 fw-semibold">Perbarui PIN Akses</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL FORM DINAMIS (Dipakai untuk semua tabel CRUD) -->
+  <div class="modal fade" id="crudModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <form class="modal-content border-0 shadow" id="crudForm">
+        <div class="modal-header bg-light">
+          <h5 class="modal-title fw-bold" id="crudModalTitle">Form Data</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="crudModalBody"></div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm fw-semibold" id="btnCrudSave">
+            <i class="bi bi-save me-1"></i>Simpan ke Spreadsheet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
