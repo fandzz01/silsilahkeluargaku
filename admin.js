@@ -1,5 +1,6 @@
 /**
- * CONTROLLER PANEL ADMIN - CRUD 7 TABEL SPREADSHEET + CONFIG + AUDIT LOG
+ * CONTROLLER PANEL ADMIN (v2.0)
+ * CRUD 7 Tabel Spreadsheet + Grafik Generasi + Export CSV + Config + Audit Log
  */
 (() => {
   let db = {
@@ -83,29 +84,23 @@
       window.location.href = 'login.html';
     });
 
-    // Filter toggles & search
     document.getElementById('toggleDeletedAnggota').addEventListener('change', renderAnggota);
     document.getElementById('searchAnggota').addEventListener('input', renderAnggota);
+    document.getElementById('btnExportCsv').addEventListener('click', exportAnggotaCsv);
     document.getElementById('toggleDeletedNikah').addEventListener('change', renderPernikahan);
     document.getElementById('toggleDeletedRelasi').addEventListener('change', renderRelasi);
     document.getElementById('toggleDeletedMedia').addEventListener('change', renderMedia);
     document.getElementById('filterLogAction').addEventListener('change', renderAuditLog);
     document.getElementById('searchLog').addEventListener('input', renderAuditLog);
 
-    // Add buttons
     document.getElementById('btnAddAnggota').addEventListener('click', () => openForm('anggota', 'create'));
     document.getElementById('btnAddNikah').addEventListener('click', () => openForm('pernikahan', 'create'));
     document.getElementById('btnAddRelasi').addEventListener('click', () => openForm('orangtua_anak', 'create'));
     document.getElementById('btnAddMedia').addEventListener('click', () => openForm('arsip_media', 'create'));
     document.getElementById('btnAddUser').addEventListener('click', () => openForm('users', 'create'));
 
-    // CRUD Form submit
     document.getElementById('crudForm').addEventListener('submit', handleCrudSubmit);
-
-    // App config submit
     document.getElementById('formAppConfig').addEventListener('submit', handleSaveConfig);
-
-    // Change PIN submit
     document.getElementById('formChangePin').addEventListener('submit', handleChangePin);
   }
 
@@ -173,8 +168,24 @@
     }).join('');
   }
 
+  function exportAnggotaCsv() {
+    const cols = ['id', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'perkiraan_tahun_lahir', 'status_hidup', 'tanggal_wafat', 'tempat_makam', 'anak_ke', 'generasi', 'nomor_hp', 'alamat_domisili', 'visibilitas_kontak', 'foto_url', 'catatan'];
+    const active = db.anggota.filter(a => !a.is_deleted);
+    const csvRows = [cols.join(',')];
+    active.forEach(a => {
+      csvRows.push(cols.map(c => `"${String(a[c] ?? '').replace(/"/g, '""')}"`).join(','));
+    });
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `backup_anggota_silsilah_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   /* ==========================================================================
-   * RENDER TABLES
+   * RENDER TABLES & DASHBOARD
    * ======================================================================== */
 
   function renderDashboard() {
@@ -187,7 +198,7 @@
 
     const cards = [
       { label: 'Anggota Aktif', value: activeAnggota.length, color: 'primary', icon: 'bi-people-fill' },
-      { label: 'Masih Hidup / Wafat', value: `${hidup} / ${activeAnggota.length - hidup}`, color: 'success', icon: 'bi-heart-pulse' },
+      { label: 'Hidup / Wafat', value: `${hidup} / ${activeAnggota.length - hidup}`, color: 'success', icon: 'bi-heart-pulse' },
       { label: 'Pernikahan Aktif', value: activeNikah, color: 'danger', icon: 'bi-hearts' },
       { label: 'Relasi Ortu–Anak', value: activeRelasi, color: 'info', icon: 'bi-diagram-2-fill' },
       { label: 'Arsip Media', value: activeMedia, color: 'warning', icon: 'bi-images' },
@@ -205,6 +216,32 @@
         </div>
       </div>
     `).join('');
+
+    // Grafik distribusi generasi
+    const genCount = {};
+    activeAnggota.forEach(a => {
+      const g = (a.generasi !== '' && a.generasi !== null && a.generasi !== undefined) ? `Gen ${a.generasi}` : 'Lainnya';
+      genCount[g] = (genCount[g] || 0) + 1;
+    });
+    const maxCount = Math.max(1, ...Object.values(genCount));
+    const genEntries = Object.entries(genCount).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+
+    document.getElementById('dashGenChart').innerHTML = genEntries.length
+      ? genEntries.map(([label, cnt]) => {
+          const pct = Math.round((cnt / maxCount) * 100);
+          return `
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="fw-semibold">${Api.escapeHtml(label)}</span>
+                <span class="text-muted">${cnt} orang</span>
+              </div>
+              <div class="progress" style="height: 8px;">
+                <div class="progress-bar bg-primary rounded-pill" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<div class="text-muted small text-center py-4">Belum ada data anggota.</div>';
 
     document.getElementById('dashRecentLogs').innerHTML = db.audit_log.slice(0, 10).map(l => `
       <tr>
@@ -383,7 +420,7 @@
     document.getElementById('cfgRootId').innerHTML = buildAnggotaOptions(map.root_anggota_id || '', true);
     document.getElementById('cfgAllowPublic').value = String(map.izinkan_akses_publik || 'FALSE').toUpperCase();
     document.getElementById('cfgShowContact').value = String(map.tampilkan_kontak_ke_anggota || 'TRUE').toUpperCase();
-    document.getElementById('cfgSchemaVer').value = map.versi_skema || '1.1.0';
+    document.getElementById('cfgSchemaVer').value = map.versi_skema || '2.0.0';
   }
 
   function bindRowButtons(container) {
@@ -542,11 +579,7 @@
     const formData = new FormData(e.target);
     const payload = {};
     for (const [k, v] of formData.entries()) {
-      if (['status_hidup', 'is_active'].includes(k)) {
-        payload[k] = v === 'true';
-      } else {
-        payload[k] = v;
-      }
+      payload[k] = ['status_hidup', 'is_active'].includes(k) ? v === 'true' : v;
     }
 
     setLoading(true, 'Menyimpan perubahan ke Spreadsheet...');
