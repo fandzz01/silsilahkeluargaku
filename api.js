@@ -1,5 +1,5 @@
 /**
- * API CLIENT & SESSION HELPER (CORS-SAFE FOR GOOGLE APPS SCRIPT)
+ * API CLIENT, SESSION & UTILITY HELPER (CORS-SAFE FOR GOOGLE APPS SCRIPT)
  */
 const Api = (() => {
   function isConfigured() {
@@ -48,7 +48,6 @@ const Api = (() => {
     if (!isConfigured()) {
       throw new Error('API_URL belum dikonfigurasi di file js/config.js');
     }
-    // Gunakan text/plain agar tidak memicu CORS preflight (OPTIONS) di Apps Script
     const res = await fetch(window.APP_CONFIG.API_URL, {
       method: 'POST',
       redirect: 'follow',
@@ -68,9 +67,7 @@ const Api = (() => {
 
   async function logout() {
     try {
-      if (isConfigured() && getToken()) {
-        await post('logout');
-      }
+      if (isConfigured() && getToken()) await post('logout');
     } catch (_) {}
     clearSession();
   }
@@ -81,7 +78,7 @@ const Api = (() => {
       container = document.createElement('div');
       container.id = 'toastContainer';
       container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
-      container.style.zIndex = '1100';
+      container.style.zIndex = '2100';
       document.body.appendChild(container);
     }
 
@@ -123,6 +120,23 @@ const Api = (() => {
     return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
+  function calculateAge(p) {
+    const birthYear = p.tanggal_lahir
+      ? new Date(p.tanggal_lahir).getFullYear()
+      : Number(p.perkiraan_tahun_lahir || 0);
+    if (!birthYear || isNaN(birthYear)) return '';
+
+    if (p.status_hidup === false) {
+      const deathYear = p.tanggal_wafat ? new Date(p.tanggal_wafat).getFullYear() : 0;
+      if (deathYear && !isNaN(deathYear) && deathYear >= birthYear) {
+        return `Wafat usia ${deathYear - birthYear} th`;
+      }
+      return 'Wafat';
+    }
+    const nowYear = new Date().getFullYear();
+    return `${Math.max(0, nowYear - birthYear)} th`;
+  }
+
   function normalizeImageUrl(url) {
     if (!url) return '';
     const str = String(url).trim();
@@ -133,7 +147,6 @@ const Api = (() => {
     return str;
   }
 
-  // Data demo lokal jika API_URL belum diisi pengguna
   function getDemoBundle() {
     return {
       status: 'success',
@@ -143,7 +156,7 @@ const Api = (() => {
         root_anggota_id: 'ANG-001',
         izinkan_akses_publik: 'TRUE',
         tampilkan_kontak_ke_anggota: 'TRUE',
-        versi_skema: '1.1.0'
+        versi_skema: '2.0.0'
       },
       data: {
         anggota: [
@@ -185,6 +198,7 @@ const Api = (() => {
     showToast,
     escapeHtml,
     formatDateId,
+    calculateAge,
     normalizeImageUrl,
     getDemoBundle
   };
