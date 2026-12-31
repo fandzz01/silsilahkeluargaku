@@ -377,22 +377,32 @@
     </div>
   </div>
 
-  <!-- ===================== ANIMATED LOADING OVERLAY ===================== -->
-  <div id="appLoaderOverlay" class="hidden fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-md flex items-center justify-center p-4 transition-opacity duration-300">
-    <div class="animate-pop bg-white/95 rounded-3xl shadow-2xl border border-stone-200/80 p-7 sm:p-8 w-full max-w-sm text-center space-y-5">
-      <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
-        <div class="loader-ring-outer absolute inset-0 rounded-full border-[3px] border-emerald-100 border-t-emeraldDeep border-r-amber-500"></div>
-        <div class="loader-ring-inner absolute inset-2.5 rounded-full border-[3px] border-amber-100 border-b-amber-600 border-l-emerald-600"></div>
-        <div class="loader-emblem w-12 h-12 rounded-2xl bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shadow-lg">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
+  <!-- ===================== NON-BLOCKING PROGRESS LOADER (1% - 100%) ===================== -->
+  <div id="appLoaderOverlay" class="hidden pointer-events-none fixed inset-0 z-[80] transition-opacity duration-300 opacity-0">
+    <!-- Top Slim Animated Progress Bar -->
+    <div class="fixed top-0 left-0 right-0 h-1.5 bg-emerald-950/10 overflow-hidden">
+      <div id="appLoaderTopBar" class="h-full rounded-r-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500 transition-[width] duration-150 ease-out shadow-[0_0_12px_rgba(16,185,129,0.65)]" style="width: 1%;"></div>
+    </div>
+    <!-- Floating Glassmorphic Progress Pill (Tidak Menutupi Halaman) -->
+    <div id="appLoaderPill" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-2rem)] max-w-xs sm:w-80 bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-2xl rounded-2xl px-4 py-3.5 transition-all duration-300 translate-y-2">
+      <div class="flex items-center gap-3">
+        <div class="relative w-10 h-10 shrink-0 flex items-center justify-center">
+          <div class="loader-ring-outer absolute inset-0 rounded-full border-2 border-emerald-100 border-t-emeraldDeep border-r-amber-500"></div>
+          <div class="loader-ring-inner absolute inset-1.5 rounded-full border-2 border-amber-100 border-b-amber-600 border-l-emerald-600"></div>
+          <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shadow-xs">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
+          </div>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="appLoaderTitle" class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate">Memuat Database...</h3>
+            <span id="appLoaderPercent" class="font-display font-extrabold text-xs text-emeraldDeep tabular-nums shrink-0 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">1%</span>
+          </div>
+          <p id="appLoaderSubtitle" class="text-[11px] text-slate-500 truncate mt-0.5">Menyinkronkan data silsilah keluarga...</p>
         </div>
       </div>
-      <div class="space-y-1.5">
-        <h3 id="appLoaderTitle" class="font-display font-extrabold text-lg text-slate-900">Memuat Silsilah Keluarga</h3>
-        <p id="appLoaderSubtitle" class="text-xs text-slate-500 leading-relaxed">Menghubungkan sesi &amp; menyinkronkan database...</p>
-      </div>
-      <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
-        <div class="loader-bar-fill w-2/5 h-full rounded-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500"></div>
+      <div class="mt-2.5 w-full h-1.5 bg-stone-200/90 rounded-full overflow-hidden">
+        <div id="appLoaderPillBar" class="h-full rounded-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500 transition-[width] duration-150 ease-out" style="width: 1%;"></div>
       </div>
     </div>
   </div>
@@ -438,16 +448,76 @@
     function isSuperAdmin() { return normalizeRoleKey(state.session.role_key || state.session.role) === 'super_admin'; }
     function isAnggota() { return normalizeRoleKey(state.session.role_key || state.session.role) === 'anggota'; }
 
-    function showAppLoader(title = 'Memuat Data...', subtitle = 'Mohon tunggu sebentar, sedang menyinkronkan database...') {
+    let appLoaderTimer = null;
+    let appLoaderHideTimeout = null;
+    let appLoaderProgress = 1;
+
+    function setAppLoaderProgress(pct) {
+      const clamped = Math.max(1, Math.min(100, Math.round(pct)));
+      appLoaderProgress = clamped;
+      const pctEl = document.getElementById('appLoaderPercent');
+      const topBar = document.getElementById('appLoaderTopBar');
+      const pillBar = document.getElementById('appLoaderPillBar');
+      if (pctEl) pctEl.textContent = clamped + '%';
+      if (topBar) topBar.style.width = clamped + '%';
+      if (pillBar) pillBar.style.width = clamped + '%';
+    }
+
+    function showAppLoader(title = 'Memuat Data...', subtitle = 'Menyinkronkan database Silsilah Keluarga...') {
       const ov = document.getElementById('appLoaderOverlay');
       if (!ov) return;
-      document.getElementById('appLoaderTitle').textContent = title;
-      document.getElementById('appLoaderSubtitle').textContent = subtitle;
+      if (appLoaderHideTimeout) { clearTimeout(appLoaderHideTimeout); appLoaderHideTimeout = null; }
+      const wasHidden = ov.classList.contains('hidden');
+      const titleEl = document.getElementById('appLoaderTitle');
+      const subEl = document.getElementById('appLoaderSubtitle');
+      if (titleEl) titleEl.textContent = title;
+      if (subEl) subEl.textContent = subtitle;
+
       ov.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        ov.classList.remove('opacity-0');
+        ov.classList.add('opacity-100');
+        const pill = document.getElementById('appLoaderPill');
+        if (pill) { pill.classList.remove('translate-y-2'); pill.classList.add('translate-y-0'); }
+      });
+
+      if (wasHidden || appLoaderProgress >= 100) {
+        setAppLoaderProgress(1);
+      }
+
+      if (appLoaderTimer) clearInterval(appLoaderTimer);
+      appLoaderTimer = setInterval(() => {
+        let step = 0;
+        if (appLoaderProgress < 35) step = 3 + Math.random() * 3;
+        else if (appLoaderProgress < 68) step = 1.6 + Math.random() * 2.2;
+        else if (appLoaderProgress < 88) step = 0.7 + Math.random() * 1.1;
+        else if (appLoaderProgress < 96) step = 0.25 + Math.random() * 0.45;
+        if (step > 0) setAppLoaderProgress(Math.min(96, appLoaderProgress + step));
+      }, 90);
     }
+
     function hideAppLoader() {
       const ov = document.getElementById('appLoaderOverlay');
-      if (ov) ov.classList.add('hidden');
+      if (!ov) return;
+      if (appLoaderTimer) { clearInterval(appLoaderTimer); appLoaderTimer = null; }
+      if (ov.classList.contains('hidden')) return;
+
+      setAppLoaderProgress(100);
+      const subEl = document.getElementById('appLoaderSubtitle');
+      if (subEl) subEl.textContent = 'Database siap digunakan.';
+
+      if (appLoaderHideTimeout) clearTimeout(appLoaderHideTimeout);
+      appLoaderHideTimeout = setTimeout(() => {
+        ov.classList.remove('opacity-100');
+        ov.classList.add('opacity-0');
+        const pill = document.getElementById('appLoaderPill');
+        if (pill) { pill.classList.remove('translate-y-0'); pill.classList.add('translate-y-2'); }
+        appLoaderHideTimeout = setTimeout(() => {
+          ov.classList.add('hidden');
+          appLoaderProgress = 1;
+          appLoaderHideTimeout = null;
+        }, 280);
+      }, 380);
     }
 
     function showInfoPopup(title, message, type = 'info', htmlDetail = '') {
