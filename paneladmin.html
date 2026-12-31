@@ -156,7 +156,7 @@
         </div>
       </div>
 
-      <!-- Admin Sub-Navigation Tabs (Scroll Horizontal Rapi di Mobile) -->
+      <!-- Admin Sub-Navigation Tabs -->
       <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap bg-white p-2 rounded-2xl border border-stone-200 shadow-sm">
         <button data-atab="anggota" class="admin-tab active whitespace-nowrap shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5 transition">
           <i data-lucide="users" class="w-4 h-4"></i> Kelola Anggota
@@ -177,27 +177,30 @@
 
       <!-- TAB 1: KELOLA ANGGOTA (ADMIN & SUPER_ADMIN) -->
       <div id="apane-anggota" class="admin-pane space-y-4">
-        <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
             <input id="searchAnggotaAdmin" type="text" placeholder="Cari nama anggota, ID, atau generasi..." class="w-full pl-9 pr-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
           </div>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <button id="btnSyncGenerations" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emeraldDeep text-xs sm:text-sm font-semibold hover:bg-emerald-100 transition">
+          <div class="flex flex-wrap items-stretch sm:items-center gap-2">
+            <button id="btnReorderAdmin" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs sm:text-sm font-semibold hover:bg-amber-100 transition">
+              <i data-lucide="arrow-up-down" class="w-4 h-4"></i> Atur Urutan Anak
+            </button>
+            <button id="btnSyncGenerations" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emeraldDeep text-xs sm:text-sm font-semibold hover:bg-emerald-100 transition">
               <i data-lucide="layers" class="w-4 h-4"></i> Rapikan Generasi
             </button>
-            <button id="btnAddAnggotaAdmin" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 shadow-sm">
-              <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Anggota Baru
+            <button id="btnAddAnggotaAdmin" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 shadow-sm">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Anggota
             </button>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
-          <table class="w-full text-left text-sm min-w-[600px]">
+          <table class="w-full text-left text-sm min-w-[620px]">
             <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-slate-500">
               <tr>
                 <th class="px-4 py-3">ID &amp; Nama</th>
-                <th class="px-4 py-3">Gen</th>
+                <th class="px-4 py-3">Gen / Urutan</th>
                 <th class="px-4 py-3">L/P</th>
                 <th class="px-4 py-3">Status</th>
                 <th class="px-4 py-3">No. HP / Domisili</th>
@@ -446,7 +449,7 @@
     </div>
   </div>
 
-  <!-- TOAST (KANAN ATAS AGAR TIDAK BERTUMPUK DENGAN LOADER) -->
+  <!-- TOAST -->
   <div id="toastContainer" class="fixed top-20 right-3 sm:right-4 z-[80] space-y-2 max-w-[calc(100vw-1.5rem)] sm:max-w-sm"></div>
 
   <script>
@@ -478,13 +481,7 @@
     /* ==========================================================================
      * NON-BLOCKING ANIMATED DATABASE PROGRESS (1% - 100%)
      * ========================================================================== */
-    const dbProgressState = {
-      current: 1,
-      timer: null,
-      hideTimer: null,
-      active: false,
-      customSub: ''
-    };
+    const dbProgressState = { current: 1, timer: null, hideTimer: null, active: false, customSub: '' };
 
     function setDbProgressValue(pct, subtitleText = '') {
       const val = Math.max(1, Math.min(100, Math.round(pct)));
@@ -497,9 +494,8 @@
       if (barEl) barEl.style.width = val + '%';
       if (topBarEl) topBarEl.style.width = val + '%';
       if (subEl) {
-        if (subtitleText) {
-          subEl.textContent = subtitleText;
-        } else if (!dbProgressState.customSub) {
+        if (subtitleText) subEl.textContent = subtitleText;
+        else if (!dbProgressState.customSub) {
           if (val < 25) subEl.textContent = 'Memeriksa sesi & hak akses...';
           else if (val < 65) subEl.textContent = 'Mengunduh data anggota & konfigurasi...';
           else if (val < 95) subEl.textContent = 'Menyiapkan panel admin...';
@@ -574,6 +570,104 @@
       finishStep();
     }
 
+    /* ==========================================================================
+     * KOMPONEN SEARCHABLE MEMBER PICKER (COMBOBOX PENCARIAN NAMA)
+     * ========================================================================== */
+    function initMemberCombobox(containerEl, {
+      name = '',
+      members = [],
+      value = '',
+      excludeIds = [],
+      placeholder = 'Ketik nama / panggilan / Gen...',
+      onChange = null
+    } = {}) {
+      if (!containerEl) return { getValue: () => '', setValue: () => {} };
+      const excl = new Set(excludeIds.filter(Boolean));
+      const pool = members.filter(m => !excl.has(m.id));
+      let currentVal = value && pool.some(m => m.id === value) ? value : '';
+      const formatLabel = (m) => m ? `Gen ${m.generasi} — ${m.nama_lengkap}${m.nama_panggilan ? ' (' + m.nama_panggilan + ')' : ''}` : '';
+
+      containerEl.innerHTML = `
+        <div class="relative member-combo-root">
+          <input type="hidden" name="${esc(name)}" value="${esc(currentVal)}" />
+          <div class="relative flex items-center">
+            <input type="text" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(formatLabel(pool.find(m => m.id === currentVal)))}"
+              class="combo-input w-full pl-3 pr-8 py-2.5 sm:py-2 rounded-lg border border-stone-300 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+            <button type="button" class="combo-clear ${currentVal ? '' : 'hidden'} absolute right-2 p-1 text-slate-400 hover:text-rose-600 rounded" title="Hapus pilihan">✕</button>
+          </div>
+          <div class="combo-dropdown hidden absolute left-0 right-0 mt-1 bg-white border border-stone-200 rounded-xl shadow-xl max-h-52 overflow-y-auto custom-scroll z-40 divide-y divide-stone-100"></div>
+        </div>`;
+
+      const root = containerEl.querySelector('.member-combo-root');
+      const hiddenEl = root.querySelector('input[type="hidden"]');
+      const textEl = root.querySelector('.combo-input');
+      const clearBtn = root.querySelector('.combo-clear');
+      const dropEl = root.querySelector('.combo-dropdown');
+
+      function renderOptions(queryStr) {
+        const q = String(queryStr || '').trim().toLowerCase();
+        const matches = pool.filter(m => {
+          if (!q) return true;
+          return `${m.nama_lengkap} ${m.nama_panggilan || ''} gen ${m.generasi} ${m.id}`.toLowerCase().includes(q);
+        }).slice(0, 40);
+
+        if (!matches.length) {
+          dropEl.innerHTML = '<div class="px-3 py-2.5 text-xs text-slate-400 text-center">Tidak ditemukan nama yang cocok.</div>';
+        } else {
+          dropEl.innerHTML = matches.map(m => {
+            const isSelected = m.id === currentVal;
+            const dotCls = String(m.status_hidup).toLowerCase() === 'wafat' ? 'bg-stone-400' : (m.jenis_kelamin === 'P' ? 'bg-rose-500' : 'bg-sky-500');
+            return `
+              <button type="button" data-combo-id="${esc(m.id)}" class="w-full text-left px-3 py-2 text-xs hover:bg-emerald-50 flex items-center justify-between gap-2 ${isSelected ? 'bg-emerald-50/80 font-bold text-emeraldDeep' : 'text-slate-800'}">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full ${dotCls} shrink-0"></span>
+                  <span class="truncate">${esc(m.nama_lengkap)} ${m.nama_panggilan ? `<span class="text-slate-400 font-normal">(${esc(m.nama_panggilan)})</span>` : ''}</span>
+                </span>
+                <span class="px-1.5 py-0.5 rounded bg-stone-100 text-slate-600 font-semibold text-[10px] shrink-0">Gen ${esc(m.generasi)}</span>
+              </button>`;
+          }).join('');
+        }
+        dropEl.classList.remove('hidden');
+      }
+
+      function selectValue(newId, silent = false) {
+        const found = pool.find(m => m.id === newId) || null;
+        currentVal = found ? found.id : '';
+        hiddenEl.value = currentVal;
+        textEl.value = found ? formatLabel(found) : '';
+        clearBtn.classList.toggle('hidden', !currentVal);
+        dropEl.classList.add('hidden');
+        if (!silent && typeof onChange === 'function') onChange(currentVal, found);
+      }
+
+      textEl.addEventListener('focus', () => renderOptions(''));
+      textEl.addEventListener('input', () => {
+        if (currentVal) {
+          currentVal = ''; hiddenEl.value = ''; clearBtn.classList.add('hidden');
+          if (typeof onChange === 'function') onChange('', null);
+        }
+        renderOptions(textEl.value);
+      });
+      textEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { dropEl.classList.add('hidden'); if (currentVal) textEl.value = formatLabel(pool.find(m => m.id === currentVal)); }
+      });
+      dropEl.addEventListener('mousedown', (e) => {
+        const btn = e.target.closest('[data-combo-id]');
+        if (!btn) return;
+        e.preventDefault();
+        selectValue(btn.dataset.comboId, false);
+      });
+      clearBtn.addEventListener('click', () => { selectValue('', false); textEl.focus(); });
+      document.addEventListener('click', (e) => {
+        if (!root.contains(e.target)) {
+          dropEl.classList.add('hidden');
+          textEl.value = currentVal ? formatLabel(pool.find(m => m.id === currentVal)) : '';
+        }
+      });
+
+      return { getValue: () => currentVal, setValue: (id, silent = true) => selectValue(id, silent) };
+    }
+
     function safeGetStorage(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
     function safeSetStorage(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
     function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -587,6 +681,37 @@
     function isAdmin() { const rk = normalizeRoleKey(state.session.role_key || state.session.role); return rk === 'admin' || rk === 'super_admin'; }
     function isSuperAdmin() { return normalizeRoleKey(state.session.role_key || state.session.role) === 'super_admin'; }
     function isAnggota() { return normalizeRoleKey(state.session.role_key || state.session.role) === 'anggota'; }
+    function getMemberName(id) { const m = state.anggota.find(a => a.id === id); return m ? m.nama_lengkap : (id || '-'); }
+    function getSortedMembers() {
+      return [...state.anggota].sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || ((Number(a.anak_ke) || 999) - (Number(b.anak_ke) || 999)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+    }
+    function getMarriagesOf(memberId) {
+      return state.pernikahan
+        .filter(x => x.suami_id === memberId || x.istri_id === memberId)
+        .sort((a, b) => (a.tanggal_menikah || '').localeCompare(b.tanggal_menikah || ''));
+    }
+    function findSpouseOf(memberId) {
+      const list = getMarriagesOf(memberId);
+      if (!list.length) return '';
+      const activeM = list.find(p => String(p.status || 'Menikah').toLowerCase() === 'menikah') || list[list.length - 1];
+      return activeM.suami_id === memberId ? activeM.istri_id : activeM.suami_id;
+    }
+    function findParentsOf(memberId) {
+      return state.orangtua_anak
+        .filter(r => r.anak_id === memberId)
+        .map(r => state.anggota.find(a => a.id === r.orangtua_id))
+        .filter(Boolean);
+    }
+    function getSiblingsByParents(ayahId, ibuId, excludeId = '') {
+      if (!ayahId && !ibuId) return [];
+      const ids = new Set();
+      state.orangtua_anak.forEach(r => {
+        if ((ayahId && r.orangtua_id === ayahId) || (ibuId && r.orangtua_id === ibuId)) {
+          if (r.anak_id && r.anak_id !== excludeId) ids.add(r.anak_id);
+        }
+      });
+      return [...ids].map(id => state.anggota.find(a => a.id === id)).filter(Boolean).sort((a, b) => (Number(a.anak_ke) || 999) - (Number(b.anak_ke) || 999));
+    }
 
     function showInfoPopup(title, message, type = 'info', htmlDetail = '') {
       const overlay = document.getElementById('infoPopupOverlay');
@@ -618,7 +743,7 @@
         'Panel pengelolaan terpadu khusus Admin dan Super Admin Silsilah Keluarga.',
         'info',
         `<div class="space-y-2">
-          <p><strong class="text-emeraldDeep">Admin:</strong> Dapat menambah, mengedit, menghapus data anggota, dan menggunakan tombol <strong>Rapikan Generasi</strong> untuk menyelaraskan urutan generasi otomatis.</p>
+          <p><strong class="text-emeraldDeep">Admin:</strong> Dapat menambah/mengedit data anggota sekaligus relasi orangtua &amp; pasangan (termasuk Cerai Hidup/Mati &amp; Menikah Lagi), mengatur urutan anak (<strong>Atur Urutan Anak</strong>), dan menyelaraskan generasi (<strong>Rapikan Generasi</strong>).</p>
           <p><strong class="text-emeraldDeep">Super Admin:</strong> Akses penuh termasuk menaikkan role Anggota menjadi Admin, mengelola <code>app_config</code>, koneksi Database/API, dan memulihkan data terhapus.</p>
           <p><strong class="text-amber-800">Anggota Biasa:</strong> Tidak dapat membuka Panel Admin; hanya dapat menambah anggota baru di halaman utama.</p>
         </div>`
@@ -730,11 +855,15 @@
         }
         throw new Error('Login Panel Admin khusus Super Admin & Admin. (Demo: adm-001 / adm340410)');
       }
-      if (action === 'upload_media_file') {
-        return { file_url: payload.base64, preview_url: payload.base64, thumbnail_url: payload.base64 };
-      }
-      if (action === 'sync_generations') {
-        return { updated_count: 0, min_gen: 1, max_gen: 3 };
+      if (action === 'upload_media_file') return { file_url: payload.base64, preview_url: payload.base64, thumbnail_url: payload.base64 };
+      if (action === 'sync_generations') return { updated_count: 0, min_gen: 1, max_gen: 3 };
+      if (action === 'reorder_siblings') {
+        let updated = 0;
+        (payload.items || []).forEach(it => {
+          const m = state.anggota.find(a => a.id === it.id);
+          if (m) { m.anak_ke = Number(it.anak_ke); updated++; }
+        });
+        return { updated_count: updated };
       }
       if (action === 'save_anggota') {
         if (payload.id) {
@@ -847,9 +976,9 @@
 
     function loadDemoFallback() {
       state.anggota = [
-        { id: 'ANG-001', nama_lengkap: 'R. Sastrodihardjo', nama_panggilan: 'Eyang Kakung', jenis_kelamin: 'L', generasi: 1, status_hidup: 'Wafat', nomor_hp: '', alamat_domisili: 'Yogyakarta' },
-        { id: 'ANG-002', nama_lengkap: 'R.A. Siti Aminah', nama_panggilan: 'Eyang Putri', jenis_kelamin: 'P', generasi: 1, status_hidup: 'Wafat', nomor_hp: '', alamat_domisili: 'Yogyakarta' },
-        { id: 'ANG-007', nama_lengkap: 'Dimas Pratama Wijaya', nama_panggilan: 'Dimas', jenis_kelamin: 'L', generasi: 3, status_hidup: 'Hidup', nomor_hp: '0856-4321-0007', alamat_domisili: 'Jakarta Selatan' }
+        { id: 'ANG-001', nama_lengkap: 'R. Sastrodihardjo', nama_panggilan: 'Eyang Kakung', jenis_kelamin: 'L', generasi: 1, anak_ke: 1, status_hidup: 'Wafat', nomor_hp: '', alamat_domisili: 'Yogyakarta' },
+        { id: 'ANG-002', nama_lengkap: 'R.A. Siti Aminah', nama_panggilan: 'Eyang Putri', jenis_kelamin: 'P', generasi: 1, anak_ke: 2, status_hidup: 'Wafat', nomor_hp: '', alamat_domisili: 'Yogyakarta' },
+        { id: 'ANG-007', nama_lengkap: 'Dimas Pratama Wijaya', nama_panggilan: 'Dimas', jenis_kelamin: 'L', generasi: 3, anak_ke: 1, status_hidup: 'Hidup', nomor_hp: '0856-4321-0007', alamat_domisili: 'Jakarta Selatan' }
       ];
       state.pernikahan = [
         { id: 'NKH-001', suami_id: 'ANG-001', istri_id: 'ANG-002', status: 'Cerai Mati' }
@@ -919,15 +1048,14 @@
 
     function renderAnggotaTable() {
       const q = document.getElementById('searchAnggotaAdmin').value.trim().toLowerCase();
-      const rows = state.anggota
-        .filter(m => !q || (m.nama_lengkap + ' ' + m.id + ' gen ' + m.generasi).toLowerCase().includes(q))
-        .sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+      const rows = getSortedMembers()
+        .filter(m => !q || (m.nama_lengkap + ' ' + m.id + ' gen ' + m.generasi).toLowerCase().includes(q));
       const tbody = document.getElementById('adminAnggotaBody');
       tbody.innerHTML = rows.length
         ? rows.map(m => `
           <tr class="hover:bg-stone-50">
             <td class="px-4 py-3"><div class="font-semibold text-slate-900">${esc(m.nama_lengkap)}</div><div class="text-xs text-slate-400">${esc(m.id)} · ${esc(m.nama_panggilan || '—')}</div></td>
-            <td class="px-4 py-3">Gen ${esc(m.generasi)}</td>
+            <td class="px-4 py-3">Gen ${esc(m.generasi)}${m.anak_ke ? `<div class="text-[11px] text-amber-700">Anak ke-${esc(m.anak_ke)}</div>` : ''}</td>
             <td class="px-4 py-3">${esc(m.jenis_kelamin || '—')}</td>
             <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${String(m.status_hidup).toLowerCase() === 'wafat' ? 'bg-stone-100 text-stone-600' : 'bg-emerald-100 text-emerald-700'}">${esc(m.status_hidup || 'Hidup')}</span></td>
             <td class="px-4 py-3 text-xs">${esc(m.nomor_hp || '—')}<div class="text-slate-500">${esc(m.alamat_domisili || '')}</div></td>
@@ -1011,7 +1139,7 @@
     }
 
     /* ==========================================================================
-     * MODALS (FORM ANGGOTA SMART-LINK, FORM ADMIN, FORM APP_CONFIG)
+     * MODALS (FORM ANGGOTA SEARCHABLE + EDIT RELASI, REORDER ANAK, USER, CONFIG)
      * ========================================================================== */
     function openModal(title, html) {
       document.getElementById('modalTitle').textContent = title;
@@ -1021,35 +1149,37 @@
     }
     function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
 
-    function findSpouseOf(memberId) {
-      const m = state.pernikahan.find(p => p.suami_id === memberId || p.istri_id === memberId);
-      if (!m) return '';
-      return m.suami_id === memberId ? m.istri_id : m.suami_id;
-    }
-
-    function findParentsOf(memberId) {
-      return state.orangtua_anak
-        .filter(r => r.anak_id === memberId)
-        .map(r => state.anggota.find(a => a.id === r.orangtua_id))
-        .filter(Boolean);
-    }
-
     function openAnggotaModal(memberId = '') {
       const m = memberId ? (state.anggota.find(a => a.id === memberId) || {}) : {};
       const isWafat = String(m.status_hidup || 'Hidup').toLowerCase() === 'wafat';
       const isLupaTgl = Boolean(memberId && !m.tanggal_lahir);
-      const sorted = [...state.anggota].sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
-      const ayahOpts = '<option value="">— Pilih Ayah —</option>' + sorted.filter(a => a.jenis_kelamin !== 'P').map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
-      const ibuOpts = '<option value="">— Pilih Ibu —</option>' + sorted.filter(a => a.jenis_kelamin !== 'L').map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
-      const allOpts = '<option value="">— Tidak dipilih —</option>' + sorted.map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
+      const sorted = getSortedMembers();
+      const ayahPool = sorted.filter(a => a.jenis_kelamin !== 'P');
+      const ibuPool = sorted.filter(a => a.jenis_kelamin !== 'L');
 
-      openModal(memberId ? 'Edit Data Anggota' : 'Tambah Anggota &amp; Hubungkan Keluarga', `
+      const curParentRels = memberId ? state.orangtua_anak.filter(r => r.anak_id === memberId) : [];
+      const curAyahRel = curParentRels.find(r => String(r.peran || '').toLowerCase() === 'ayah');
+      const curIbuRel = curParentRels.find(r => String(r.peran || '').toLowerCase() === 'ibu');
+      const curMarriages = memberId ? getMarriagesOf(memberId) : [];
+      const primaryMarriage = curMarriages.find(p => String(p.status || 'Menikah').toLowerCase() === 'menikah') || curMarriages[curMarriages.length - 1] || null;
+      const primarySpouseId = primaryMarriage ? (primaryMarriage.suami_id === memberId ? primaryMarriage.istri_id : primaryMarriage.suami_id) : '';
+
+      const initAyahId = memberId && curAyahRel ? curAyahRel.orangtua_id : '';
+      const initIbuId = memberId && curIbuRel ? curIbuRel.orangtua_id : '';
+      const initPasanganId = memberId ? primarySpouseId : '';
+      const initMarriageId = memberId && primaryMarriage ? primaryMarriage.id : '';
+      const initMarriageStatus = memberId && primaryMarriage ? (primaryMarriage.status || 'Menikah') : 'Menikah';
+      const initMarriageDate = memberId && primaryMarriage ? (primaryMarriage.tanggal_menikah || '') : '';
+      const initMarriageEndDate = memberId && primaryMarriage ? (primaryMarriage.tanggal_berakhir || '') : '';
+
+      openModal(memberId ? 'Edit Data & Relasi Anggota' : 'Tambah Anggota & Hubungkan Keluarga', `
         <form id="formAnggotaAdmin" class="space-y-4 text-sm">
           <input type="hidden" name="id" value="${esc(m.id || '')}" />
           <input type="hidden" name="visibilitas_kontak" value="KELUARGA" />
+          <input type="hidden" name="sync_relations" value="true" />
+          <input type="hidden" id="admEditMarriageId" name="quick_edit_pernikahan_id" value="${esc(initMarriageId)}" />
           <input type="hidden" id="admShiftAboveGen1" name="shift_above_gen1" value="false" />
 
-          <!-- BANNER OTOMATIS PERGESERAN GENERASI DI ATAS GEN 1 -->
           <div id="admShiftGenNotice" class="hidden p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1">
             <p class="font-bold flex items-center gap-1.5 text-sky-950">
               <i data-lucide="arrow-up-circle" class="w-4 h-4 text-sky-600 shrink-0"></i>
@@ -1094,22 +1224,51 @@
             </div>
           </div>
 
-          ${!memberId ? `
           <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
             <div>
-              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">2. Hubungkan ke Keluarga Sekaligus (Otomatis)</h4>
-              <p class="text-[11px] text-amber-800/80">Memilih Ayah otomatis mengisi Ibu; memilih anak Gen 1 di "Orangtua Dari" otomatis menggeser generasi (+1).</p>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">2. ${memberId ? 'Edit Relasi Orangtua &amp; Pasangan' : 'Hubungkan ke Keluarga Sekaligus'} (Ketik untuk Mencari)</h4>
+              <p class="text-[11px] text-amber-800/80">Ketik nama untuk mencari cepat. Mendukung status Menikah, Cerai Hidup, Cerai Mati, &amp; Menikah Lagi.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Ayah</label><select id="admQAyah" name="quick_ayah_id" class="w-full px-2.5 py-2.5 sm:py-2 rounded-lg border border-stone-300 bg-white text-xs">${ayahOpts}</select></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Ibu</label><select id="admQIbu" name="quick_ibu_id" class="w-full px-2.5 py-2.5 sm:py-2 rounded-lg border border-stone-300 bg-white text-xs">${ibuOpts}</select></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Pasangan (Suami / Istri)</label><select id="admQPasangan" name="quick_pasangan_id" class="w-full px-2.5 py-2.5 sm:py-2 rounded-lg border border-stone-300 bg-white text-xs">${allOpts}</select></div>
-              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Orangtua Dari (Jika Menambah Leluhur)</label><select id="admQAnak" name="quick_anak_id" class="w-full px-2.5 py-2.5 sm:py-2 rounded-lg border border-stone-300 bg-white text-xs">${allOpts}</select></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Ayah</label><div id="admComboAyah"></div></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Ibu</label><div id="admComboIbu"></div></div>
             </div>
-          </div>` : ''}
+
+            ${memberId && curMarriages.length ? `
+            <div class="pt-1 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-amber-900">Riwayat Pernikahan (${curMarriages.length}):</span>
+                <button type="button" id="admBtnNewRemarriage" class="px-2 py-1 rounded-md bg-amber-600 text-white text-[10px] font-bold hover:bg-amber-700">+ Menikah Lagi</button>
+              </div>
+              <div id="admMarriagePills" class="flex flex-wrap gap-1.5">
+                ${curMarriages.map(cm => {
+                  const spId = cm.suami_id === memberId ? cm.istri_id : cm.suami_id;
+                  const activeCls = cm.id === initMarriageId ? 'ring-2 ring-emeraldDeep bg-white border-emeraldDeep' : 'bg-white/70 border-stone-300';
+                  return `<button type="button" data-adm-marriage="${esc(cm.id)}" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold text-slate-800 flex items-center gap-1.5 ${activeCls}"><span>${esc(getMemberName(spId))}</span><span class="text-[10px] text-slate-500">(${esc(cm.status || 'Menikah')})</span></button>`;
+                }).join('')}
+              </div>
+            </div>` : ''}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Pasangan (Suami / Istri)</label><div id="admComboPasangan"></div></div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Status Pernikahan</label>
+                <select id="admStatusMenikah" name="quick_status_menikah" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 bg-white text-xs sm:text-sm">
+                  <option value="Menikah" ${initMarriageStatus === 'Menikah' ? 'selected' : ''}>Menikah</option>
+                  <option value="Cerai Hidup" ${initMarriageStatus === 'Cerai Hidup' ? 'selected' : ''}>Cerai Hidup</option>
+                  <option value="Cerai Mati" ${initMarriageStatus === 'Cerai Mati' ? 'selected' : ''}>Cerai Mati</option>
+                </select>
+              </div>
+              <div id="admMarriageDatesWrap" class="${initPasanganId ? '' : 'hidden'} sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Menikah</label><input id="admTglMenikah" name="quick_tanggal_menikah" type="date" value="${esc(initMarriageDate)}" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 bg-white text-xs sm:text-sm" /></div>
+                <div id="admTglBerakhirWrap" class="${initMarriageStatus === 'Menikah' ? 'hidden' : ''}"><label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Berakhir</label><input id="admTglBerakhir" name="quick_tanggal_berakhir" type="date" value="${esc(initMarriageEndDate)}" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 bg-white text-xs sm:text-sm" /></div>
+              </div>
+              ${!memberId ? `<div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-700 mb-1">Orangtua Dari (Jika Menambah Leluhur)</label><div id="admComboAnak"></div></div>` : ''}
+            </div>
+          </div>
 
           <details class="rounded-xl border border-stone-200 bg-white p-4" open>
-            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-600 select-none">3. Detail Kelahiran, Kontak, Foto Profil &amp; Biografi</summary>
+            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-600 select-none">3. Detail Kelahiran, Urutan Anak, Kontak, Foto Profil &amp; Biografi</summary>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
               <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Lahir</label><input name="tempat_lahir" value="${esc(m.tempat_lahir || '')}" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300" /></div>
               <div>
@@ -1123,7 +1282,16 @@
                 <input id="admInputTglLahir" name="tanggal_lahir" type="date" value="${esc(m.tanggal_lahir || '')}" ${isLupaTgl ? 'disabled' : ''} class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 disabled:bg-stone-100 disabled:text-slate-400" />
               </div>
               <div><label class="block text-xs font-semibold text-slate-600 mb-1">Perkiraan Tahun Lahir</label><input id="admInputPerkTahun" name="perkiraan_tahun_lahir" type="number" value="${esc(m.perkiraan_tahun_lahir || '')}" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Anak Ke-</label><input name="anak_ke" type="number" min="1" value="${esc(m.anak_ke || '')}" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300" /></div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Anak Ke-</label>
+                <input id="admInputAnakKe" name="anak_ke" type="number" min="1" value="${esc(m.anak_ke || '')}" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300" />
+                <div id="admSiblingShiftWrap" class="hidden mt-1.5 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                  <label class="flex items-start gap-1.5 cursor-pointer">
+                    <input id="admChkAutoShiftAnakKe" name="auto_shift_anak_ke" type="checkbox" checked class="mt-0.5 rounded accent-emerald-800" />
+                    <span id="admSiblingShiftLabel">Urutan sudah dipakai. Geser otomatis saudara setelahnya (+1).</span>
+                  </label>
+                </div>
+              </div>
               <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP / WA</label><input name="nomor_hp" value="${esc(m.nomor_hp || '')}" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300" /></div>
               <div class="flex flex-col justify-end">
                 <span class="text-[11px] font-semibold text-slate-500 mb-1">Privasi Kontak</span>
@@ -1173,76 +1341,146 @@
       }
 
       const cropper = initCircularPhotoCropper({
-        fileInputId: 'admPhotoFile',
-        wrapId: 'admCropWrap',
-        canvasId: 'admCropCanvas',
-        zoomId: 'admCropZoom',
-        resetBtnId: 'admCropReset',
-        clearBtnId: 'admCropClear'
+        fileInputId: 'admPhotoFile', wrapId: 'admCropWrap', canvasId: 'admCropCanvas',
+        zoomId: 'admCropZoom', resetBtnId: 'admCropReset', clearBtnId: 'admCropClear'
       });
 
-      const ayahEl = document.getElementById('admQAyah');
-      const ibuEl = document.getElementById('admQIbu');
-      const pasEl = document.getElementById('admQPasangan');
-      const anakEl = document.getElementById('admQAnak');
       const genEl = document.getElementById('admInputGen');
       const shiftInput = document.getElementById('admShiftAboveGen1');
       const shiftNotice = document.getElementById('admShiftGenNotice');
       const shiftNoticeText = document.getElementById('admShiftGenNoticeText');
       const genAutoHint = document.getElementById('admGenAutoHint');
+      const statusSel = document.getElementById('admStatusMenikah');
+      const datesWrap = document.getElementById('admMarriageDatesWrap');
+      const tglMenikah = document.getElementById('admTglMenikah');
+      const tglBerakhirWrap = document.getElementById('admTglBerakhirWrap');
+      const tglBerakhir = document.getElementById('admTglBerakhir');
+      const editMIdEl = document.getElementById('admEditMarriageId');
+      const anakKeEl = document.getElementById('admInputAnakKe');
+      const sibWrap = document.getElementById('admSiblingShiftWrap');
+      const sibLabel = document.getElementById('admSiblingShiftLabel');
 
       function updateAdmShiftUI(childMember) {
         if (!shiftInput || !shiftNotice) return;
         const cGen = childMember ? (Number(childMember.generasi) || 1) : 0;
         if (childMember && cGen <= 1) {
-          shiftInput.value = 'true';
-          genEl.value = 1;
+          shiftInput.value = 'true'; genEl.value = 1;
           shiftNotice.classList.remove('hidden');
-          if (shiftNoticeText) {
-            shiftNoticeText.innerHTML = `<strong>${esc(childMember.nama_lengkap)}</strong> saat ini berada di <strong>Generasi 1</strong>. Saat disimpan, orangtua ini otomatis menjadi <strong>Generasi 1</strong>, dan seluruh anggota keluarga yang sudah ada bergeser turun (<strong>+1</strong>: Gen 1 → Gen 2, Gen 2 → Gen 3, dst.).`;
-          }
+          if (shiftNoticeText) shiftNoticeText.innerHTML = `<strong>${esc(childMember.nama_lengkap)}</strong> saat ini berada di <strong>Generasi 1</strong>. Saat disimpan, orangtua ini otomatis menjadi <strong>Generasi 1</strong>, dan seluruh anggota lainnya bergeser (+1).`;
           if (genAutoHint) genAutoHint.textContent = '(Leluhur baru Gen 1 — lain +1)';
         } else {
-          shiftInput.value = 'false';
-          shiftNotice.classList.add('hidden');
+          shiftInput.value = 'false'; shiftNotice.classList.add('hidden');
           if (genAutoHint) genAutoHint.textContent = '(otomatis)';
         }
       }
 
-      if (ayahEl) {
-        ayahEl.addEventListener('change', () => {
-          const p = state.anggota.find(x => x.id === ayahEl.value);
-          if (p) { updateAdmShiftUI(null); if (p.generasi) genEl.value = Number(p.generasi) + 1; const sp = findSpouseOf(p.id); if (sp && ibuEl && !ibuEl.value) ibuEl.value = sp; }
-        });
+      function updateDatesVis(pid) {
+        datesWrap.classList.toggle('hidden', !pid);
+        tglBerakhirWrap.classList.toggle('hidden', !pid || statusSel.value === 'Menikah');
       }
-      if (ibuEl) {
-        ibuEl.addEventListener('change', () => {
-          const p = state.anggota.find(x => x.id === ibuEl.value);
-          if (p) { updateAdmShiftUI(null); if (p.generasi) genEl.value = Number(p.generasi) + 1; const sp = findSpouseOf(p.id); if (sp && ayahEl && !ayahEl.value) ayahEl.value = sp; }
-        });
+      statusSel.addEventListener('change', () => updateDatesVis(pasCombo.getValue()));
+
+      function checkSibCollision() {
+        const ord = Number(anakKeEl.value);
+        const aId = ayahCombo.getValue();
+        const iId = ibuCombo.getValue();
+        if (!ord || ord < 1 || (!aId && !iId)) { sibWrap.classList.add('hidden'); return; }
+        const clash = getSiblingsByParents(aId, iId, memberId || '').find(s => Number(s.anak_ke) === ord);
+        if (clash) {
+          sibLabel.innerHTML = `Anak ke-${ord} sudah dipakai <strong>${esc(clash.nama_lengkap)}</strong>. Centang agar saudara ke-${ord} &amp; seterusnya bergeser (+1).`;
+          sibWrap.classList.remove('hidden');
+        } else { sibWrap.classList.add('hidden'); }
       }
-      if (pasEl) {
-        pasEl.addEventListener('change', () => {
-          const p = state.anggota.find(x => x.id === pasEl.value);
-          if (p && p.generasi && (!anakEl || !anakEl.value)) { updateAdmShiftUI(null); genEl.value = Number(p.generasi); }
-        });
-      }
-      if (anakEl) {
-        anakEl.addEventListener('change', () => {
-          const c = state.anggota.find(x => x.id === anakEl.value);
+      anakKeEl.addEventListener('input', checkSibCollision);
+
+      const ayahCombo = initMemberCombobox(document.getElementById('admComboAyah'), {
+        name: 'quick_ayah_id', members: ayahPool, value: initAyahId, excludeIds: memberId ? [memberId] : [],
+        placeholder: 'Ketik nama Ayah...',
+        onChange: (id, p) => {
+          if (p && !memberId) {
+            updateAdmShiftUI(null);
+            if (p.generasi) genEl.value = Number(p.generasi) + 1;
+            const sp = findSpouseOf(p.id);
+            if (sp && !ibuCombo.getValue()) ibuCombo.setValue(sp, true);
+          }
+          checkSibCollision();
+        }
+      });
+      const ibuCombo = initMemberCombobox(document.getElementById('admComboIbu'), {
+        name: 'quick_ibu_id', members: ibuPool, value: initIbuId, excludeIds: memberId ? [memberId] : [],
+        placeholder: 'Ketik nama Ibu...',
+        onChange: (id, p) => {
+          if (p && !memberId) {
+            updateAdmShiftUI(null);
+            if (p.generasi) genEl.value = Number(p.generasi) + 1;
+            const sp = findSpouseOf(p.id);
+            if (sp && !ayahCombo.getValue()) ayahCombo.setValue(sp, true);
+          }
+          checkSibCollision();
+        }
+      });
+      const pasCombo = initMemberCombobox(document.getElementById('admComboPasangan'), {
+        name: 'quick_pasangan_id', members: sorted, value: initPasanganId, excludeIds: memberId ? [memberId] : [],
+        placeholder: 'Ketik nama Suami / Istri...',
+        onChange: (id, p) => {
+          if (p && !memberId && p.generasi && (!anakCombo || !anakCombo.getValue())) {
+            updateAdmShiftUI(null);
+            genEl.value = Number(p.generasi);
+          }
+          updateDatesVis(id);
+        }
+      });
+      const anakCombo = !memberId ? initMemberCombobox(document.getElementById('admComboAnak'), {
+        name: 'quick_anak_id', members: sorted, value: '',
+        placeholder: 'Ketik nama Anak (jika menambah leluhur)...',
+        onChange: (id, c) => {
           if (!c) { updateAdmShiftUI(null); return; }
           const cGen = Number(c.generasi) || 1;
-          if (cGen <= 1) {
-            updateAdmShiftUI(c);
-          } else {
-            updateAdmShiftUI(null);
-            genEl.value = cGen - 1;
-            const existingParents = findParentsOf(c.id);
-            if (existingParents.length === 1 && pasEl && !pasEl.value) {
-              const p1 = existingParents[0];
-              if (!findSpouseOf(p1.id)) pasEl.value = p1.id;
+          if (cGen <= 1) updateAdmShiftUI(c);
+          else {
+            updateAdmShiftUI(null); genEl.value = cGen - 1;
+            const ep = findParentsOf(c.id);
+            if (ep.length === 1 && !pasCombo.getValue() && !findSpouseOf(ep[0].id)) {
+              pasCombo.setValue(ep[0].id, true); updateDatesVis(ep[0].id);
             }
           }
+        }
+      }) : null;
+
+      checkSibCollision();
+
+      const pillsWrap = document.getElementById('admMarriagePills');
+      if (pillsWrap) {
+        pillsWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-adm-marriage]');
+          if (!btn) return;
+          const mid = btn.dataset.admMarriage;
+          const cm = curMarriages.find(x => x.id === mid);
+          if (!cm) return;
+          const spId = cm.suami_id === memberId ? cm.istri_id : cm.suami_id;
+          editMIdEl.value = cm.id;
+          pasCombo.setValue(spId, true);
+          statusSel.value = cm.status || 'Menikah';
+          tglMenikah.value = cm.tanggal_menikah || '';
+          tglBerakhir.value = cm.tanggal_berakhir || '';
+          updateDatesVis(spId);
+          pillsWrap.querySelectorAll('[data-adm-marriage]').forEach(b => {
+            b.className = 'px-2.5 py-1 rounded-lg border text-[11px] font-semibold text-slate-800 flex items-center gap-1.5 ' +
+              (b.dataset.admMarriage === mid ? 'ring-2 ring-emeraldDeep bg-white border-emeraldDeep' : 'bg-white/70 border-stone-300');
+          });
+        });
+      }
+      const btnNewM = document.getElementById('admBtnNewRemarriage');
+      if (btnNewM) {
+        btnNewM.addEventListener('click', () => {
+          editMIdEl.value = '';
+          pasCombo.setValue('', true);
+          statusSel.value = 'Menikah';
+          tglMenikah.value = '';
+          tglBerakhir.value = '';
+          updateDatesVis('');
+          const inp = document.querySelector('#admComboPasangan .combo-input');
+          if (inp) inp.focus();
         });
       }
 
@@ -1255,6 +1493,8 @@
           obj.visibilitas_kontak = 'KELUARGA';
           obj.lupa_tanggal_lahir = Boolean(chkLupa && chkLupa.checked);
           obj.shift_above_gen1 = obj.shift_above_gen1 === 'true';
+          obj.sync_relations = true;
+          obj.auto_shift_anak_ke = Boolean(!sibWrap.classList.contains('hidden') && document.getElementById('admChkAutoShiftAnakKe')?.checked);
           if (obj.lupa_tanggal_lahir) obj.tanggal_lahir = '';
           if (cropper.hasImage()) {
             const up = await apiCall('upload_media_file', {
@@ -1267,18 +1507,103 @@
           const saved = await apiCall('save_anggota', obj);
           closeModal();
           if (saved && saved._generation_shifted) {
-            showInfoPopup(
-              'Leluhur Gen 1 Tersimpan',
-              `"${obj.nama_lengkap}" berhasil ditambahkan sebagai Generasi 1. Urutan generasi ${saved._shifted_count} anggota lainnya otomatis disesuaikan (+1).`,
-              'success'
-            );
+            showInfoPopup('Leluhur Gen 1 Tersimpan', `"${obj.nama_lengkap}" berhasil ditambahkan sebagai Generasi 1. Urutan generasi ${saved._shifted_count} anggota lainnya otomatis disesuaikan (+1).`, 'success');
+          } else if (saved && saved._siblings_shifted > 0) {
+            showInfoPopup('Data & Urutan Anak Tersimpan', `"${obj.nama_lengkap}" tersimpan sebagai Anak ke-${obj.anak_ke} dan ${saved._siblings_shifted} saudara lainnya otomatis digeser (+1).`, 'success');
           } else {
-            showInfoPopup('Berhasil Disimpan', `Data anggota "${obj.nama_lengkap}" berhasil disimpan.`, 'success');
+            showInfoPopup('Berhasil Disimpan', `Data anggota "${obj.nama_lengkap}" & relasi berhasil disimpan.`, 'success');
           }
           if (!state.isDemo) await loadAdminData(); else renderUI();
         } catch (err) {
           showInfoPopup('Gagal Menyimpan', err.message, 'error');
           btn.disabled = false; btn.textContent = 'Simpan Anggota';
+        }
+      });
+    }
+
+    function openReorderAdminModal() {
+      const sorted = getSortedMembers();
+      let currentList = [];
+
+      function getChildren(pId) {
+        let ids = new Set();
+        if (pId === 'GEN1') {
+          state.anggota.filter(a => (Number(a.generasi) || 1) === 1).forEach(a => ids.add(a.id));
+        } else if (pId) {
+          state.orangtua_anak.forEach(r => { if (r.orangtua_id === pId) ids.add(r.anak_id); });
+        }
+        return [...ids].map(id => state.anggota.find(a => a.id === id)).filter(Boolean)
+          .sort((a, b) => (Number(a.anak_ke) || 999) - (Number(b.anak_ke) || 999) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+      }
+
+      openModal('Atur Urutan Anak (anak_ke)', `
+        <div class="space-y-4 text-sm">
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-950 space-y-2">
+            <p>Pilih orangtua (ketik nama untuk mencari) atau klik <strong>Urutkan Gen 1</strong>, lalu susun urutan dengan tombol <strong>▲ / ▼</strong>.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+              <div class="sm:col-span-2" id="admReorderParentCombo"></div>
+              <button type="button" id="admBtnGen1Order" class="px-3 py-2 rounded-lg border border-emerald-300 bg-white text-emeraldDeep font-semibold hover:bg-emerald-50">Urutkan Gen 1</button>
+            </div>
+          </div>
+          <div id="admReorderListWrap" class="space-y-2 max-h-80 overflow-y-auto custom-scroll"></div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-stone-200">
+            <button type="button" onclick="closeModal()" class="px-4 py-2.5 sm:py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
+            <button type="button" id="admBtnSaveReorder" class="px-5 py-2.5 sm:py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Urutan</button>
+          </div>
+        </div>`);
+
+      const listWrap = document.getElementById('admReorderListWrap');
+      function renderList() {
+        if (!currentList.length) {
+          listWrap.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-stone-300 rounded-xl">Belum ada anak tercatat untuk pilihan ini.</div>';
+          return;
+        }
+        listWrap.innerHTML = currentList.map((mem, idx) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-stone-200 bg-white">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-emeraldDeep text-white font-bold text-xs flex items-center justify-center shrink-0">#${idx + 1}</span>
+              <div class="min-w-0">
+                <p class="font-semibold text-xs sm:text-sm text-slate-900 truncate">${esc(mem.nama_lengkap)}</p>
+                <p class="text-[11px] text-slate-500">Sebelumnya: Anak ke-${esc(mem.anak_ke || '—')} · Gen ${esc(mem.generasi)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-adm-up="${idx}" ${idx === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 disabled:opacity-35 text-xs font-bold">▲</button>
+              <button type="button" data-adm-dn="${idx}" ${idx === currentList.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 disabled:opacity-35 text-xs font-bold">▼</button>
+            </div>
+          </div>`).join('');
+      }
+
+      const pCombo = initMemberCombobox(document.getElementById('admReorderParentCombo'), {
+        name: 'adm_reorder_parent', members: sorted, placeholder: 'Ketik nama Orangtua...',
+        onChange: (id) => { currentList = getChildren(id); renderList(); }
+      });
+      document.getElementById('admBtnGen1Order').addEventListener('click', () => {
+        pCombo.setValue('', true); currentList = getChildren('GEN1'); renderList();
+      });
+      currentList = getChildren('GEN1');
+      renderList();
+
+      listWrap.addEventListener('click', (e) => {
+        const up = e.target.closest('[data-adm-up]');
+        if (up) { const i = Number(up.dataset.admUp); if (i > 0) { [currentList[i - 1], currentList[i]] = [currentList[i], currentList[i - 1]]; renderList(); } return; }
+        const dn = e.target.closest('[data-adm-dn]');
+        if (dn) { const i = Number(dn.dataset.admDn); if (i < currentList.length - 1) { [currentList[i + 1], currentList[i]] = [currentList[i], currentList[i + 1]]; renderList(); } }
+      });
+
+      document.getElementById('admBtnSaveReorder').addEventListener('click', async () => {
+        if (!currentList.length) { closeModal(); return; }
+        const btn = document.getElementById('admBtnSaveReorder');
+        btn.disabled = true; btn.textContent = 'Menyimpan...';
+        try {
+          const items = currentList.map((m, idx) => ({ id: m.id, anak_ke: idx + 1 }));
+          await apiCall('reorder_siblings', { items });
+          closeModal();
+          showInfoPopup('Urutan Tersimpan', `Urutan ${items.length} anggota berhasil diperbarui.`, 'success');
+          if (!state.isDemo) await loadAdminData(); else renderUI();
+        } catch (err) {
+          showInfoPopup('Gagal Menyimpan Urutan', err.message, 'error');
+          btn.disabled = false; btn.textContent = 'Simpan Urutan';
         }
       });
     }
@@ -1404,10 +1729,7 @@
           state.session = res.session;
           safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
           safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
-          await loadAdminData(
-            `Selamat Datang, ${res.session.nama_tampilan}!`,
-            `Login berhasil (${res.session.role}). Menyiapkan Panel Admin...`
-          );
+          await loadAdminData(`Selamat Datang, ${res.session.nama_tampilan}!`, `Login berhasil (${res.session.role}). Menyiapkan Panel Admin...`);
           showToast('Berhasil masuk sebagai ' + res.session.role);
         } catch (err) {
           hideAppLoader();
@@ -1429,10 +1751,7 @@
       document.querySelectorAll('.admin-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           const t = btn.dataset.atab;
-          if (t !== 'anggota' && !isSuperAdmin()) {
-            showToast('Menu ini khusus Super Admin.', 'error');
-            return;
-          }
+          if (t !== 'anggota' && !isSuperAdmin()) { showToast('Menu ini khusus Super Admin.', 'error'); return; }
           document.querySelectorAll('.admin-pane').forEach(p => p.classList.add('hidden'));
           document.getElementById('apane-' + t).classList.remove('hidden');
           document.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('active', b.dataset.atab === t));
@@ -1442,6 +1761,7 @@
 
       document.getElementById('searchAnggotaAdmin').addEventListener('input', renderAnggotaTable);
       document.getElementById('btnAddAnggotaAdmin').addEventListener('click', () => openAnggotaModal());
+      document.getElementById('btnReorderAdmin').addEventListener('click', openReorderAdminModal);
       document.getElementById('btnSyncGenerations').addEventListener('click', () => {
         openModal('Rapikan Urutan Generasi Otomatis', `
           <div class="space-y-3 text-sm text-slate-700">
@@ -1458,29 +1778,19 @@
           </div>`);
         document.getElementById('btnConfirmSyncGen').addEventListener('click', async () => {
           const btn = document.getElementById('btnConfirmSyncGen');
-          btn.disabled = true;
-          btn.textContent = 'Menyelaraskan...';
+          btn.disabled = true; btn.textContent = 'Menyelaraskan...';
           try {
             const res = await apiCall('sync_generations', {});
             closeModal();
             if (res.updated_count > 0) {
-              showInfoPopup(
-                'Urutan Generasi Dirapikan',
-                `${res.updated_count} data anggota berhasil diselaraskan otomatis (Gen ${res.min_gen} sampai Gen ${res.max_gen}).`,
-                'success'
-              );
+              showInfoPopup('Urutan Generasi Dirapikan', `${res.updated_count} data anggota berhasil diselaraskan otomatis (Gen ${res.min_gen} sampai Gen ${res.max_gen}).`, 'success');
             } else {
-              showInfoPopup(
-                'Urutan Generasi Sudah Rapi',
-                'Seluruh urutan generasi anggota saat ini sudah konsisten dengan relasi keluarga.',
-                'info'
-              );
+              showInfoPopup('Urutan Generasi Sudah Rapi', 'Seluruh urutan generasi anggota saat ini sudah konsisten dengan relasi keluarga.', 'info');
             }
             if (!state.isDemo) await loadAdminData(); else renderUI();
           } catch (err) {
             showInfoPopup('Gagal Merapikan Generasi', err.message, 'error');
-            btn.disabled = false;
-            btn.textContent = 'Rapikan Sekarang';
+            btn.disabled = false; btn.textContent = 'Rapikan Sekarang';
           }
         });
       });
@@ -1508,7 +1818,7 @@
       });
 
       document.getElementById('btnExportCsv').addEventListener('click', () => {
-        const cols = ['id', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'status_hidup', 'generasi', 'nomor_hp', 'alamat_domisili'];
+        const cols = ['id', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'status_hidup', 'anak_ke', 'generasi', 'nomor_hp', 'alamat_domisili'];
         const rows = [cols.join(',')].concat(state.anggota.map(m => cols.map(c => '"' + String(m[c] || '').replace(/"/g, '""') + '"').join(',')));
         downloadBlob(rows.join('\n'), 'silsilah_anggota.csv', 'text/csv;charset=utf-8');
         showToast('CSV anggota berhasil diunduh.');
@@ -1552,12 +1862,8 @@
         sel.disabled = true;
         try {
           await apiCall('save_user', {
-            user_id: u.user_id,
-            nama_tampilan: u.nama_tampilan,
-            email_user: u.email_user || '',
-            role: newRole,
-            auth_otp: u.auth_otp || '',
-            pass_id: u.pass_id || '',
+            user_id: u.user_id, nama_tampilan: u.nama_tampilan, email_user: u.email_user || '',
+            role: newRole, auth_otp: u.auth_otp || '', pass_id: u.pass_id || '',
             is_active: String(u.is_active).toLowerCase() !== 'false'
           });
           showInfoPopup('Role Diperbarui', `Role akun "${u.nama_tampilan}" berhasil diubah menjadi ${newRole.replace('_', ' ')}.`, 'success');
@@ -1565,9 +1871,7 @@
         } catch (err) {
           showInfoPopup('Gagal Mengubah Role', err.message, 'error');
           renderUsersTable();
-        } finally {
-          sel.disabled = false;
-        }
+        } finally { sel.disabled = false; }
       });
       document.getElementById('btnCloseModal').addEventListener('click', closeModal);
       document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target.id === 'modalOverlay') closeModal(); });
