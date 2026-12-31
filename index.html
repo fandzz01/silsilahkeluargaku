@@ -1,301 +1,2302 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Silsilah Keluarga Besar</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="css/style.css" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silsilah Keluarga — Arsip &amp; Pohon Kekerabatan Digital</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            emeraldDeep: '#0F4C3A',
+            emeraldMid: '#166534',
+            antiqueGold: '#B45309',
+            warmCanvas: '#F8F7F4'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #F8F7F4; color: #1E293B; }
+    .nav-btn.active { background-color: #0F4C3A; color: #FFFFFF; box-shadow: 0 2px 8px rgba(15, 76, 58, 0.22); }
+    .tree-viewport {
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: grab;
+      user-select: none;
+    }
+    .tree-viewport:active { cursor: grabbing; }
+    .node-card { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+    .node-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 76, 58, 0.14); border-color: #0F4C3A; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+  </style>
 </head>
-<body>
+<body class="font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- Loading Overlay -->
-  <div id="loadingOverlay" class="loading-overlay show">
-    <div class="loader-card text-center">
-      <div class="spinner-border text-primary mb-3" role="status"></div>
-      <div class="fw-bold text-dark">Menyiapkan Pohon Silsilah</div>
-      <div class="small text-muted">Menyinkronkan data dari database keluarga...</div>
-    </div>
-  </div>
-
-  <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-dark navbar-heritage sticky-top no-print">
-    <div class="container-fluid px-3 px-lg-4">
-      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
-        <span class="brand-icon-badge"><i class="bi bi-diagram-3-fill"></i></span>
-        <span id="navAppTitle">Silsilah Keluarga Besar</span>
-      </a>
-      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
-          <li class="nav-item">
-            <a class="nav-link active" href="#" data-view="tree"><i class="bi bi-diagram-3 me-1"></i>Pohon Silsilah</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#" data-view="kinship"><i class="bi bi-link-45deg me-1"></i>Cek Kekerabatan</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#" data-view="directory"><i class="bi bi-people me-1"></i>Direktori</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#" data-view="gallery"><i class="bi bi-images me-1"></i>Arsip Media</a>
-          </li>
-        </ul>
-        <div class="d-flex align-items-center gap-2" id="navAuthArea">
-          <a href="login.html" class="btn btn-outline-light btn-sm rounded-pill px-3">
-            <i class="bi bi-box-arrow-in-right me-1"></i>Login
-          </a>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emeraldDeep text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="git-fork" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerTitle" class="font-display font-bold text-base sm:text-lg text-slate-900 truncate">Silsilah Keluarga</h1>
+          <p id="headerTagline" class="text-xs text-slate-500 truncate hidden sm:block">Arsip Digital &amp; Pohon Kekerabatan Lintas Generasi</p>
         </div>
       </div>
-    </div>
-  </nav>
 
-  <!-- Demo Banner -->
-  <div id="demoBanner" class="alert alert-warning rounded-0 mb-0 py-2 text-center small d-none no-print">
-    <i class="bi bi-exclamation-triangle-fill me-1"></i>
-    <strong>Mode Demo Aktif:</strong> Isi <code>API_URL</code> pada <code>js/config.js</code> untuk menghubungkan ke Spreadsheet Anda.
-  </div>
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-1 bg-stone-100 p-1 rounded-xl" aria-label="Navigasi Utama">
+        <button data-tab="dashboard" class="nav-btn active whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ringkasan
+        </button>
+        <button data-tab="tree" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition">
+          <i data-lucide="network" class="w-4 h-4"></i> Silsilah
+        </button>
+        <button data-tab="anggota" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition">
+          <i data-lucide="users" class="w-4 h-4"></i> Anggota
+        </button>
+        <button data-tab="relasi" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition">
+          <i data-lucide="heart-handshake" class="w-4 h-4"></i> Relasi
+        </button>
+        <button data-tab="arsip" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition">
+          <i data-lucide="archive" class="w-4 h-4"></i> Arsip
+        </button>
+        <button data-tab="admin" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Pengaturan
+        </button>
+      </nav>
 
-  <!-- Error Screen -->
-  <div id="errorScreen" class="container py-5 d-none">
-    <div class="card glass-card border-0 mx-auto text-center p-4 p-md-5" style="max-width: 480px;">
-      <div class="mb-3 text-danger"><i class="bi bi-wifi-off display-3"></i></div>
-      <h4 class="fw-bold">Gagal Terhubung ke Database</h4>
-      <p class="text-muted small mb-4" id="errorScreenMsg">Terjadi kendala saat mengambil data dari server.</p>
-      <button type="button" class="btn btn-primary rounded-pill px-4" onclick="window.location.reload()">
-        <i class="bi bi-arrow-clockwise me-1"></i>Coba Muat Ulang
-      </button>
-    </div>
-  </div>
-
-  <!-- Private Lock Screen -->
-  <div id="privateLockScreen" class="container py-5 d-none">
-    <div class="card glass-card border-0 mx-auto text-center p-4 p-md-5" style="max-width: 460px;">
-      <div class="lock-icon-circle mx-auto mb-3"><i class="bi bi-shield-lock-fill fs-1"></i></div>
-      <h4 class="fw-bold">Silsilah Bersifat Privat</h4>
-      <p class="text-muted small mb-4">Akses publik sedang dinonaktifkan oleh pengurus trah. Silakan masuk menggunakan akun keluarga yang terdaftar.</p>
-      <a href="login.html" class="btn btn-primary rounded-pill w-100 py-2 fw-semibold">
-        <i class="bi bi-box-arrow-in-right me-1"></i>Login Anggota / Admin
-      </a>
-    </div>
-  </div>
-
-  <!-- Main Content -->
-  <main id="mainAppContainer" class="container-fluid px-3 px-lg-4 py-4 d-none">
-
-    <!-- Hero & Statistik -->
-    <div class="hero-summary-banner mb-4 no-print">
-      <div class="row align-items-center g-3">
-        <div class="col-lg-5">
-          <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1 mb-2 small fw-semibold">
-            <i class="bi bi-shield-check me-1"></i>Database Silsilah Terverifikasi
-          </span>
-          <h3 class="fw-bold text-white mb-1" id="heroTitle">Silsilah Keluarga Besar</h3>
-          <p class="text-white-50 small mb-0">Telusuri pohon keturunan, cek hubungan kekerabatan, direktori keluarga, dan arsip sejarah.</p>
-        </div>
-        <div class="col-lg-7">
-          <div class="row g-2 g-md-3">
-            <div class="col-6 col-sm-3">
-              <div class="hero-stat-pill">
-                <div class="small text-white-50">Total Anggota</div>
-                <div class="fs-3 fw-bold text-white" id="statTotal">0</div>
-              </div>
-            </div>
-            <div class="col-6 col-sm-3">
-              <div class="hero-stat-pill">
-                <div class="small text-white-50">Masih Hidup</div>
-                <div class="fs-3 fw-bold text-emerald" id="statHidup">0</div>
-              </div>
-            </div>
-            <div class="col-6 col-sm-3">
-              <div class="hero-stat-pill">
-                <div class="small text-white-50">Pernikahan</div>
-                <div class="fs-3 fw-bold text-rose" id="statNikah">0</div>
-              </div>
-            </div>
-            <div class="col-6 col-sm-3">
-              <div class="hero-stat-pill">
-                <div class="small text-white-50">Generasi</div>
-                <div class="fs-3 fw-bold text-amber" id="statGen">0</div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <!-- Right Status & Auth Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnConnectionStatus" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition" title="Status koneksi Google Apps Script">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="connectionStatusText">Mode Demo</span>
+        </button>
+        <button id="btnAuthAction" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emeraldDeep text-white hover:bg-emerald-900 transition shadow-sm">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+          <span id="authBtnLabel">Masuk</span>
+        </button>
+        <button id="btnMobileMenu" type="button" class="lg:hidden p-2 rounded-lg border border-stone-200 text-slate-700 hover:bg-stone-100" aria-label="Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
       </div>
     </div>
 
-    <!-- VIEW 1: POHON SILSILAH -->
-    <section id="viewTree">
-      <div class="card border-0 shadow-sm rounded-4 mb-3 no-print">
-        <div class="card-body py-2 px-3 d-flex flex-wrap gap-2 align-items-center justify-content-between">
-          <div class="d-flex flex-wrap gap-2 align-items-center">
-            <div class="input-group input-group-sm" style="width: 240px;">
-              <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-              <input type="text" id="treeSearchInput" class="form-control border-start-0" placeholder="Sorot nama di pohon...">
-            </div>
-            <select id="rootSelector" class="form-select form-select-sm" style="width: 250px;">
-              <option value="">Titik Awal (Root)...</option>
-            </select>
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileNav" class="hidden lg:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1">
+      <button data-tab="dashboard" class="nav-btn active w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ringkasan</button>
+      <button data-tab="tree" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="network" class="w-4 h-4"></i> Silsilah</button>
+      <button data-tab="anggota" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> Direktori Anggota</button>
+      <button data-tab="relasi" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="heart-handshake" class="w-4 h-4"></i> Pernikahan &amp; Relasi</button>
+      <button data-tab="arsip" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="archive" class="w-4 h-4"></i> Arsip</button>
+      <button data-tab="admin" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Pengaturan &amp; Admin</button>
+    </div>
+  </header>
+
+  <!-- DEMO MODE / SESSION BANNER -->
+  <div id="modeBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <span id="modeBannerText">Menampilkan <strong>Data Demo Lokal</strong>. Hubungkan URL Web App Google Apps Script di menu <strong>Pengaturan</strong> untuk sinkronisasi live dengan Spreadsheet.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sessionRoleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-amber-300 font-semibold text-amber-900">Role: Publik</span>
+        <button id="btnBannerConnect" type="button" class="underline font-semibold hover:text-amber-700">Hubungkan API</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ===================== VIEW 1: DASHBOARD ===================== -->
+    <section id="view-dashboard" class="tab-view space-y-6">
+      <!-- Quick Hero & Search -->
+      <div class="bg-gradient-to-br from-emeraldDeep via-emerald-900 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-emerald-100 text-xs font-medium">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i> Terintegrasi Google Sheets · 7 Tabel Relasional
+            </span>
+            <h2 id="heroFamilyName" class="font-display text-2xl sm:text-3xl font-bold tracking-tight">Keluarga Besar Sastrodihardjo</h2>
+            <p id="heroTagline" class="text-emerald-100/90 text-sm sm:text-base">Menjaga jejak silsilah, hubungan kekerabatan, dan arsip bersejarah keluarga lintas generasi secara aman.</p>
           </div>
-          <div class="d-flex gap-2 align-items-center">
-            <div class="btn-group btn-group-sm">
-              <button class="btn btn-outline-secondary" id="btnZoomOut" title="Perkecil"><i class="bi bi-zoom-out"></i></button>
-              <button class="btn btn-outline-secondary fw-semibold" id="btnZoomReset" title="Reset Zoom">100%</button>
-              <button class="btn btn-outline-secondary" id="btnZoomIn" title="Perbesar"><i class="bi bi-zoom-in"></i></button>
+          <div class="w-full md:w-80 space-y-2">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="quickSearchInput" type="text" placeholder="Cari nama anggota atau domisili..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-sm" />
             </div>
-            <button class="btn btn-outline-primary btn-sm" id="btnPrintTree" title="Cetak Pohon Silsilah">
-              <i class="bi bi-printer me-1"></i>Cetak
-            </button>
+            <div id="quickSearchResults" class="hidden bg-white text-slate-800 rounded-xl shadow-xl border border-stone-200 max-h-60 overflow-y-auto divide-y divide-stone-100"></div>
           </div>
         </div>
       </div>
 
-      <div class="tree-viewport" id="treeViewport">
-        <div id="treeCanvas" class="tree-canvas tree"></div>
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+            <span>Total Anggota</span>
+            <i data-lucide="users" class="w-4 h-4 text-emeraldDeep"></i>
+          </div>
+          <p id="kpiTotalAnggota" class="mt-2 font-display text-2xl font-bold text-slate-900">0</p>
+          <p id="kpiGenderSub" class="text-xs text-slate-500 mt-0.5">0 L · 0 P</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+            <span>Masih Hidup</span>
+            <i data-lucide="heart-pulse" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <p id="kpiHidup" class="mt-2 font-display text-2xl font-bold text-emerald-700">0</p>
+          <p id="kpiWafatSub" class="text-xs text-slate-500 mt-0.5">0 telah wafat</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+            <span>Jumlah Generasi</span>
+            <i data-lucide="layers" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <p id="kpiGenerasi" class="mt-2 font-display text-2xl font-bold text-slate-900">0</p>
+          <p class="text-xs text-slate-500 mt-0.5">Tingkatan silsilah</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+            <span>Pernikahan</span>
+            <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
+          </div>
+          <p id="kpiPernikahan" class="mt-2 font-display text-2xl font-bold text-slate-900">0</p>
+          <p id="kpiRelasiSub" class="text-xs text-slate-500 mt-0.5">0 relasi orangtua-anak</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm col-span-2 lg:col-span-1">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
+            <span>Arsip Media</span>
+            <i data-lucide="folder-archive" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <p id="kpiMedia" class="mt-2 font-display text-2xl font-bold text-slate-900">0</p>
+          <p class="text-xs text-slate-500 mt-0.5">Foto &amp; dokumen</p>
+        </div>
       </div>
 
-      <div class="small text-muted mt-2 d-flex flex-wrap gap-3 align-items-center no-print">
-        <span><span class="badge text-bg-primary">L</span> Laki-laki</span>
-        <span><span class="badge" style="background:#d65a8a">P</span> Perempuan</span>
-        <span><i class="bi bi-border-outer"></i> Garis putus-putus = Wafat</span>
-        <span><i class="bi bi-arrows-move"></i> Geser layar (drag) untuk navigasi</span>
-        <span><i class="bi bi-hand-index-thumb"></i> Klik kartu untuk biodata lengkap</span>
-      </div>
-    </section>
-
-    <!-- VIEW 2: KALKULATOR KEKERABATAN -->
-    <section id="viewKinship" class="d-none">
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4">
-          <div class="d-flex align-items-center gap-2 mb-3">
-            <span class="icon-chip bg-primary bg-opacity-10 text-primary"><i class="bi bi-link-45deg fs-5"></i></span>
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
             <div>
-              <h5 class="fw-bold mb-0">Cek Hubungan Kekerabatan</h5>
-              <div class="small text-muted">Pilih dua anggota untuk mengetahui panggilan hubungan & jalur silsilah terpendek.</div>
+              <h3 class="font-display font-bold text-slate-900">Distribusi Anggota per Generasi</h3>
+              <p class="text-xs text-slate-500">Perbandingan jumlah anggota aktif di setiap tingkat generasi</p>
             </div>
           </div>
-
-          <div class="row g-3 align-items-end mb-4">
-            <div class="col-md-5">
-              <label class="form-label small fw-semibold">Anggota Pertama (A)</label>
-              <select id="kinPersonA" class="form-select"></select>
-            </div>
-            <div class="col-md-5">
-              <label class="form-label small fw-semibold">Anggota Kedua (B)</label>
-              <select id="kinPersonB" class="form-select"></select>
-            </div>
-            <div class="col-md-2">
-              <button type="button" id="btnCheckKinship" class="btn btn-primary w-100 fw-semibold">
-                <i class="bi bi-search me-1"></i>Cek
-              </button>
-            </div>
+          <div class="relative h-64">
+            <canvas id="chartGenerasi"></canvas>
           </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+          <div class="mb-4">
+            <h3 class="font-display font-bold text-slate-900">Status &amp; Komposisi</h3>
+            <p class="text-xs text-slate-500">Proporsi hidup, wafat, dan gender</p>
+          </div>
+          <div class="relative h-64">
+            <canvas id="chartStatus"></canvas>
+          </div>
+        </div>
+      </div>
 
-          <div id="kinshipResult" class="d-none"></div>
+      <!-- Highlights Row -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="crown" class="w-4 h-4 text-amber-600"></i> Sesepuh &amp; Generasi Awal
+            </h3>
+            <button type="button" data-jump-tab="tree" class="text-xs font-semibold text-emeraldDeep hover:underline">Lihat Pohon →</button>
+          </div>
+          <div id="listSesepuh" class="space-y-2.5"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-emeraldDeep"></i> Arsip Media Terbaru
+            </h3>
+            <button type="button" data-jump-tab="arsip" class="text-xs font-semibold text-emeraldDeep hover:underline">Semua Arsip →</button>
+          </div>
+          <div id="listRecentMedia" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 3: DIREKTORI ANGGOTA -->
-    <section id="viewDirectory" class="d-none">
-      <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap gap-2 justify-content-between align-items-center">
-          <h5 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2 text-primary"></i>Direktori Anggota Keluarga</h5>
-          <div class="d-flex flex-wrap gap-2">
-            <input type="text" id="dirSearch" class="form-control form-control-sm" placeholder="Cari nama / ID / domisili..." style="width: 220px;">
-            <select id="dirGenFilter" class="form-select form-select-sm" style="width: 145px;">
-              <option value="">Semua Generasi</option>
-            </select>
-            <select id="dirGenderFilter" class="form-select form-select-sm" style="width: 135px;">
-              <option value="">Semua Gender</option>
-              <option value="L">Laki-laki</option>
-              <option value="P">Perempuan</option>
-            </select>
-            <select id="dirStatusFilter" class="form-select form-select-sm" style="width: 135px;">
-              <option value="">Semua Status</option>
-              <option value="true">Masih Hidup</option>
-              <option value="false">Wafat</option>
-            </select>
-          </div>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-hover table-clean mb-0">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Nama Lengkap</th>
-                <th>L/P</th>
-                <th>Gen</th>
-                <th>Usia / Status</th>
-                <th>Domisili</th>
-                <th>Kontak</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="directoryTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 4: ARSIP MEDIA -->
-    <section id="viewGallery" class="d-none">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h5 class="fw-bold mb-0"><i class="bi bi-images me-2 text-primary"></i>Arsip Foto & Dokumen Keluarga</h5>
-        <div class="d-flex gap-2">
-          <input type="text" id="gallerySearch" class="form-control form-control-sm" placeholder="Cari judul / nama..." style="width: 200px;">
-          <select id="galleryTypeFilter" class="form-select form-select-sm" style="width: 140px;">
-            <option value="">Semua Tipe</option>
-            <option value="FOTO">FOTO</option>
-            <option value="DOKUMEN">DOKUMEN</option>
-            <option value="VIDEO">VIDEO</option>
+    <!-- ===================== VIEW 2: POHON SILSILAH ===================== -->
+    <section id="view-tree" class="tab-view hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="treeRootSelect" class="text-xs font-semibold text-slate-600">Fokus Leluhur:</label>
+          <select id="treeRootSelect" class="px-3 py-1.5 rounded-lg border border-stone-300 text-sm bg-white focus:ring-2 focus:ring-emeraldDeep focus:outline-none">
+            <option value="ALL">Semua Generasi (Tampilan Lengkap)</option>
+          </select>
+          <label for="treeGenFilter" class="text-xs font-semibold text-slate-600 ml-1">Maks Generasi:</label>
+          <select id="treeGenFilter" class="px-3 py-1.5 rounded-lg border border-stone-300 text-sm bg-white focus:ring-2 focus:ring-emeraldDeep focus:outline-none">
+            <option value="99">Semua</option>
+            <option value="2">2 Generasi</option>
+            <option value="3">3 Generasi</option>
+            <option value="4">4 Generasi</option>
           </select>
         </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnZoomOut" type="button" class="p-2 rounded-lg border border-stone-200 hover:bg-stone-100 text-slate-700" title="Perkecil"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
+          <span id="zoomLabel" class="text-xs font-semibold text-slate-600 w-12 text-center">100%</span>
+          <button id="btnZoomIn" type="button" class="p-2 rounded-lg border border-stone-200 hover:bg-stone-100 text-slate-700" title="Perbesar"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
+          <button id="btnZoomReset" type="button" class="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 text-xs font-semibold text-slate-700">Reset</button>
+        </div>
       </div>
-      <div class="row g-3" id="galleryGrid"></div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 px-1">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500"></span> Laki-laki</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Perempuan</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border border-stone-400 bg-stone-200"></span> Alm. / Almarhumah</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-6 h-0.5 bg-amber-600"></span> Pernikahan</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-6 h-0.5 bg-emeraldDeep"></span> Garis Keturunan</span>
+        <span class="text-slate-400 ml-auto">Klik kartu anggota untuk membuka detail lengkap · Geser kanvas untuk navigasi</span>
+      </div>
+
+      <!-- Interactive Tree Canvas -->
+      <div id="treeViewport" class="tree-viewport relative w-full h-[580px] rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-inner">
+        <div id="treeCanvas" class="origin-top-left relative" style="transform: translate(24px, 24px) scale(1);">
+          <svg id="treeSvgLines" class="absolute inset-0 pointer-events-none overflow-visible"></svg>
+          <div id="treeNodesLayer" class="relative z-10"></div>
+        </div>
+      </div>
     </section>
 
-  </main>
-
-  <!-- Modal Detail Anggota -->
-  <div class="modal fade" id="personDetailModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-        <div class="modal-header modal-heritage-header">
-          <div class="d-flex align-items-center gap-3">
-            <div id="modalPersonAvatar"></div>
-            <div>
-              <h5 class="modal-title fw-bold mb-0 text-white" id="modalPersonName">Detail Anggota</h5>
-              <div class="small text-white-50" id="modalPersonSub">-</div>
-            </div>
+    <!-- ===================== VIEW 3: DIREKTORI ANGGOTA ===================== -->
+    <section id="view-anggota" class="tab-view hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filterAnggotaSearch" type="text" placeholder="Cari nama, panggilan, tempat lahir, catatan..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
           </div>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          <select id="filterAnggotaGen" class="px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
+            <option value="">Semua Generasi</option>
+          </select>
+          <select id="filterAnggotaGender" class="px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
+            <option value="">Semua Gender</option>
+            <option value="L">Laki-laki</option>
+            <option value="P">Perempuan</option>
+          </select>
+          <select id="filterAnggotaStatus" class="px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
+            <option value="">Semua Status</option>
+            <option value="Hidup">Masih Hidup</option>
+            <option value="Wafat">Wafat</option>
+          </select>
         </div>
-        <div class="modal-body p-4" id="modalPersonBody"></div>
-        <div class="modal-footer bg-light d-flex flex-wrap justify-content-between gap-2">
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-outline-primary btn-sm" id="btnSetAsRoot">
-              <i class="bi bi-diagram-3 me-1"></i>Jadikan Titik Awal Pohon
-            </button>
-            <button type="button" class="btn btn-outline-success btn-sm" id="btnStartKinship">
-              <i class="bi bi-link-45deg me-1"></i>Cek Hubungan
-            </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="inline-flex rounded-lg border border-stone-200 p-0.5 bg-stone-50">
+            <button id="btnViewCards" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white shadow-sm text-emeraldDeep">Kartu</button>
+            <button id="btnViewTable" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600">Tabel</button>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+          <button id="btnAddAnggota" type="button" class="editor-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 transition shadow-sm">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Anggota
+          </button>
         </div>
       </div>
+
+      <div id="anggotaCountInfo" class="text-xs text-slate-500 px-1">Menampilkan 0 anggota</div>
+
+      <!-- Cards Container -->
+      <div id="anggotaCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Table Container -->
+      <div id="anggotaTableWrap" class="hidden bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Nama Lengkap</th>
+              <th class="px-4 py-3">Gen</th>
+              <th class="px-4 py-3">L/P</th>
+              <th class="px-4 py-3">Lahir</th>
+              <th class="px-4 py-3">Status</th>
+              <th class="px-4 py-3">Kontak / Domisili</th>
+              <th class="px-4 py-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="anggotaTableBody" class="divide-y divide-stone-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 4: RELASI & KEKERABATAN ===================== -->
+    <section id="view-relasi" class="tab-view hidden space-y-6">
+      <!-- Kinship Finder Card -->
+      <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <h3 class="font-display font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="compass" class="w-5 h-5 text-emeraldDeep"></i> Kalkulator Hubungan Kekerabatan
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Pilih dua anggota keluarga untuk menelusuri jalur kekerabatan terdekat secara otomatis.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-7 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label for="kinPersonA" class="block text-xs font-semibold text-slate-600 mb-1">Anggota Pertama</label>
+            <select id="kinPersonA" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white"></select>
+          </div>
+          <div class="md:col-span-3">
+            <label for="kinPersonB" class="block text-xs font-semibold text-slate-600 mb-1">Anggota Kedua</label>
+            <select id="kinPersonB" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white"></select>
+          </div>
+          <div>
+            <button id="btnCheckKinship" type="button" class="w-full px-4 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 transition">Cek</button>
+          </div>
+        </div>
+        <div id="kinshipResult" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"></div>
+      </div>
+
+      <!-- Marriages & Parent-Child Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pernikahan -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-stone-200 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-slate-900">Data Pernikahan</h3>
+              <p class="text-xs text-slate-500">Tabel <code class="bg-stone-100 px-1 rounded">pernikahan</code></p>
+            </div>
+            <button id="btnAddPernikahan" type="button" class="editor-only hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
+            </button>
+          </div>
+          <div id="listPernikahan" class="divide-y divide-stone-100 max-h-[440px] overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <!-- Orangtua-Anak -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-stone-200 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-slate-900">Relasi Orangtua &amp; Anak</h3>
+              <p class="text-xs text-slate-500">Tabel <code class="bg-stone-100 px-1 rounded">orangtua_anak</code> (anti-siklus otomatis)</p>
+            </div>
+            <button id="btnAddRelasi" type="button" class="editor-only hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
+            </button>
+          </div>
+          <div id="listRelasi" class="divide-y divide-stone-100 max-h-[440px] overflow-y-auto custom-scroll"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW 5: ARSIP MEDIA ===================== -->
+    <section id="view-arsip" class="tab-view hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 flex-1">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="filterMediaSearch" type="text" placeholder="Cari judul, deskripsi, atau tahun dokumen..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+          </div>
+          <select id="filterMediaTipe" class="px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
+            <option value="">Semua Tipe</option>
+            <option value="Foto">Foto</option>
+            <option value="Dokumen">Dokumen</option>
+            <option value="Akta">Akta</option>
+            <option value="Surat">Surat</option>
+            <option value="Video">Video</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <button id="btnAddMedia" type="button" class="editor-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 transition shadow-sm">
+          <i data-lucide="upload" class="w-4 h-4"></i> Tambah Arsip
+        </button>
+      </div>
+      <div id="mediaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ===================== VIEW 6: PENGATURAN & ADMIN ===================== -->
+    <section id="view-admin" class="tab-view hidden space-y-6">
+      <!-- GAS API Connection Card -->
+      <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="plug-zap" class="w-5 h-5 text-emeraldDeep"></i> Koneksi Backend Google Apps Script
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Masukkan URL Web App (<code class="bg-stone-100 px-1 rounded">https://script.google.com/macros/s/.../exec</code>) hasil deploy <code class="bg-stone-100 px-1 rounded">Code.gs</code> untuk terhubung ke Spreadsheet <code class="bg-stone-100 px-1 rounded">12QqP6YqIPSLC7tJhNbEdQAYgvONMvhpMkI8W0TwdPGg</code>.</p>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="inputGasUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+          <button id="btnSaveGasUrl" type="button" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 transition">Simpan &amp; Muat Data</button>
+          <button id="btnUseDemo" type="button" class="px-4 py-2 rounded-lg border border-stone-300 text-slate-700 text-sm font-semibold hover:bg-stone-100 transition">Pakai Mode Demo</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-slate-700 hover:bg-stone-100">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Ekspor CSV Anggota
+          </button>
+          <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-slate-700 hover:bg-stone-100">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Ekspor Backup JSON
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin-only Tabs -->
+      <div id="adminOnlyNotice" class="bg-stone-100 border border-stone-200 rounded-2xl p-6 text-center space-y-2">
+        <i data-lucide="lock" class="w-8 h-8 text-slate-400 mx-auto"></i>
+        <h4 class="font-display font-bold text-slate-800">Panel Manajemen Khusus Admin</h4>
+        <p class="text-xs text-slate-500 max-w-md mx-auto">Masuk dengan role <strong>Admin</strong> untuk mengelola daftar pengguna (<code class="bg-white px-1 rounded">users</code>), konfigurasi (<code class="bg-white px-1 rounded">app_config</code>), log audit (<code class="bg-white px-1 rounded">audit_log</code>), dan pemulihan data terhapus.</p>
+      </div>
+
+      <div id="adminPanelContent" class="hidden space-y-6">
+        <!-- App Config -->
+        <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
+          <h3 class="font-display font-bold text-slate-900">Konfigurasi Aplikasi (<code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded">app_config</code>)</h3>
+          <form id="formAppConfig" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Keluarga</label>
+              <input name="nama_keluarga" type="text" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tagline / Subjudul</label>
+              <input name="tagline" type="text" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Akses Publik Tanpa Login</label>
+              <select name="allow_public_view" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
+                <option value="true">Izinkan (Kontak tetap terfilter)</option>
+                <option value="false">Wajib Login</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Default Visibilitas Kontak</label>
+              <select name="visibilitas_default" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
+                <option value="PUBLIK">PUBLIK</option>
+                <option value="KELUARGA">KELUARGA</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
+            </div>
+            <div class="md:col-span-2 flex justify-end">
+              <button type="submit" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Simpan Konfigurasi</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Users Management & Trash -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-stone-200 flex items-center justify-between">
+              <h3 class="font-display font-bold text-slate-900">Manajemen Pengguna (<code class="text-xs bg-stone-100 px-1 rounded">users</code>)</h3>
+              <button id="btnAddUser" type="button" class="px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">+ Pengguna</button>
+            </div>
+            <div id="listUsers" class="divide-y divide-stone-100 max-h-80 overflow-y-auto custom-scroll"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-stone-200 flex items-center justify-between">
+              <h3 class="font-display font-bold text-slate-900">Data Terhapus (Soft-Delete)</h3>
+              <button id="btnRefreshTrash" type="button" class="text-xs font-semibold text-emeraldDeep hover:underline">Muat Ulang</button>
+            </div>
+            <div id="listTrash" class="divide-y divide-stone-100 max-h-80 overflow-y-auto custom-scroll"></div>
+          </div>
+        </div>
+
+        <!-- Audit Log -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-stone-200 flex items-center justify-between">
+            <h3 class="font-display font-bold text-slate-900">Log Audit Aktivitas (<code class="text-xs bg-stone-100 px-1 rounded">audit_log</code>)</h3>
+            <button id="btnRefreshAudit" type="button" class="text-xs font-semibold text-emeraldDeep hover:underline">Segarkan Log</button>
+          </div>
+          <div class="overflow-x-auto max-h-96 custom-scroll">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-stone-50 border-b border-stone-200 text-slate-500 uppercase">
+                <tr>
+                  <th class="px-4 py-2.5">Waktu</th>
+                  <th class="px-4 py-2.5">User</th>
+                  <th class="px-4 py-2.5">Aksi</th>
+                  <th class="px-4 py-2.5">Tabel</th>
+                  <th class="px-4 py-2.5">Ringkasan</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogBody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-stone-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
+    Sistem Database Silsilah Keluarga · Google Apps Script + GitHub Pages · Privasi Kontak &amp; Audit Terlindungi
+  </footer>
+
+  <!-- ===================== SLIDE-OVER DETAIL ANGGOTA ===================== -->
+  <div id="detailDrawerOverlay" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs">
+    <div id="detailDrawer" class="fixed right-0 top-0 h-full w-full max-w-lg bg-white shadow-2xl flex flex-col">
+      <div class="p-5 border-b border-stone-200 flex items-center justify-between gap-3">
+        <h3 class="font-display font-bold text-lg text-slate-900">Profil Anggota Keluarga</h3>
+        <button id="btnCloseDrawer" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="detailDrawerBody" class="flex-1 overflow-y-auto p-5 space-y-5 custom-scroll"></div>
+      <div id="detailDrawerFooter" class="p-4 border-t border-stone-200 bg-stone-50 flex items-center justify-between gap-2"></div>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/tree.js"></script>
+  <!-- ===================== GENERIC MODAL CONTAINER ===================== -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-display font-bold text-base sm:text-lg text-slate-900">Form</h3>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto custom-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST CONTAINER ===================== -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+
+  <script>
+    /* ==========================================================================
+     * KONFIGURASI UTAMA (ISI URL /exec GOOGLE APPS SCRIPT ANDA DI SINI)
+     * ========================================================================== */
+    const DEFAULT_GAS_URL = ''; // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
+
+    const STORAGE_KEYS = {
+      GAS_URL: 'silsilah_gas_url_v2',
+      TOKEN: 'silsilah_token_v2',
+      SESSION: 'silsilah_session_v2'
+    };
+
+    /* ==========================================================================
+     * STATE APLIKASI
+     * ========================================================================== */
+    const state = {
+      gasUrl: '',
+      isDemo: true,
+      token: '',
+      session: { user_id: 'PUBLIC', email: '', nama_tampilan: 'Pengunjung', role: 'public', anggota_id: '' },
+      config: {
+        nama_keluarga: 'Keluarga Besar Sastrodihardjo',
+        tagline: 'Arsip Digital & Pohon Kekerabatan Lintas Generasi',
+        allow_public_view: 'true',
+        visibilitas_default: 'KELUARGA'
+      },
+      anggota: [],
+      pernikahan: [],
+      orangtua_anak: [],
+      arsip_media: [],
+      users: [],
+      audit_log: [],
+      deleted_records: [],
+      activeTab: 'dashboard',
+      anggotaViewMode: 'cards',
+      treeZoom: 1,
+      treePan: { x: 24, y: 24 },
+      charts: { generasi: null, status: null }
+    };
+
+    /* ==========================================================================
+     * DATA DEMO LOKAL (BERJALAN OTOMATIS SAAT BELUM TERHUBUNG KE GAS)
+     * ========================================================================== */
+    function buildDemoDataset() {
+      const now = new Date().toISOString();
+      return {
+        anggota: [
+          { id: 'ANG-001', nama_lengkap: 'R. Sastrodihardjo', nama_panggilan: 'Eyang Kakung', jenis_kelamin: 'L', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1938-05-14', perkiraan_tahun_lahir: '1938', status_hidup: 'Wafat', tanggal_wafat: '2014-08-22', tempat_makam: 'TPU Kotagede, Yogyakarta', anak_ke: 1, generasi: 1, nomor_hp: '', alamat_domisili: 'Kotagede, Yogyakarta', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Pendiri keluarga besar, pensiunan guru.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-002', nama_lengkap: 'R.A. Siti Aminah', nama_panggilan: 'Eyang Putri', jenis_kelamin: 'P', tempat_lahir: 'Solo', tanggal_lahir: '1942-11-03', perkiraan_tahun_lahir: '1942', status_hidup: 'Wafat', tanggal_wafat: '2019-02-10', tempat_makam: 'TPU Kotagede, Yogyakarta', anak_ke: 2, generasi: 1, nomor_hp: '', alamat_domisili: 'Kotagede, Yogyakarta', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Pengrajin batik tulis tradisional.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-003', nama_lengkap: 'Hendra Wijaya Sastro', nama_panggilan: 'Pakde Hendra', jenis_kelamin: 'L', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1965-03-19', perkiraan_tahun_lahir: '1965', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 2, nomor_hp: '0812-3456-7801', alamat_domisili: 'Sleman, DI Yogyakarta', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: 'Koordinator arisan keluarga tahunan.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-004', nama_lengkap: 'Ratna Kusumawati', nama_panggilan: 'Bude Ratna', jenis_kelamin: 'P', tempat_lahir: 'Magelang', tanggal_lahir: '1968-07-25', perkiraan_tahun_lahir: '1968', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 3, generasi: 2, nomor_hp: '0812-3456-7802', alamat_domisili: 'Sleman, DI Yogyakarta', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-005', nama_lengkap: 'Dewi Lestari Sastro', nama_panggilan: 'Tante Dewi', jenis_kelamin: 'P', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1970-09-12', perkiraan_tahun_lahir: '1970', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 2, generasi: 2, nomor_hp: '0813-9001-2205', alamat_domisili: 'Bandung, Jawa Barat', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Dosen arsitektur.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-006', nama_lengkap: 'Budi Santoso', nama_panggilan: 'Om Budi', jenis_kelamin: 'L', tempat_lahir: 'Bandung', tanggal_lahir: '1969-01-30', perkiraan_tahun_lahir: '1969', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 2, nomor_hp: '0813-9001-2206', alamat_domisili: 'Bandung, Jawa Barat', visibilitas_kontak: 'ADMIN', foto_url: '', catatan: 'Kontak hanya tampil untuk Admin.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-007', nama_lengkap: 'Dimas Pratama Wijaya', nama_panggilan: 'Dimas', jenis_kelamin: 'L', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1993-04-08', perkiraan_tahun_lahir: '1993', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 3, nomor_hp: '0856-4321-0007', alamat_domisili: 'Jakarta Selatan', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Pengelola arsip digital silsilah.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-008', nama_lengkap: 'Nadia Putri Rahayu', nama_panggilan: 'Nadia', jenis_kelamin: 'P', tempat_lahir: 'Semarang', tanggal_lahir: '1995-08-17', perkiraan_tahun_lahir: '1995', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 2, generasi: 3, nomor_hp: '0856-4321-0008', alamat_domisili: 'Jakarta Selatan', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-009', nama_lengkap: 'Salsabila Azzahra', nama_panggilan: 'Salsa', jenis_kelamin: 'P', tempat_lahir: 'Sleman', tanggal_lahir: '1998-12-01', perkiraan_tahun_lahir: '1998', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 2, generasi: 3, nomor_hp: '0857-2200-0009', alamat_domisili: 'Yogyakarta', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-010', nama_lengkap: 'Bagas Mahendra', nama_panggilan: 'Bagas', jenis_kelamin: 'L', tempat_lahir: 'Bandung', tanggal_lahir: '1997-06-21', perkiraan_tahun_lahir: '1997', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 3, nomor_hp: '0819-7788-0010', alamat_domisili: 'Bandung, Jawa Barat', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'ANG-011', nama_lengkap: 'Arkananta Pratama', nama_panggilan: 'Arka', jenis_kelamin: 'L', tempat_lahir: 'Jakarta', tanggal_lahir: '2022-10-11', perkiraan_tahun_lahir: '2022', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 4, nomor_hp: '', alamat_domisili: 'Jakarta Selatan', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: 'Cicit pertama Eyang Sastrodihardjo.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' }
+        ],
+        pernikahan: [
+          { id: 'NKH-001', suami_id: 'ANG-001', istri_id: 'ANG-002', tanggal_menikah: '1963-06-15', status: 'Cerai Mati', tanggal_berakhir: '2014-08-22', catatan: 'Menikah di Yogyakarta', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'NKH-002', suami_id: 'ANG-003', istri_id: 'ANG-004', tanggal_menikah: '1991-11-20', status: 'Menikah', tanggal_berakhir: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'NKH-003', suami_id: 'ANG-006', istri_id: 'ANG-005', tanggal_menikah: '1995-05-07', status: 'Menikah', tanggal_berakhir: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
+          { id: 'NKH-004', suami_id: 'ANG-007', istri_id: 'ANG-008', tanggal_menikah: '2020-09-19', status: 'Menikah', tanggal_berakhir: '', catatan: 'Akad nikah di Semarang', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' }
+        ],
+        orangtua_anak: [
+          { id: 'REL-001', anak_id: 'ANG-003', orangtua_id: 'ANG-001', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001', is_deleted: false },
+          { id: 'REL-002', anak_id: 'ANG-003', orangtua_id: 'ANG-002', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001', is_deleted: false },
+          { id: 'REL-003', anak_id: 'ANG-005', orangtua_id: 'ANG-001', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001', is_deleted: false },
+          { id: 'REL-004', anak_id: 'ANG-005', orangtua_id: 'ANG-002', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001', is_deleted: false },
+          { id: 'REL-005', anak_id: 'ANG-007', orangtua_id: 'ANG-003', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002', is_deleted: false },
+          { id: 'REL-006', anak_id: 'ANG-007', orangtua_id: 'ANG-004', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002', is_deleted: false },
+          { id: 'REL-007', anak_id: 'ANG-009', orangtua_id: 'ANG-003', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002', is_deleted: false },
+          { id: 'REL-008', anak_id: 'ANG-009', orangtua_id: 'ANG-004', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002', is_deleted: false },
+          { id: 'REL-009', anak_id: 'ANG-010', orangtua_id: 'ANG-006', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-003', is_deleted: false },
+          { id: 'REL-010', anak_id: 'ANG-010', orangtua_id: 'ANG-005', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-003', is_deleted: false },
+          { id: 'REL-011', anak_id: 'ANG-011', orangtua_id: 'ANG-007', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-004', is_deleted: false },
+          { id: 'REL-012', anak_id: 'ANG-011', orangtua_id: 'ANG-008', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-004', is_deleted: false }
+        ],
+        arsip_media: [
+          { id: 'MED-001', anggota_id: 'ANG-001', tipe_media: 'Foto', judul: 'Foto Keluarga Besar Lebaran 1998', deskripsi: 'Dokumentasi berkumpul di rumah induk Kotagede Yogyakarta.', file_url: 'https://drive.google.com', tahun_dokumen: '1998', is_deleted: false },
+          { id: 'MED-002', anggota_id: 'ANG-002', tipe_media: 'Dokumen', judul: 'Catatan Silsilah Tulisan Tangan', deskripsi: 'Salinan digital buku silsilah keluarga yang ditulis Eyang Putri.', file_url: 'https://drive.google.com', tahun_dokumen: '2005', is_deleted: false },
+          { id: 'MED-003', anggota_id: 'ANG-007', tipe_media: 'Akta', judul: 'Dokumentasi Akad Nikah Dimas & Nadia', deskripsi: 'Album foto resmi pernikahan generasi ke-3.', file_url: 'https://drive.google.com', tahun_dokumen: '2020', is_deleted: false }
+        ],
+        users: [
+          { user_id: 'USR-001', email: 'admin@keluarga.id', nama_tampilan: 'Dimas Pratama (Admin)', auth_provider: 'PIN', role: 'admin', anggota_id: 'ANG-007', is_active: true, last_login_at: now, created_at: now },
+          { user_id: 'USR-002', email: 'hendra@keluarga.id', nama_tampilan: 'Hendra Wijaya', auth_provider: 'PIN', role: 'editor', anggota_id: 'ANG-003', is_active: true, last_login_at: '', created_at: now }
+        ],
+        audit_log: [
+          { log_id: 'LOG-001', timestamp: now, user_id: 'USR-001', aksi: 'INIT', tabel_target: 'app_config', record_id: 'versi_skema', ringkasan_perubahan: 'Inisialisasi mode demo lokal Silsilah Keluarga v2.0', payload_json: '{}' }
+        ]
+      };
+    }
+
+    /* ==========================================================================
+     * HELPER UTILITAS (STORAGE, XSS ESCAPE, TOAST, PRIVACY)
+     * ========================================================================== */
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+    }
+    function safeSetStorage(key, val) {
+      try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {}
+    }
+    function esc(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emeraldDeep text-white border-emerald-700',
+        error: 'bg-rose-700 text-white border-rose-800',
+        info: 'bg-slate-800 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl border shadow-lg text-sm font-medium flex items-center gap-2 transition ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${esc(msg)}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 250); }, 3500);
+    }
+    function roleRank(role) {
+      return { public: 0, viewer: 1, editor: 2, admin: 3 }[String(role || 'public').toLowerCase()] || 0;
+    }
+    function canEdit() { return roleRank(state.session.role) >= 2; }
+    function isAdmin() { return roleRank(state.session.role) >= 3; }
+
+    function getMemberById(id) {
+      return state.anggota.find(a => a.id === id) || null;
+    }
+    function getMemberName(id) {
+      const m = getMemberById(id);
+      return m ? m.nama_lengkap : (id || '-');
+    }
+    function getContactDisplay(m) {
+      const vis = String(m.visibilitas_kontak || 'KELUARGA').toUpperCase();
+      const r = roleRank(state.session.role);
+      let allowed = vis === 'PUBLIK' || (vis === 'KELUARGA' && r >= 1) || (vis === 'ADMIN' && r >= 3);
+      if (m._kontak_tersembunyi) allowed = false;
+      if (!allowed) {
+        return { hidden: true, label: vis === 'ADMIN' ? 'Khusus Admin' : 'Khusus Keluarga (Login)', hp: '', alamat: '' };
+      }
+      return { hidden: false, label: vis, hp: m.nomor_hp || '', alamat: m.alamat_domisili || '' };
+    }
+    function getBirthDisplay(m) {
+      if (m.tanggal_lahir) return m.tanggal_lahir;
+      if (m.perkiraan_tahun_lahir) return '~' + m.perkiraan_tahun_lahir;
+      return '—';
+    }
+    function initials(name) {
+      const parts = String(name || '?').trim().split(/\s+/);
+      return (parts[0]?.[0] || '') + (parts[1]?.[0] || '').toUpperCase();
+    }
+
+    /* ==========================================================================
+     * API CLIENT (CORS-SAFE POST text/plain + DEMO FALLBACK)
+     * ========================================================================== */
+    async function apiCall(action, payload = {}) {
+      if (state.isDemo || !state.gasUrl) {
+        return handleDemoAction(action, payload);
+      }
+      const res = await fetch(state.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, token: state.token, payload })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan pada server.');
+      return json.data;
+    }
+
+    function handleDemoAction(action, payload) {
+      const now = new Date().toISOString();
+      const uid = state.session.user_id || 'DEMO';
+      const logDemo = (aksi, tbl, id, ringkasan) => {
+        state.audit_log.unshift({ log_id: 'LOG-' + Date.now().toString().slice(-5), timestamp: now, user_id: uid, aksi, tabel_target: tbl, record_id: id, ringkasan_perubahan: ringkasan, payload_json: JSON.stringify(payload) });
+      };
+
+      if (action === 'save_anggota') {
+        if (payload.id) {
+          const idx = state.anggota.findIndex(a => a.id === payload.id);
+          if (idx === -1) throw new Error('Anggota tidak ditemukan.');
+          state.anggota[idx] = { ...state.anggota[idx], ...payload, updated_at: now, updated_by: uid };
+          logDemo('UPDATE', 'anggota', payload.id, 'Memperbarui anggota: ' + payload.nama_lengkap);
+          return state.anggota[idx];
+        } else {
+          const rec = { ...payload, id: 'ANG-' + Date.now().toString().slice(-5), is_deleted: false, created_at: now, updated_at: now, created_by: uid, updated_by: uid };
+          state.anggota.push(rec);
+          logDemo('CREATE', 'anggota', rec.id, 'Menambahkan anggota: ' + rec.nama_lengkap);
+          return rec;
+        }
+      }
+      if (action === 'delete_anggota') {
+        const idx = state.anggota.findIndex(a => a.id === payload.id);
+        if (idx !== -1) {
+          const [removed] = state.anggota.splice(idx, 1);
+          removed.is_deleted = true;
+          state.deleted_records.push({ tabel: 'anggota', id: removed.id, label: removed.nama_lengkap, updated_at: now, updated_by: uid, raw: removed });
+          logDemo('SOFT_DELETE', 'anggota', removed.id, 'Menghapus anggota: ' + removed.nama_lengkap);
+        }
+        return { ok: true };
+      }
+      if (action === 'save_pernikahan') {
+        if (payload.suami_id === payload.istri_id) throw new Error('Suami dan istri tidak boleh sama.');
+        if (payload.id) {
+          const idx = state.pernikahan.findIndex(p => p.id === payload.id);
+          state.pernikahan[idx] = { ...state.pernikahan[idx], ...payload, updated_at: now, updated_by: uid };
+          logDemo('UPDATE', 'pernikahan', payload.id, 'Memperbarui pernikahan');
+          return state.pernikahan[idx];
+        } else {
+          const rec = { ...payload, id: 'NKH-' + Date.now().toString().slice(-5), is_deleted: false, created_at: now, updated_at: now, created_by: uid, updated_by: uid };
+          state.pernikahan.push(rec);
+          logDemo('CREATE', 'pernikahan', rec.id, 'Menambahkan pernikahan baru');
+          return rec;
+        }
+      }
+      if (action === 'delete_pernikahan') {
+        const idx = state.pernikahan.findIndex(p => p.id === payload.id);
+        if (idx !== -1) {
+          const [removed] = state.pernikahan.splice(idx, 1);
+          state.deleted_records.push({ tabel: 'pernikahan', id: removed.id, label: getMemberName(removed.suami_id) + ' & ' + getMemberName(removed.istri_id), updated_at: now, updated_by: uid, raw: removed });
+          logDemo('SOFT_DELETE', 'pernikahan', removed.id, 'Menghapus pernikahan');
+        }
+        return { ok: true };
+      }
+      if (action === 'save_relasi') {
+        if (payload.anak_id === payload.orangtua_id) throw new Error('Anak dan orangtua tidak boleh sama.');
+        if (wouldCreateCycleClient(payload.id || '', payload.anak_id, payload.orangtua_id)) {
+          throw new Error('Relasi ditolak: akan membentuk siklus silsilah.');
+        }
+        const rec = { ...payload, id: payload.id || ('REL-' + Date.now().toString().slice(-5)), is_deleted: false, created_at: now, updated_at: now, created_by: uid, updated_by: uid };
+        if (payload.id) {
+          const idx = state.orangtua_anak.findIndex(r => r.id === payload.id);
+          state.orangtua_anak[idx] = rec;
+        } else {
+          state.orangtua_anak.push(rec);
+        }
+        logDemo(payload.id ? 'UPDATE' : 'CREATE', 'orangtua_anak', rec.id, 'Menyimpan relasi orangtua-anak');
+        return rec;
+      }
+      if (action === 'delete_relasi') {
+        const idx = state.orangtua_anak.findIndex(r => r.id === payload.id);
+        if (idx !== -1) {
+          const [removed] = state.orangtua_anak.splice(idx, 1);
+          state.deleted_records.push({ tabel: 'orangtua_anak', id: removed.id, label: getMemberName(removed.orangtua_id) + ' → ' + getMemberName(removed.anak_id), updated_at: now, updated_by: uid, raw: removed });
+          logDemo('SOFT_DELETE', 'orangtua_anak', removed.id, 'Menghapus relasi orangtua-anak');
+        }
+        return { ok: true };
+      }
+      if (action === 'save_media') {
+        const rec = { ...payload, id: payload.id || ('MED-' + Date.now().toString().slice(-5)), is_deleted: false, created_at: now, updated_at: now, created_by: uid, updated_by: uid };
+        if (payload.id) {
+          const idx = state.arsip_media.findIndex(m => m.id === payload.id);
+          state.arsip_media[idx] = rec;
+        } else {
+          state.arsip_media.push(rec);
+        }
+        logDemo(payload.id ? 'UPDATE' : 'CREATE', 'arsip_media', rec.id, 'Menyimpan arsip: ' + rec.judul);
+        return rec;
+      }
+      if (action === 'delete_media') {
+        const idx = state.arsip_media.findIndex(m => m.id === payload.id);
+        if (idx !== -1) {
+          const [removed] = state.arsip_media.splice(idx, 1);
+          state.deleted_records.push({ tabel: 'arsip_media', id: removed.id, label: removed.judul, updated_at: now, updated_by: uid, raw: removed });
+          logDemo('SOFT_DELETE', 'arsip_media', removed.id, 'Menghapus arsip: ' + removed.judul);
+        }
+        return { ok: true };
+      }
+      if (action === 'restore_record') {
+        const idx = state.deleted_records.findIndex(d => d.tabel === payload.tabel && d.id === payload.id);
+        if (idx !== -1) {
+          const [item] = state.deleted_records.splice(idx, 1);
+          if (item.raw) {
+            item.raw.is_deleted = false;
+            state[item.tabel].push(item.raw);
+          }
+          logDemo('RESTORE', payload.tabel, payload.id, 'Memulihkan data ' + payload.id);
+        }
+        return { ok: true };
+      }
+      if (action === 'save_user') {
+        const rec = { ...payload, user_id: payload.user_id || ('USR-' + Date.now().toString().slice(-4)), created_at: now, last_login_at: '' };
+        if (payload.user_id) {
+          const idx = state.users.findIndex(u => u.user_id === payload.user_id);
+          if (idx !== -1) state.users[idx] = { ...state.users[idx], ...rec };
+        } else {
+          state.users.push(rec);
+        }
+        logDemo('SAVE', 'users', rec.user_id, 'Menyimpan pengguna: ' + rec.email);
+        return rec;
+      }
+      if (action === 'save_config') {
+        state.config[payload.config_key] = payload.config_value;
+        logDemo('UPDATE', 'app_config', payload.config_key, 'Mengubah config ' + payload.config_key);
+        return payload;
+      }
+      if (action === 'get_audit_log') return state.audit_log;
+      if (action === 'get_deleted_records') return state.deleted_records;
+      return { ok: true };
+    }
+
+    function wouldCreateCycleClient(ignoreId, anakId, orangtuaId) {
+      const parentsMap = {};
+      state.orangtua_anak.forEach(r => {
+        if (r.id === ignoreId) return;
+        if (!parentsMap[r.anak_id]) parentsMap[r.anak_id] = [];
+        parentsMap[r.anak_id].push(r.orangtua_id);
+      });
+      const visited = new Set();
+      const q = [orangtuaId];
+      while (q.length) {
+        const curr = q.shift();
+        if (curr === anakId) return true;
+        if (visited.has(curr)) continue;
+        visited.add(curr);
+        (parentsMap[curr] || []).forEach(p => { if (!visited.has(p)) q.push(p); });
+      }
+      return false;
+    }
+
+    /* ==========================================================================
+     * BOOTSTRAP & SINKRONISASI DATA
+     * ========================================================================== */
+    async function loadAppData() {
+      const savedUrl = safeGetStorage(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL;
+      state.gasUrl = savedUrl.trim();
+      state.token = safeGetStorage(STORAGE_KEYS.TOKEN);
+      const savedSession = safeGetStorage(STORAGE_KEYS.SESSION);
+      if (savedSession) {
+        try { state.session = JSON.parse(savedSession); } catch (e) {}
+      }
+
+      document.getElementById('inputGasUrl').value = state.gasUrl;
+
+      if (state.gasUrl) {
+        try {
+          state.isDemo = false;
+          const data = await apiCall('bootstrap', {});
+          state.session = data.session || state.session;
+          state.config = { ...state.config, ...(data.config || {}) };
+          state.anggota = data.anggota || [];
+          state.pernikahan = data.pernikahan || [];
+          state.orangtua_anak = data.orangtua_anak || [];
+          state.arsip_media = data.arsip_media || [];
+          if (data.users) state.users = data.users;
+          showToast('Tersinkronisasi dengan Google Sheets', 'success');
+        } catch (err) {
+          state.isDemo = true;
+          loadDemoFallback();
+          showToast('Gagal terhubung ke GAS (' + err.message + '). Beralih ke Mode Demo.', 'error');
+        }
+      } else {
+        state.isDemo = true;
+        loadDemoFallback();
+      }
+      renderAll();
+    }
+
+    function loadDemoFallback() {
+      const demo = buildDemoDataset();
+      state.anggota = demo.anggota;
+      state.pernikahan = demo.pernikahan;
+      state.orangtua_anak = demo.orangtua_anak;
+      state.arsip_media = demo.arsip_media;
+      state.users = demo.users;
+      state.audit_log = demo.audit_log;
+      state.deleted_records = [];
+    }
+
+    /* ==========================================================================
+     * RENDER MASTER
+     * ========================================================================== */
+    function renderAll() {
+      // Header & Branding
+      const famName = state.config.nama_keluarga || 'Silsilah Keluarga';
+      const tagline = state.config.tagline || 'Arsip Digital & Pohon Kekerabatan';
+      document.getElementById('headerTitle').textContent = famName;
+      document.getElementById('headerTagline').textContent = tagline;
+      document.getElementById('heroFamilyName').textContent = famName;
+      document.getElementById('heroTagline').textContent = tagline;
+
+      // Connection & Role UI
+      const connBtn = document.getElementById('btnConnectionStatus');
+      const connTxt = document.getElementById('connectionStatusText');
+      const banner = document.getElementById('modeBanner');
+      const bannerTxt = document.getElementById('modeBannerText');
+      const roleBadge = document.getElementById('sessionRoleBadge');
+      const authBtnLabel = document.getElementById('authBtnLabel');
+
+      if (state.isDemo) {
+        connBtn.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition';
+        connTxt.textContent = 'Mode Demo';
+        banner.className = 'bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900';
+        bannerTxt.innerHTML = 'Menampilkan <strong>Data Demo Lokal</strong>. Hubungkan URL Google Apps Script di menu <strong>Pengaturan</strong> untuk sinkronisasi live.';
+      } else {
+        connBtn.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition';
+        connTxt.textContent = 'Live Sheets';
+        banner.className = 'bg-emerald-50 border-b border-emerald-200 px-4 py-2 text-xs text-emerald-900';
+        bannerTxt.innerHTML = 'Terhubung langsung ke <strong>Google Spreadsheet</strong> secara real-time.';
+      }
+
+      const roleName = String(state.session.role || 'public').toUpperCase();
+      roleBadge.textContent = 'Role: ' + roleName + (state.session.nama_tampilan && state.session.role !== 'public' ? ' (' + state.session.nama_tampilan + ')' : '');
+      authBtnLabel.textContent = state.session.role === 'public' ? 'Masuk' : 'Akun (' + roleName + ')';
+
+      // Visibility based on RBAC
+      document.querySelectorAll('.editor-only').forEach(el => {
+        el.classList.toggle('hidden', !canEdit());
+      });
+      document.getElementById('adminOnlyNotice').classList.toggle('hidden', isAdmin());
+      document.getElementById('adminPanelContent').classList.toggle('hidden', !isAdmin());
+
+      populateFilterSelects();
+      renderDashboard();
+      renderTree();
+      renderAnggota();
+      renderRelasi();
+      renderMedia();
+      if (isAdmin()) renderAdminPanel();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function populateFilterSelects() {
+      const gens = [...new Set(state.anggota.map(a => Number(a.generasi) || 1))].sort((a, b) => a - b);
+      const genSel = document.getElementById('filterAnggotaGen');
+      const prevGen = genSel.value;
+      genSel.innerHTML = '<option value="">Semua Generasi</option>' + gens.map(g => `<option value="${g}">Generasi ${g}</option>`).join('');
+      genSel.value = prevGen;
+
+      const sortedMembers = [...state.anggota].sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+      const rootSel = document.getElementById('treeRootSelect');
+      const prevRoot = rootSel.value;
+      rootSel.innerHTML = '<option value="ALL">Semua Generasi (Tampilan Lengkap)</option>' + sortedMembers.map(m => `<option value="${esc(m.id)}">Gen ${m.generasi} — ${esc(m.nama_lengkap)}</option>`).join('');
+      if ([...rootSel.options].some(o => o.value === prevRoot)) rootSel.value = prevRoot;
+
+      const kinA = document.getElementById('kinPersonA');
+      const kinB = document.getElementById('kinPersonB');
+      const prevA = kinA.value, prevB = kinB.value;
+      const opts = sortedMembers.map(m => `<option value="${esc(m.id)}">${esc(m.nama_lengkap)} (Gen ${m.generasi})</option>`).join('');
+      kinA.innerHTML = opts;
+      kinB.innerHTML = opts;
+      if (prevA && sortedMembers.some(m => m.id === prevA)) kinA.value = prevA;
+      else if (sortedMembers[0]) kinA.value = sortedMembers[0].id;
+      if (prevB && sortedMembers.some(m => m.id === prevB)) kinB.value = prevB;
+      else if (sortedMembers[sortedMembers.length - 1]) kinB.value = sortedMembers[sortedMembers.length - 1].id;
+    }
+
+    /* ==========================================================================
+     * VIEW 1: DASHBOARD & CHARTS
+     * ========================================================================== */
+    function renderDashboard() {
+      const total = state.anggota.length;
+      const laki = state.anggota.filter(a => a.jenis_kelamin === 'L').length;
+      const perempuan = state.anggota.filter(a => a.jenis_kelamin === 'P').length;
+      const hidup = state.anggota.filter(a => String(a.status_hidup).toLowerCase() !== 'wafat').length;
+      const wafat = total - hidup;
+      const gens = [...new Set(state.anggota.map(a => Number(a.generasi) || 1))].sort((a, b) => a - b);
+
+      document.getElementById('kpiTotalAnggota').textContent = total;
+      document.getElementById('kpiGenderSub').textContent = `${laki} L · ${perempuan} P`;
+      document.getElementById('kpiHidup').textContent = hidup;
+      document.getElementById('kpiWafatSub').textContent = `${wafat} telah wafat`;
+      document.getElementById('kpiGenerasi').textContent = gens.length;
+      document.getElementById('kpiPernikahan').textContent = state.pernikahan.length;
+      document.getElementById('kpiRelasiSub').textContent = `${state.orangtua_anak.length} relasi orangtua-anak`;
+      document.getElementById('kpiMedia').textContent = state.arsip_media.length;
+
+      // Sesepuh list
+      const minGen = gens[0] || 1;
+      const sesepuh = state.anggota.filter(a => (Number(a.generasi) || 1) === minGen).slice(0, 5);
+      document.getElementById('listSesepuh').innerHTML = sesepuh.length
+        ? sesepuh.map(m => `
+          <button type="button" data-open-member="${esc(m.id)}" class="w-full text-left flex items-center justify-between p-2.5 rounded-xl border border-stone-100 hover:border-emeraldDeep/40 hover:bg-emerald-50/40 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-full ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-xs flex items-center justify-center shrink-0">${esc(initials(m.nama_lengkap))}</div>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm text-slate-900 truncate">${esc(m.nama_lengkap)}</p>
+                <p class="text-xs text-slate-500 truncate">${esc(m.nama_panggilan || 'Generasi ' + m.generasi)} · Lahir ${esc(getBirthDisplay(m))}</p>
+              </div>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full ${String(m.status_hidup).toLowerCase() === 'wafat' ? 'bg-stone-100 text-stone-600' : 'bg-emerald-100 text-emerald-700'} font-medium shrink-0">${esc(m.status_hidup)}</span>
+          </button>`).join('')
+        : '<p class="text-xs text-slate-400">Belum ada data anggota.</p>';
+
+      // Recent Media
+      const recMedia = [...state.arsip_media].slice(-4).reverse();
+      document.getElementById('listRecentMedia').innerHTML = recMedia.length
+        ? recMedia.map(m => `
+          <a href="${esc(m.file_url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl border border-stone-100 hover:border-emeraldDeep/40 hover:bg-stone-50 transition">
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-slate-900 truncate">${esc(m.judul)}</p>
+              <p class="text-xs text-slate-500 truncate">${esc(m.tipe_media)} · ${esc(getMemberName(m.anggota_id))} ${m.tahun_dokumen ? '(' + esc(m.tahun_dokumen) + ')' : ''}</p>
+            </div>
+            <i data-lucide="external-link" class="w-4 h-4 text-slate-400 shrink-0 ml-2"></i>
+          </a>`).join('')
+        : '<p class="text-xs text-slate-400">Belum ada arsip media.</p>';
+
+      // Charts
+      const genCounts = gens.map(g => state.anggota.filter(a => (Number(a.generasi) || 1) === g).length);
+      if (state.charts.generasi) state.charts.generasi.destroy();
+      state.charts.generasi = new Chart(document.getElementById('chartGenerasi'), {
+        type: 'bar',
+        data: {
+          labels: gens.map(g => 'Gen ' + g),
+          datasets: [{ label: 'Jumlah Anggota', data: genCounts, backgroundColor: '#0F4C3A', borderRadius: 8, maxBarThickness: 48 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } }
+        }
+      });
+
+      if (state.charts.status) state.charts.status.destroy();
+      state.charts.status = new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Hidup (L)', 'Hidup (P)', 'Wafat'],
+          datasets: [{
+            data: [
+              state.anggota.filter(a => a.jenis_kelamin === 'L' && String(a.status_hidup).toLowerCase() !== 'wafat').length,
+              state.anggota.filter(a => a.jenis_kelamin === 'P' && String(a.status_hidup).toLowerCase() !== 'wafat').length,
+              wafat
+            ],
+            backgroundColor: ['#0284C7', '#E11D48', '#94A3B8'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    /* ==========================================================================
+     * VIEW 2: POHON SILSILAH INTERAKTIF (GENERATIONAL LAYOUT + SVG CONNECTORS)
+     * ========================================================================== */
+    function renderTree() {
+      const rootId = document.getElementById('treeRootSelect').value;
+      const maxGen = Number(document.getElementById('treeGenFilter').value) || 99;
+      const nodesLayer = document.getElementById('treeNodesLayer');
+      const svgLines = document.getElementById('treeSvgLines');
+
+      // Filter subset jika fokus pada leluhur tertentu
+      let visibleIds = new Set(state.anggota.map(a => a.id));
+      if (rootId && rootId !== 'ALL') {
+        visibleIds = new Set([rootId]);
+        // Tambahkan pasangan dari root dan seluruh keturunan + pasangan keturunan
+        const q = [rootId];
+        while (q.length) {
+          const curr = q.shift();
+          state.pernikahan.forEach(p => {
+            if (p.suami_id === curr && !visibleIds.has(p.istri_id)) visibleIds.add(p.istri_id);
+            if (p.istri_id === curr && !visibleIds.has(p.suami_id)) visibleIds.add(p.suami_id);
+          });
+          state.orangtua_anak.forEach(r => {
+            if (r.orangtua_id === curr && !visibleIds.has(r.anak_id)) {
+              visibleIds.add(r.anak_id);
+              q.push(r.anak_id);
+            }
+          });
+        }
+      }
+
+      const members = state.anggota.filter(a => visibleIds.has(a.id));
+      if (!members.length) {
+        nodesLayer.innerHTML = '<div class="p-8 text-sm text-slate-400">Belum ada anggota untuk ditampilkan.</div>';
+        svgLines.innerHTML = '';
+        return;
+      }
+
+      const minGen = Math.min(...members.map(m => Number(m.generasi) || 1));
+      const byGen = {};
+      members.forEach(m => {
+        const g = Number(m.generasi) || 1;
+        if (g - minGen + 1 > maxGen) return;
+        if (!byGen[g]) byGen[g] = [];
+        byGen[g].push(m);
+      });
+
+      const sortedGens = Object.keys(byGen).map(Number).sort((a, b) => a - b);
+      const CARD_W = 190, CARD_H = 86, COUPLE_GAP = 24, UNIT_GAP = 42, ROW_GAP = 148;
+      const positions = {};
+      let html = '';
+      let maxWidth = 800;
+
+      sortedGens.forEach((g, rowIdx) => {
+        const rowMembers = byGen[g];
+        const placed = new Set();
+        const units = [];
+
+        rowMembers.forEach(m => {
+          if (placed.has(m.id)) return;
+          const marriage = state.pernikahan.find(p =>
+            (p.suami_id === m.id && rowMembers.some(x => x.id === p.istri_id && !placed.has(x.id))) ||
+            (p.istri_id === m.id && rowMembers.some(x => x.id === p.suami_id && !placed.has(x.id)))
+          );
+          if (marriage) {
+            const spouseId = marriage.suami_id === m.id ? marriage.istri_id : marriage.suami_id;
+            const spouse = getMemberById(spouseId);
+            placed.add(m.id);
+            placed.add(spouseId);
+            units.push({ members: [m, spouse], marriage });
+          } else {
+            placed.add(m.id);
+            units.push({ members: [m], marriage: null });
+          }
+        });
+
+        const y = rowIdx * ROW_GAP + 32;
+        html += `<div class="absolute left-0 text-[11px] font-bold uppercase tracking-wider text-emeraldDeep/70 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full" style="top:${y - 28}px;">Generasi ${g}</div>`;
+
+        let x = 16;
+        units.forEach(u => {
+          u.members.forEach((m, idx) => {
+            positions[m.id] = { x, y, cx: x + CARD_W / 2, cy: y + CARD_H / 2, top: y, bottom: y + CARD_H };
+            const isWafat = String(m.status_hidup).toLowerCase() === 'wafat';
+            const borderCls = isWafat ? 'border-stone-300 bg-stone-50/90' : (m.jenis_kelamin === 'P' ? 'border-rose-200 bg-white' : 'border-sky-200 bg-white');
+            const avatarCls = m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700';
+            html += `
+              <button type="button" data-open-member="${esc(m.id)}" class="node-card absolute text-left rounded-xl border-2 ${borderCls} p-2.5 shadow-sm flex items-center gap-2.5" style="left:${x}px; top:${y}px; width:${CARD_W}px; height:${CARD_H}px;">
+                <div class="w-10 h-10 rounded-full ${avatarCls} font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                  ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : esc(initials(m.nama_lengkap))}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold text-xs text-slate-900 leading-tight line-clamp-2">${esc(m.nama_lengkap)}</p>
+                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${esc(m.nama_panggilan || getBirthDisplay(m))}</p>
+                  <span class="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ${isWafat ? 'bg-stone-200 text-stone-700' : 'bg-emerald-50 text-emerald-700'}">${isWafat ? 'Alm.' : 'Hidup'}</span>
+                </div>
+              </button>`;
+            x += CARD_W + (idx === 0 && u.members.length === 2 ? COUPLE_GAP : 0);
+          });
+          x += UNIT_GAP;
+        });
+        if (x > maxWidth) maxWidth = x + 60;
+      });
+
+      const totalHeight = sortedGens.length * ROW_GAP + 100;
+      nodesLayer.style.width = maxWidth + 'px';
+      nodesLayer.style.height = totalHeight + 'px';
+      nodesLayer.innerHTML = html;
+
+      // Gambar garis SVG pernikahan & keturunan
+      let paths = '';
+      // Garis pernikahan
+      state.pernikahan.forEach(p => {
+        const a = positions[p.suami_id], b = positions[p.istri_id];
+        if (!a || !b) return;
+        const x1 = Math.min(a.x, b.x) + CARD_W;
+        const x2 = Math.max(a.x, b.x);
+        const yMid = (a.cy + b.cy) / 2;
+        if (Math.abs(a.y - b.y) < 10) {
+          paths += `<line x1="${x1}" y1="${yMid}" x2="${x2}" y2="${yMid}" stroke="#B45309" stroke-width="2.5" />`;
+          paths += `<circle cx="${(x1 + x2) / 2}" cy="${yMid}" r="4.5" fill="#B45309" />`;
+        }
+      });
+
+      // Garis orangtua -> anak (kelompokkan berdasarkan anak agar garis dari pasangan menyatu rapi)
+      const childParents = {};
+      state.orangtua_anak.forEach(r => {
+        if (!positions[r.anak_id] || !positions[r.orangtua_id]) return;
+        if (!childParents[r.anak_id]) childParents[r.anak_id] = [];
+        childParents[r.anak_id].push(r.orangtua_id);
+      });
+
+      Object.keys(childParents).forEach(childId => {
+        const cPos = positions[childId];
+        const pIds = childParents[childId];
+        let startX, startY;
+        if (pIds.length >= 2) {
+          const p1 = positions[pIds[0]], p2 = positions[pIds[1]];
+          startX = (p1.cx + p2.cx) / 2;
+          startY = Math.max(p1.cy, p2.cy);
+        } else {
+          const p1 = positions[pIds[0]];
+          startX = p1.cx;
+          startY = p1.bottom;
+        }
+        const midY = startY + (cPos.top - startY) * 0.55;
+        paths += `<path d="M ${startX} ${startY} C ${startX} ${midY}, ${cPos.cx} ${midY}, ${cPos.cx} ${cPos.top}" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-opacity="0.72" />`;
+      });
+
+      svgLines.setAttribute('width', maxWidth);
+      svgLines.setAttribute('height', totalHeight);
+      svgLines.innerHTML = paths;
+      applyTreeTransform();
+    }
+
+    function applyTreeTransform() {
+      const canvas = document.getElementById('treeCanvas');
+      canvas.style.transform = `translate(${state.treePan.x}px, ${state.treePan.y}px) scale(${state.treeZoom})`;
+      document.getElementById('zoomLabel').textContent = Math.round(state.treeZoom * 100) + '%';
+    }
+
+    /* ==========================================================================
+     * VIEW 3: DIREKTORI ANGGOTA
+     * ========================================================================== */
+    function renderAnggota() {
+      const q = document.getElementById('filterAnggotaSearch').value.trim().toLowerCase();
+      const gen = document.getElementById('filterAnggotaGen').value;
+      const jk = document.getElementById('filterAnggotaGender').value;
+      const status = document.getElementById('filterAnggotaStatus').value;
+
+      const filtered = state.anggota.filter(m => {
+        if (gen && String(m.generasi) !== gen) return false;
+        if (jk && m.jenis_kelamin !== jk) return false;
+        if (status && String(m.status_hidup).toLowerCase() !== status.toLowerCase()) return false;
+        if (q) {
+          const hay = [m.nama_lengkap, m.nama_panggilan, m.tempat_lahir, m.alamat_domisili, m.catatan, m.id].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+
+      document.getElementById('anggotaCountInfo').textContent = `Menampilkan ${filtered.length} dari ${state.anggota.length} anggota aktif`;
+
+      const cardsWrap = document.getElementById('anggotaCardsGrid');
+      const tableWrap = document.getElementById('anggotaTableWrap');
+      cardsWrap.classList.toggle('hidden', state.anggotaViewMode !== 'cards');
+      tableWrap.classList.toggle('hidden', state.anggotaViewMode !== 'table');
+
+      if (!filtered.length) {
+        cardsWrap.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-stone-200">Tidak ada anggota yang sesuai filter.</div>';
+        document.getElementById('anggotaTableBody').innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Tidak ada data.</td></tr>';
+        return;
+      }
+
+      cardsWrap.innerHTML = filtered.map(m => {
+        const contact = getContactDisplay(m);
+        const isWafat = String(m.status_hidup).toLowerCase() === 'wafat';
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm hover:border-emeraldDeep/50 transition flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-12 h-12 rounded-xl ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
+                ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : esc(initials(m.nama_lengkap))}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emeraldDeep">Gen ${esc(m.generasi)}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${isWafat ? 'bg-stone-100 text-stone-600' : 'bg-sky-50 text-sky-700'}">${esc(m.status_hidup)}</span>
+                </div>
+                <h4 class="font-display font-bold text-slate-900 mt-1 truncate">${esc(m.nama_lengkap)}</h4>
+                <p class="text-xs text-slate-500 truncate">${esc(m.nama_panggilan || '—')} · ${esc(m.tempat_lahir || '—')}, ${esc(getBirthDisplay(m))}</p>
+              </div>
+            </div>
+            <div class="text-xs text-slate-600 bg-stone-50 rounded-xl p-2.5 space-y-1">
+              ${contact.hidden
+                ? `<p class="text-amber-700 flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Kontak dilindungi (${esc(contact.label)})</p>`
+                : `<p class="truncate"><span class="text-slate-400">HP:</span> ${esc(contact.hp || '—')}</p><p class="truncate"><span class="text-slate-400">Domisili:</span> ${esc(contact.alamat || '—')}</p>`}
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <button type="button" data-open-member="${esc(m.id)}" class="text-xs font-semibold text-emeraldDeep hover:underline">Lihat Profil &amp; Silsilah →</button>
+              ${canEdit() ? `<button type="button" data-edit-member="${esc(m.id)}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Edit</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('anggotaTableBody').innerHTML = filtered.map(m => {
+        const contact = getContactDisplay(m);
+        return `
+          <tr class="hover:bg-stone-50">
+            <td class="px-4 py-3 font-semibold text-slate-900">${esc(m.nama_lengkap)}<div class="text-xs font-normal text-slate-400">${esc(m.nama_panggilan || m.id)}</div></td>
+            <td class="px-4 py-3">Gen ${esc(m.generasi)}</td>
+            <td class="px-4 py-3">${esc(m.jenis_kelamin || '—')}</td>
+            <td class="px-4 py-3 text-xs">${esc(m.tempat_lahir || '')}<br/><span class="text-slate-500">${esc(getBirthDisplay(m))}</span></td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${String(m.status_hidup).toLowerCase() === 'wafat' ? 'bg-stone-100 text-stone-600' : 'bg-emerald-100 text-emerald-700'}">${esc(m.status_hidup)}</span></td>
+            <td class="px-4 py-3 text-xs">${contact.hidden ? `<span class="text-amber-700">${esc(contact.label)}</span>` : `${esc(contact.hp || '—')}<div class="text-slate-500 truncate max-w-[180px]">${esc(contact.alamat || '')}</div>`}</td>
+            <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+              <button type="button" data-open-member="${esc(m.id)}" class="text-xs font-semibold text-emeraldDeep hover:underline">Detail</button>
+              ${canEdit() ? `<button type="button" data-edit-member="${esc(m.id)}" class="text-xs font-semibold text-slate-600 hover:underline">Edit</button>` : ''}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    /* ==========================================================================
+     * VIEW 4: PERNIKAHAN, RELASI & KALKULATOR KEKERABATAN
+     * ========================================================================== */
+    function renderRelasi() {
+      const nkhWrap = document.getElementById('listPernikahan');
+      nkhWrap.innerHTML = state.pernikahan.length
+        ? state.pernikahan.map(p => `
+          <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-stone-50">
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-slate-900 truncate">${esc(getMemberName(p.suami_id))} &amp; ${esc(getMemberName(p.istri_id))}</p>
+              <p class="text-xs text-slate-500">${esc(p.status || 'Menikah')} ${p.tanggal_menikah ? '· Menikah ' + esc(p.tanggal_menikah) : ''} ${p.catatan ? '· ' + esc(p.catatan) : ''}</p>
+            </div>
+            ${canEdit() ? `
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-pernikahan="${esc(p.id)}" class="px-2 py-1 rounded border border-stone-200 text-xs hover:bg-white">Edit</button>
+                <button type="button" data-del-pernikahan="${esc(p.id)}" class="px-2 py-1 rounded border border-rose-200 text-rose-700 text-xs hover:bg-rose-50">Hapus</button>
+              </div>` : ''}
+          </div>`).join('')
+        : '<div class="p-6 text-center text-xs text-slate-400">Belum ada data pernikahan.</div>';
+
+      const relWrap = document.getElementById('listRelasi');
+      relWrap.innerHTML = state.orangtua_anak.length
+        ? state.orangtua_anak.map(r => `
+          <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-stone-50">
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-slate-900 truncate">${esc(getMemberName(r.orangtua_id))} <span class="text-emeraldDeep">→</span> ${esc(getMemberName(r.anak_id))}</p>
+              <p class="text-xs text-slate-500">${esc(r.peran || 'Orangtua')} · ${esc(r.jenis_hubungan || 'Kandung')} ${r.pernikahan_id ? '· ' + esc(r.pernikahan_id) : ''}</p>
+            </div>
+            ${canEdit() ? `
+              <button type="button" data-del-relasi="${esc(r.id)}" class="px-2 py-1 rounded border border-rose-200 text-rose-700 text-xs hover:bg-rose-50 shrink-0">Hapus</button>` : ''}
+          </div>`).join('')
+        : '<div class="p-6 text-center text-xs text-slate-400">Belum ada relasi orangtua-anak.</div>';
+    }
+
+    function computeKinship() {
+      const idA = document.getElementById('kinPersonA').value;
+      const idB = document.getElementById('kinPersonB').value;
+      const box = document.getElementById('kinshipResult');
+      box.classList.remove('hidden');
+
+      if (!idA || !idB) return;
+      if (idA === idB) {
+        box.innerHTML = `<strong>${esc(getMemberName(idA))}</strong> adalah orang yang sama.`;
+        return;
+      }
+
+      // Bangun graf tak berarah berlabel
+      const adj = {};
+      const addEdge = (u, v, label) => {
+        if (!adj[u]) adj[u] = [];
+        adj[u].push({ to: v, label });
+      };
+      state.orangtua_anak.forEach(r => {
+        addEdge(r.orangtua_id, r.anak_id, 'orangtua dari');
+        addEdge(r.anak_id, r.orangtua_id, 'anak dari');
+      });
+      state.pernikahan.forEach(p => {
+        addEdge(p.suami_id, p.istri_id, 'pasangan dari');
+        addEdge(p.istri_id, p.suami_id, 'pasangan dari');
+      });
+
+      // BFS jalur terpendek
+      const queue = [[{ id: idA, via: null }]];
+      const visited = new Set([idA]);
+      let foundPath = null;
+
+      while (queue.length) {
+        const path = queue.shift();
+        const curr = path[path.length - 1].id;
+        if (curr === idB) { foundPath = path; break; }
+        for (const edge of (adj[curr] || [])) {
+          if (!visited.has(edge.to)) {
+            visited.add(edge.to);
+            queue.push([...path, { id: edge.to, via: edge.label }]);
+          }
+        }
+      }
+
+      if (!foundPath) {
+        box.innerHTML = `Belum ditemukan jalur kekerabatan langsung antara <strong>${esc(getMemberName(idA))}</strong> dan <strong>${esc(getMemberName(idB))}</strong> dalam data relasi saat ini.`;
+        return;
+      }
+
+      const steps = foundPath.slice(1).map(s => s.via);
+      let summary = 'Kerabat Terhubung (' + steps.length + ' langkah)';
+      const sig = steps.join('|');
+      if (sig === 'pasangan dari') summary = 'Suami / Istri (Pasangan)';
+      else if (sig === 'orangtua dari') summary = 'Orangtua → Anak';
+      else if (sig === 'anak dari') summary = 'Anak → Orangtua';
+      else if (sig === 'anak dari|orangtua dari') summary = 'Saudara Kandung / Sebapak-Seibu';
+      else if (sig === 'orangtua dari|orangtua dari') summary = 'Kakek / Nenek → Cucu';
+      else if (sig === 'anak dari|anak dari') summary = 'Cucu → Kakek / Nenek';
+      else if (sig === 'anak dari|anak dari|orangtua dari') summary = 'Keponakan → Paman / Bibi';
+      else if (sig === 'anak dari|orangtua dari|orangtua dari') summary = 'Paman / Bibi → Keponakan';
+      else if (sig === 'anak dari|anak dari|orangtua dari|orangtua dari') summary = 'Sepupu (Derajat Pertama)';
+      else if (sig === 'orangtua dari|orangtua dari|orangtua dari') summary = 'Buyut → Cicit';
+      else if (sig === 'anak dari|anak dari|anak dari') summary = 'Cicit → Buyut';
+
+      const trail = foundPath.map((node, i) => i === 0 ? `<strong>${esc(getMemberName(node.id))}</strong>` : `<span class="text-emerald-700 mx-1">(${esc(node.via)})</span><strong>${esc(getMemberName(node.id))}</strong>`).join(' ');
+      box.innerHTML = `<div class="font-bold text-emeraldDeep mb-1">Hubungan: ${esc(summary)}</div><div class="text-xs leading-relaxed">${trail}</div>`;
+    }
+
+    /* ==========================================================================
+     * VIEW 5: ARSIP MEDIA
+     * ========================================================================== */
+    function renderMedia() {
+      const q = document.getElementById('filterMediaSearch').value.trim().toLowerCase();
+      const tipe = document.getElementById('filterMediaTipe').value;
+      const filtered = state.arsip_media.filter(m => {
+        if (tipe && m.tipe_media !== tipe) return false;
+        if (q) {
+          const hay = [m.judul, m.deskripsi, m.tahun_dokumen, getMemberName(m.anggota_id)].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('mediaGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-stone-200">Belum ada arsip media yang sesuai.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(m => `
+        <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700">${esc(m.tipe_media || 'Dokumen')}</span>
+              <span class="text-xs font-medium text-slate-500">${esc(m.tahun_dokumen || '—')}</span>
+            </div>
+            <h4 class="font-display font-bold text-slate-900">${esc(m.judul)}</h4>
+            <p class="text-xs text-slate-600 line-clamp-3">${esc(m.deskripsi || 'Tidak ada deskripsi.')}</p>
+            <p class="text-xs text-slate-500">Terkait: <button type="button" data-open-member="${esc(m.anggota_id)}" class="font-semibold text-emeraldDeep hover:underline">${esc(getMemberName(m.anggota_id))}</button></p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-stone-100">
+            <a href="${esc(m.file_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-emeraldDeep hover:underline">Buka Berkas <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+            ${canEdit() ? `<button type="button" data-del-media="${esc(m.id)}" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    /* ==========================================================================
+     * VIEW 6: ADMIN PANEL (CONFIG, USERS, TRASH, AUDIT LOG)
+     * ========================================================================== */
+    async function renderAdminPanel() {
+      const form = document.getElementById('formAppConfig');
+      form.nama_keluarga.value = state.config.nama_keluarga || '';
+      form.tagline.value = state.config.tagline || '';
+      form.allow_public_view.value = String(state.config.allow_public_view || 'true');
+      form.visibilitas_default.value = state.config.visibilitas_default || 'KELUARGA';
+
+      // Users list
+      document.getElementById('listUsers').innerHTML = state.users.length
+        ? state.users.map(u => `
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-slate-900 truncate">${esc(u.nama_tampilan)} <span class="text-xs font-normal text-slate-500">(${esc(u.role)})</span></p>
+              <p class="text-xs text-slate-500 truncate">${esc(u.email)} · ${u.is_active ? 'Aktif' : 'Nonaktif'}</p>
+            </div>
+            <button type="button" data-edit-user="${esc(u.user_id)}" class="px-2.5 py-1 rounded border border-stone-200 text-xs hover:bg-stone-50">Edit</button>
+          </div>`).join('')
+        : '<div class="p-4 text-xs text-slate-400">Belum ada pengguna terdaftar.</div>';
+
+      // Trash list
+      document.getElementById('listTrash').innerHTML = state.deleted_records.length
+        ? state.deleted_records.map(d => `
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-semibold text-xs text-slate-900 truncate">[${esc(d.tabel)}] ${esc(d.label)}</p>
+              <p class="text-[11px] text-slate-500">ID: ${esc(d.id)}</p>
+            </div>
+            <button type="button" data-restore-tabel="${esc(d.tabel)}" data-restore-id="${esc(d.id)}" class="px-2.5 py-1 rounded bg-emerald-50 text-emeraldDeep border border-emerald-200 text-xs font-semibold hover:bg-emerald-100">Pulihkan</button>
+          </div>`).join('')
+        : '<div class="p-4 text-xs text-slate-400">Tidak ada data di kotak sampah.</div>';
+
+      // Audit Log
+      document.getElementById('auditLogBody').innerHTML = state.audit_log.length
+        ? state.audit_log.slice(0, 50).map(l => `
+          <tr>
+            <td class="px-4 py-2 text-slate-500 whitespace-nowrap">${esc(String(l.timestamp || '').replace('T', ' ').slice(0, 19))}</td>
+            <td class="px-4 py-2 font-medium">${esc(l.user_id)}</td>
+            <td class="px-4 py-2"><span class="px-1.5 py-0.5 rounded bg-stone-100 font-semibold">${esc(l.aksi)}</span></td>
+            <td class="px-4 py-2 text-slate-600">${esc(l.tabel_target)}</td>
+            <td class="px-4 py-2 text-slate-800">${esc(l.ringkasan_perubahan)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada log audit.</td></tr>';
+    }
+
+    /* ==========================================================================
+     * SLIDE-OVER DETAIL ANGGOTA
+     * ========================================================================== */
+    function openMemberDetail(id) {
+      const m = getMemberById(id);
+      if (!m) return;
+      const contact = getContactDisplay(m);
+      const isWafat = String(m.status_hidup).toLowerCase() === 'wafat';
+
+      const parents = state.orangtua_anak.filter(r => r.anak_id === id).map(r => ({ role: r.peran, member: getMemberById(r.orangtua_id) })).filter(x => x.member);
+      const children = state.orangtua_anak.filter(r => r.orangtua_id === id).map(r => ({ jenis: r.jenis_hubungan, member: getMemberById(r.anak_id) })).filter(x => x.member);
+      const marriages = state.pernikahan.filter(p => p.suami_id === id || p.istri_id === id).map(p => ({
+        marriage: p,
+        spouse: getMemberById(p.suami_id === id ? p.istri_id : p.suami_id)
+      })).filter(x => x.spouse);
+      const media = state.arsip_media.filter(x => x.anggota_id === id);
+
+      const chipList = (arr, emptyText) => arr.length
+        ? `<div class="flex flex-wrap gap-2">${arr.map(item => `<button type="button" data-open-member="${esc(item.member.id)}" class="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:border-emeraldDeep text-xs font-medium text-slate-800 bg-stone-50">${esc(item.member.nama_lengkap)} <span class="text-slate-400">(${esc(item.tag)})</span></button>`).join('')}</div>`
+        : `<p class="text-xs text-slate-400">${emptyText}</p>`;
+
+      document.getElementById('detailDrawerBody').innerHTML = `
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden">
+            ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : esc(initials(m.nama_lengkap))}
+          </div>
+          <div>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emeraldDeep">Generasi ${esc(m.generasi)} · ${esc(m.id)}</span>
+            <h4 class="font-display text-xl font-bold text-slate-900 mt-1">${esc(m.nama_lengkap)}</h4>
+            <p class="text-xs text-slate-500">Panggilan: ${esc(m.nama_panggilan || '—')} · Anak ke-${esc(m.anak_ke || '—')}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs bg-stone-50 p-4 rounded-xl border border-stone-200">
+          <div><span class="text-slate-400 block">Jenis Kelamin</span><strong>${m.jenis_kelamin === 'P' ? 'Perempuan' : (m.jenis_kelamin === 'L' ? 'Laki-laki' : '—')}</strong></div>
+          <div><span class="text-slate-400 block">Status</span><strong>${esc(m.status_hidup || 'Hidup')}</strong></div>
+          <div><span class="text-slate-400 block">Tempat, Tanggal Lahir</span><strong>${esc(m.tempat_lahir || '—')}, ${esc(getBirthDisplay(m))}</strong></div>
+          ${isWafat ? `<div><span class="text-slate-400 block">Wafat &amp; Makam</span><strong>${esc(m.tanggal_wafat || '—')} · ${esc(m.tempat_makam || '—')}</strong></div>` : `<div><span class="text-slate-400 block">Visibilitas Kontak</span><strong>${esc(m.visibilitas_kontak || 'KELUARGA')}</strong></div>`}
+        </div>
+
+        <div class="space-y-1.5">
+          <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Kontak &amp; Domisili</h5>
+          ${contact.hidden
+            ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">Informasi kontak disembunyikan sesuai pengaturan privasi (${esc(contact.label)}).</div>`
+            : `<div class="p-3 rounded-xl bg-white border border-stone-200 text-xs space-y-1"><p><strong>Nomor HP:</strong> ${esc(contact.hp || '—')}</p><p><strong>Domisili:</strong> ${esc(contact.alamat || '—')}</p></div>`}
+        </div>
+
+        <div class="space-y-1.5">
+          <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Orangtua</h5>
+          ${chipList(parents.map(p => ({ member: p.member, tag: p.role || 'Orangtua' })), 'Belum ada data orangtua.')}
+        </div>
+
+        <div class="space-y-1.5">
+          <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pasangan</h5>
+          ${chipList(marriages.map(x => ({ member: x.spouse, tag: x.marriage.status || 'Menikah' })), 'Belum ada data pernikahan.')}
+        </div>
+
+        <div class="space-y-1.5">
+          <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Anak (${children.length})</h5>
+          ${chipList(children.map(c => ({ member: c.member, tag: c.jenis || 'Kandung' })), 'Belum ada data anak.')}
+        </div>
+
+        ${m.catatan ? `<div class="space-y-1"><h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Catatan Biografi</h5><p class="text-xs text-slate-700 bg-stone-50 p-3 rounded-xl border border-stone-200 leading-relaxed">${esc(m.catatan)}</p></div>` : ''}
+
+        <div class="space-y-1.5">
+          <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Arsip Media Terkait (${media.length})</h5>
+          ${media.length ? media.map(x => `<a href="${esc(x.file_url)}" target="_blank" rel="noopener noreferrer" class="block p-2.5 rounded-lg border border-stone-200 hover:bg-stone-50 text-xs font-medium text-emeraldDeep">${esc(x.judul)} (${esc(x.tipe_media)}) ↗</a>`).join('') : '<p class="text-xs text-slate-400">Tidak ada arsip terkait.</p>'}
+        </div>`;
+
+      document.getElementById('detailDrawerFooter').innerHTML = canEdit()
+        ? `<button type="button" data-edit-member="${esc(m.id)}" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">Edit Data</button>
+           <button type="button" data-del-member="${esc(m.id)}" class="px-4 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Hapus Sementara</button>`
+        : `<span class="text-xs text-slate-500">Masuk sebagai Editor/Admin untuk mengubah data.</span>`;
+
+      document.getElementById('detailDrawerOverlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDrawer() {
+      document.getElementById('detailDrawerOverlay').classList.add('hidden');
+    }
+
+    /* ==========================================================================
+     * MODALS (LOGIN, FORM ANGGOTA, PERNIKAHAN, RELASI, MEDIA, USER, CONFIRM)
+     * ========================================================================== */
+    function openModal(title, htmlContent) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function openAuthModal() {
+      if (state.isDemo) {
+        openModal('Simulasi Role (Mode Demo Lokal)', `
+          <p class="text-xs text-slate-600">Karena aplikasi sedang berjalan dalam <strong>Mode Demo Lokal</strong>, Anda dapat langsung mencoba setiap tingkat hak akses RBAC:</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-demo-role="public" class="p-3 rounded-xl border border-stone-200 hover:border-emeraldDeep text-left"><strong class="block text-sm">Publik</strong><span class="text-xs text-slate-500">Lihat data &amp; kontak publik</span></button>
+            <button type="button" data-demo-role="viewer" class="p-3 rounded-xl border border-stone-200 hover:border-emeraldDeep text-left"><strong class="block text-sm">Viewer (Keluarga)</strong><span class="text-xs text-slate-500">Lihat kontak keluarga</span></button>
+            <button type="button" data-demo-role="editor" class="p-3 rounded-xl border border-stone-200 hover:border-emeraldDeep text-left"><strong class="block text-sm">Editor</strong><span class="text-xs text-slate-500">Tambah &amp; ubah data silsilah</span></button>
+            <button type="button" data-demo-role="admin" class="p-3 rounded-xl border border-emeraldDeep bg-emerald-50 text-left"><strong class="block text-sm text-emeraldDeep">Admin</strong><span class="text-xs text-emerald-800">Akses penuh, Audit &amp; Users</span></button>
+          </div>`);
+        return;
+      }
+
+      if (state.session.role !== 'public') {
+        openModal('Sesi Aktif', `
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm space-y-1">
+            <p><strong>Nama:</strong> ${esc(state.session.nama_tampilan)}</p>
+            <p><strong>Role:</strong> ${esc(state.session.role.toUpperCase())}</p>
+            <p><strong>Email:</strong> ${esc(state.session.email || '—')}</p>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="btnLogoutConfirm" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Keluar (Logout)</button>
+          </div>`);
+        document.getElementById('btnLogoutConfirm').addEventListener('click', () => {
+          state.token = '';
+          state.session = { user_id: 'PUBLIC', email: '', nama_tampilan: 'Pengunjung', role: 'public', anggota_id: '' };
+          safeSetStorage(STORAGE_KEYS.TOKEN, null);
+          safeSetStorage(STORAGE_KEYS.SESSION, null);
+          closeModal();
+          loadAppData();
+        });
+        return;
+      }
+
+      openModal('Masuk ke Database Silsilah', `
+        <form id="formLoginLive" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Email (Opsional — untuk mencocokkan akun di sheet users)</label>
+            <input name="email" type="email" placeholder="nama@email.com" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Akses (Viewer / Editor / Admin)</label>
+            <input name="pin" type="password" required placeholder="Masukkan PIN akses..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Masuk</button>
+          </div>
+        </form>`);
+      document.getElementById('formLoginLive').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        try {
+          const res = await apiCall('login', { email: fd.get('email'), pin: fd.get('pin') });
+          state.token = res.token;
+          state.session = res.session;
+          safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
+          safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
+          closeModal();
+          showToast('Berhasil masuk sebagai ' + res.session.role.toUpperCase());
+          loadAppData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    function openAnggotaModal(memberId = '') {
+      const m = memberId ? getMemberById(memberId) : {};
+      openModal(memberId ? 'Edit Anggota Keluarga' : 'Tambah Anggota Baru', `
+        <form id="formAnggota" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+          <input type="hidden" name="id" value="${esc(m.id || '')}" />
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
+            <input name="nama_lengkap" required value="${esc(m.nama_lengkap || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Panggilan</label>
+            <input name="nama_panggilan" value="${esc(m.nama_panggilan || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin</label>
+            <select name="jenis_kelamin" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="L" ${m.jenis_kelamin === 'L' ? 'selected' : ''}>Laki-laki (L)</option>
+              <option value="P" ${m.jenis_kelamin === 'P' ? 'selected' : ''}>Perempuan (P)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Generasi *</label>
+            <input name="generasi" type="number" min="1" max="20" required value="${esc(m.generasi || 1)}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Anak Ke-</label>
+            <input name="anak_ke" type="number" min="1" value="${esc(m.anak_ke || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Lahir</label>
+            <input name="tempat_lahir" value="${esc(m.tempat_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir</label>
+            <input name="tanggal_lahir" type="date" value="${esc(m.tanggal_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Perkiraan Tahun Lahir</label>
+            <input name="perkiraan_tahun_lahir" type="number" placeholder="Contoh: 1945" value="${esc(m.perkiraan_tahun_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Hidup</label>
+            <select name="status_hidup" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="Hidup" ${String(m.status_hidup || 'Hidup').toLowerCase() !== 'wafat' ? 'selected' : ''}>Hidup</option>
+              <option value="Wafat" ${String(m.status_hidup || '').toLowerCase() === 'wafat' ? 'selected' : ''}>Wafat</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Wafat (Jika Wafat)</label>
+            <input name="tanggal_wafat" type="date" value="${esc(m.tanggal_wafat || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Makam</label>
+            <input name="tempat_makam" value="${esc(m.tempat_makam || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP / WhatsApp</label>
+            <input name="nomor_hp" value="${esc(m.nomor_hp || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Visibilitas Kontak</label>
+            <select name="visibilitas_kontak" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="PUBLIK" ${m.visibilitas_kontak === 'PUBLIK' ? 'selected' : ''}>PUBLIK</option>
+              <option value="KELUARGA" ${(m.visibilitas_kontak || 'KELUARGA') === 'KELUARGA' ? 'selected' : ''}>KELUARGA</option>
+              <option value="ADMIN" ${m.visibilitas_kontak === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Domisili</label>
+            <input name="alamat_domisili" value="${esc(m.alamat_domisili || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">URL Foto Profil (https://...)</label>
+            <input name="foto_url" type="url" value="${esc(m.foto_url || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Biografi</label>
+            <textarea name="catatan" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300">${esc(m.catatan || '')}</textarea>
+          </div>
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-slate-700 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Anggota</button>
+          </div>
+        </form>`);
+
+      document.getElementById('formAnggota').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const obj = Object.fromEntries(new FormData(e.target).entries());
+        try {
+          await apiCall('save_anggota', obj);
+          closeModal();
+          closeDrawer();
+          showToast('Data anggota berhasil disimpan.');
+          if (!state.isDemo) await loadAppData(); else renderAll();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    function openPernikahanModal(nkhId = '') {
+      const p = nkhId ? state.pernikahan.find(x => x.id === nkhId) || {} : {};
+      const memberOpts = state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)} (Gen ${a.generasi})</option>`).join('');
+      openModal(nkhId ? 'Edit Pernikahan' : 'Tambah Data Pernikahan', `
+        <form id="formPernikahan" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+          <input type="hidden" name="id" value="${esc(p.id || '')}" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Suami *</label>
+            <select name="suami_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Istri *</label>
+            <select name="istri_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Menikah</label>
+            <input name="tanggal_menikah" type="date" value="${esc(p.tanggal_menikah || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+            <select name="status" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="Menikah" ${(p.status || 'Menikah') === 'Menikah' ? 'selected' : ''}>Menikah</option>
+              <option value="Cerai Hidup" ${p.status === 'Cerai Hidup' ? 'selected' : ''}>Cerai Hidup</option>
+              <option value="Cerai Mati" ${p.status === 'Cerai Mati' ? 'selected' : ''}>Cerai Mati</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Berakhir (Opsional)</label>
+            <input name="tanggal_berakhir" type="date" value="${esc(p.tanggal_berakhir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
+            <input name="catatan" value="${esc(p.catatan || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan</button>
+          </div>
+        </form>`);
+      const form = document.getElementById('formPernikahan');
+      if (p.suami_id) form.suami_id.value = p.suami_id;
+      if (p.istri_id) form.istri_id.value = p.istri_id;
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('save_pernikahan', Object.fromEntries(new FormData(e.target).entries()));
+          closeModal();
+          showToast('Data pernikahan tersimpan.');
+          if (!state.isDemo) await loadAppData(); else renderAll();
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    }
+
+    function openRelasiModal() {
+      const memberOpts = state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)} (Gen ${a.generasi})</option>`).join('');
+      const nkhOpts = '<option value="">— Tanpa tautan pernikahan —</option>' + state.pernikahan.map(p => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(getMemberName(p.suami_id))} &amp; ${esc(getMemberName(p.istri_id))}</option>`).join('');
+      openModal('Tambah Relasi Orangtua - Anak', `
+        <form id="formRelasi" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Orangtua *</label>
+            <select name="orangtua_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Anak *</label>
+            <select name="anak_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Peran</label>
+            <select name="peran" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="Ayah">Ayah</option>
+              <option value="Ibu">Ibu</option>
+              <option value="Wali">Wali</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Hubungan</label>
+            <select name="jenis_hubungan" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="Kandung">Kandung</option>
+              <option value="Angkat">Angkat</option>
+              <option value="Tiri">Tiri</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pernikahan Terkait (Opsional)</label>
+            <select name="pernikahan_id" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${nkhOpts}</select>
+          </div>
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Relasi</button>
+          </div>
+        </form>`);
+      document.getElementById('formRelasi').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('save_relasi', Object.fromEntries(new FormData(e.target).entries()));
+          closeModal();
+          showToast('Relasi orangtua-anak berhasil ditambahkan.');
+          if (!state.isDemo) await loadAppData(); else renderAll();
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    }
+
+    function openMediaModal() {
+      const memberOpts = state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)} (Gen ${a.generasi})</option>`).join('');
+      openModal('Tambah Arsip Media', `
+        <form id="formMedia" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Arsip *</label>
+            <input name="judul" required class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Anggota Terkait *</label>
+            <select name="anggota_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Media</label>
+            <select name="tipe_media" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="Foto">Foto</option><option value="Dokumen">Dokumen</option><option value="Akta">Akta</option><option value="Surat">Surat</option><option value="Video">Video</option><option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Dokumen</label>
+            <input name="tahun_dokumen" type="number" placeholder="Contoh: 1998" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">URL File (Google Drive / https) *</label>
+            <input name="file_url" type="url" required placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi</label>
+            <textarea name="deskripsi" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Arsip</button>
+          </div>
+        </form>`);
+      document.getElementById('formMedia').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('save_media', Object.fromEntries(new FormData(e.target).entries()));
+          closeModal();
+          showToast('Arsip media tersimpan.');
+          if (!state.isDemo) await loadAppData(); else renderAll();
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    }
+
+    function openUserModal(userId = '') {
+      const u = userId ? state.users.find(x => x.user_id === userId) || {} : {};
+      const memberOpts = '<option value="">— Tidak ditautkan —</option>' + state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)}</option>`).join('');
+      openModal(userId ? 'Edit Pengguna' : 'Tambah Pengguna Baru', `
+        <form id="formUser" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+          <input type="hidden" name="user_id" value="${esc(u.user_id || '')}" />
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
+            <input name="email" type="email" required value="${esc(u.email || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Tampilan *</label>
+            <input name="nama_tampilan" required value="${esc(u.nama_tampilan || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Role</label>
+            <select name="role" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>viewer</option>
+              <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>editor</option>
+              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Aktif</label>
+            <select name="is_active" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="true" ${u.is_active !== false ? 'selected' : ''}>Aktif</option>
+              <option value="false" ${u.is_active === false ? 'selected' : ''}>Nonaktif</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tautkan ke Anggota Silsilah</label>
+            <select name="anggota_id" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+          </div>
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Pengguna</button>
+          </div>
+        </form>`);
+      const form = document.getElementById('formUser');
+      if (u.anggota_id) form.anggota_id.value = u.anggota_id;
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const obj = Object.fromEntries(new FormData(e.target).entries());
+        obj.is_active = obj.is_active === 'true';
+        try {
+          await apiCall('save_user', obj);
+          closeModal();
+          showToast('Data pengguna tersimpan.');
+          if (!state.isDemo) await loadAppData(); else renderAll();
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    }
+
+    function openConfirmModal(message, onConfirm) {
+      openModal('Konfirmasi Tindakan', `
+        <p class="text-sm text-slate-700">${esc(message)}</p>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-semibold">Batal</button>
+          <button type="button" id="btnConfirmYes" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Lanjutkan</button>
+        </div>`);
+      document.getElementById('btnConfirmYes').addEventListener('click', async () => {
+        closeModal();
+        await onConfirm();
+      });
+    }
+
+    /* ==========================================================================
+     * EKSPOR CSV & JSON
+     * ========================================================================== */
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportAnggotaCsv() {
+      const cols = ['id', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'status_hidup', 'generasi', 'anak_ke', 'visibilitas_kontak'];
+      const rows = [cols.join(',')].concat(state.anggota.map(m => cols.map(c => '"' + String(m[c] || '').replace(/"/g, '""') + '"').join(',')));
+      downloadBlob(rows.join('\n'), 'silsilah_anggota.csv', 'text/csv;charset=utf-8');
+      showToast('CSV anggota berhasil diunduh.');
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        config: state.config,
+        anggota: state.anggota,
+        pernikahan: state.pernikahan,
+        orangtua_anak: state.orangtua_anak,
+        arsip_media: state.arsip_media
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), 'backup_silsilah_keluarga.json', 'application/json');
+      showToast('Backup JSON berhasil diunduh.');
+    }
+
+    /* ==========================================================================
+     * NAVIGASI & EVENT LISTENERS
+     * ========================================================================== */
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-view').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById('view-' + tab);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('mobileNav').classList.add('hidden');
+      if (tab === 'tree') renderTree();
+      if (tab === 'admin' && isAdmin() && !state.isDemo) refreshAdminExtras();
+    }
+
+    async function refreshAdminExtras() {
+      try {
+        const [logs, deleted] = await Promise.all([apiCall('get_audit_log', { limit: 100 }), apiCall('get_deleted_records', {})]);
+        state.audit_log = logs || [];
+        state.deleted_records = deleted || [];
+        renderAdminPanel();
+      } catch (e) {}
+    }
+
+    function initEvents() {
+      // Tab navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('[data-jump-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
+      });
+      document.getElementById('btnMobileMenu').addEventListener('click', () => {
+        document.getElementById('mobileNav').classList.toggle('hidden');
+      });
+
+      // Header buttons
+      document.getElementById('btnAuthAction').addEventListener('click', openAuthModal);
+      document.getElementById('btnConnectionStatus').addEventListener('click', () => switchTab('admin'));
+      document.getElementById('btnBannerConnect').addEventListener('click', () => switchTab('admin'));
+
+      // Quick search
+      const qInput = document.getElementById('quickSearchInput');
+      const qRes = document.getElementById('quickSearchResults');
+      qInput.addEventListener('input', () => {
+        const q = qInput.value.trim().toLowerCase();
+        if (!q) { qRes.classList.add('hidden'); return; }
+        const matches = state.anggota.filter(a => (a.nama_lengkap + ' ' + a.nama_panggilan + ' ' + a.alamat_domisili).toLowerCase().includes(q)).slice(0, 6);
+        qRes.innerHTML = matches.length
+          ? matches.map(m => `<button type="button" data-open-member="${esc(m.id)}" class="w-full text-left px-3.5 py-2.5 hover:bg-stone-50 text-xs flex items-center justify-between"><span class="font-semibold text-slate-900">${esc(m.nama_lengkap)}</span><span class="text-slate-400">Gen ${m.generasi}</span></button>`).join('')
+          : '<div class="px-3.5 py-2.5 text-xs text-slate-400">Tidak ditemukan.</div>';
+        qRes.classList.remove('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!qInput.contains(e.target) && !qRes.contains(e.target)) qRes.classList.add('hidden');
+      });
+
+      // Tree controls & pan/zoom
+      document.getElementById('treeRootSelect').addEventListener('change', renderTree);
+      document.getElementById('treeGenFilter').addEventListener('change', renderTree);
+      document.getElementById('btnZoomIn').addEventListener('click', () => { state.treeZoom = Math.min(1.6, +(state.treeZoom + 0.15).toFixed(2)); applyTreeTransform(); });
+      document.getElementById('btnZoomOut').addEventListener('click', () => { state.treeZoom = Math.max(0.45, +(state.treeZoom - 0.15).toFixed(2)); applyTreeTransform(); });
+      document.getElementById('btnZoomReset').addEventListener('click', () => { state.treeZoom = 1; state.treePan = { x: 24, y: 24 }; applyTreeTransform(); });
+
+      const viewport = document.getElementById('treeViewport');
+      let dragging = false, startX = 0, startY = 0;
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragging = true;
+        startX = e.clientX - state.treePan.x;
+        startY = e.clientY - state.treePan.y;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        state.treePan.x = e.clientX - startX;
+        state.treePan.y = e.clientY - startY;
+        applyTreeTransform();
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+
+      // Anggota filters & view toggle
+      ['filterAnggotaSearch', 'filterAnggotaGen', 'filterAnggotaGender', 'filterAnggotaStatus'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderAnggota);
+        document.getElementById(id).addEventListener('change', renderAnggota);
+      });
+      document.getElementById('btnViewCards').addEventListener('click', () => {
+        state.anggotaViewMode = 'cards';
+        document.getElementById('btnViewCards').className = 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white shadow-sm text-emeraldDeep';
+        document.getElementById('btnViewTable').className = 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600';
+        renderAnggota();
+      });
+      document.getElementById('btnViewTable').addEventListener('click', () => {
+        state.anggotaViewMode = 'table';
+        document.getElementById('btnViewTable').className = 'px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white shadow-sm text-emeraldDeep';
+        document.getElementById('btnViewCards').className = 'px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600';
+        renderAnggota();
+      });
+
+      // Add buttons
+      document.getElementById('btnAddAnggota').addEventListener('click', () => openAnggotaModal());
+      document.getElementById('btnAddPernikahan').addEventListener('click', () => openPernikahanModal());
+      document.getElementById('btnAddRelasi').addEventListener('click', openRelasiModal);
+      document.getElementById('btnAddMedia').addEventListener('click', openMediaModal);
+      document.getElementById('btnAddUser').addEventListener('click', () => openUserModal());
+
+      // Kinship & Media filters
+      document.getElementById('btnCheckKinship').addEventListener('click', computeKinship);
+      document.getElementById('filterMediaSearch').addEventListener('input', renderMedia);
+      document.getElementById('filterMediaTipe').addEventListener('change', renderMedia);
+
+      // Admin actions
+      document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
+        const url = document.getElementById('inputGasUrl').value.trim();
+        if (!url || !/^https:\/\/script\.google\.com\//i.test(url)) {
+          showToast('Masukkan URL Web App Google Apps Script yang valid (https://script.google.com/...).', 'error');
+          return;
+        }
+        safeSetStorage(STORAGE_KEYS.GAS_URL, url);
+        loadAppData();
+      });
+      document.getElementById('btnUseDemo').addEventListener('click', () => {
+        safeSetStorage(STORAGE_KEYS.GAS_URL, null);
+        state.gasUrl = '';
+        state.isDemo = true;
+        loadDemoFallback();
+        renderAll();
+        showToast('Beralih ke Mode Demo Lokal.', 'info');
+      });
+      document.getElementById('btnExportCsv').addEventListener('click', exportAnggotaCsv);
+      document.getElementById('btnExportJson').addEventListener('click', exportBackupJson);
+      document.getElementById('btnRefreshTrash').addEventListener('click', refreshAdminExtras);
+      document.getElementById('btnRefreshAudit').addEventListener('click', refreshAdminExtras);
+
+      document.getElementById('formAppConfig').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        try {
+          for (const [k, v] of fd.entries()) {
+            await apiCall('save_config', { config_key: k, config_value: v });
+            state.config[k] = v;
+          }
+          showToast('Konfigurasi aplikasi berhasil diperbarui.');
+          renderAll();
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      // Modal & Drawer close
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+      document.getElementById('detailDrawerOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'detailDrawerOverlay') closeDrawer();
+      });
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modalOverlay') closeModal();
+      });
+
+      // Global delegated click handlers
+      document.body.addEventListener('click', (e) => {
+        const openMem = e.target.closest('[data-open-member]');
+        if (openMem) { openMemberDetail(openMem.dataset.openMember); qRes.classList.add('hidden'); return; }
+
+        const editMem = e.target.closest('[data-edit-member]');
+        if (editMem) { openAnggotaModal(editMem.dataset.editMember); return; }
+
+        const delMem = e.target.closest('[data-del-member]');
+        if (delMem) {
+          const id = delMem.dataset.delMember;
+          openConfirmModal('Hapus sementara anggota ini? Data masih dapat dipulihkan oleh Admin.', async () => {
+            try {
+              await apiCall('delete_anggota', { id });
+              closeDrawer();
+              showToast('Anggota dipindahkan ke kotak sampah.');
+              if (!state.isDemo) await loadAppData(); else renderAll();
+            } catch (err) { showToast(err.message, 'error'); }
+          });
+          return;
+        }
+
+        const editNkh = e.target.closest('[data-edit-pernikahan]');
+        if (editNkh) { openPernikahanModal(editNkh.dataset.editPernikahan); return; }
+
+        const delNkh = e.target.closest('[data-del-pernikahan]');
+        if (delNkh) {
+          const id = delNkh.dataset.delPernikahan;
+          openConfirmModal('Hapus sementara data pernikahan ini?', async () => {
+            try {
+              await apiCall('delete_pernikahan', { id });
+              showToast('Data pernikahan dihapus sementara.');
+              if (!state.isDemo) await loadAppData(); else renderAll();
+            } catch (err) { showToast(err.message, 'error'); }
+          });
+          return;
+        }
+
+        const delRel = e.target.closest('[data-del-relasi]');
+        if (delRel) {
+          const id = delRel.dataset.delRelasi;
+          openConfirmModal('Hapus sementara relasi orangtua-anak ini?', async () => {
+            try {
+              await apiCall('delete_relasi', { id });
+              showToast('Relasi dihapus sementara.');
+              if (!state.isDemo) await loadAppData(); else renderAll();
+            } catch (err) { showToast(err.message, 'error'); }
+          });
+          return;
+        }
+
+        const delMed = e.target.closest('[data-del-media]');
+        if (delMed) {
+          const id = delMed.dataset.delMedia;
+          openConfirmModal('Hapus sementara arsip media ini?', async () => {
+            try {
+              await apiCall('delete_media', { id });
+              showToast('Arsip media dihapus sementara.');
+              if (!state.isDemo) await loadAppData(); else renderAll();
+            } catch (err) { showToast(err.message, 'error'); }
+          });
+          return;
+        }
+
+        const editUsr = e.target.closest('[data-edit-user]');
+        if (editUsr) { openUserModal(editUsr.dataset.editUser); return; }
+
+        const restoreBtn = e.target.closest('[data-restore-id]');
+        if (restoreBtn) {
+          const tabel = restoreBtn.dataset.restoreTabel;
+          const id = restoreBtn.dataset.restoreId;
+          apiCall('restore_record', { tabel, id }).then(() => {
+            showToast('Data ' + id + ' berhasil dipulihkan.');
+            if (!state.isDemo) loadAppData(); else renderAll();
+          }).catch(err => showToast(err.message, 'error'));
+          return;
+        }
+
+        const demoRole = e.target.closest('[data-demo-role]');
+        if (demoRole) {
+          const r = demoRole.dataset.demoRole;
+          state.session = { user_id: 'DEMO-' + r.toUpperCase(), email: r + '@demo.local', nama_tampilan: 'Demo ' + r.toUpperCase(), role: r, anggota_id: '' };
+          closeModal();
+          showToast('Beralih ke role Demo: ' + r.toUpperCase());
+          renderAll();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      loadAppData();
+    });
+  </script>
 </body>
 </html>
