@@ -156,7 +156,7 @@
   </div>
 
   <!-- ===================== GENERIC MODAL ===================== -->
-  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden animate-pop">
       <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
         <h3 id="modalTitle" class="font-display font-bold text-base sm:text-lg text-slate-900">Form</h3>
@@ -203,7 +203,7 @@
         <div class="relative w-10 h-10 shrink-0 flex items-center justify-center">
           <div class="loader-ring-outer absolute inset-0 rounded-full border-2 border-emerald-100 border-t-emeraldDeep border-r-amber-500"></div>
           <div class="loader-ring-inner absolute inset-1.5 rounded-full border-2 border-amber-100 border-b-amber-600 border-l-emerald-600"></div>
-          <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shadow-xs">
+          <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shadow-sm">
             <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
           </div>
         </div>
@@ -654,7 +654,7 @@
                   ? `<img src="${esc(thumb)}" alt="${esc(item.judul)}" class="thumb-img w-full h-full object-cover" onerror="this.style.display='none'" />`
                   : `<div class="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-1.5 bg-slate-100"><i data-lucide="${isVideo ? 'video' : 'file-text'}" class="w-10 h-10"></i><span class="text-xs font-medium">${esc(item.tipe_media)}</span></div>`}
                 ${isVideo ? `<div class="absolute inset-0 bg-black/30 flex items-center justify-center"><div class="w-12 h-12 rounded-full bg-white/90 text-emeraldDeep flex items-center justify-center shadow-lg group-hover:scale-110 transition"><i data-lucide="play" class="w-6 h-6 ml-0.5"></i></div></div>` : ''}
-                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/65 text-white backdrop-blur-xs">${esc(item.tipe_media || 'Media')}</span>
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/65 text-white backdrop-blur-sm">${esc(item.tipe_media || 'Media')}</span>
                 ${item.tahun_dokumen ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/90 text-slate-800">${esc(item.tahun_dokumen)}</span>` : ''}
               </button>
               <div class="p-4 space-y-1.5">
