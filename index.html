@@ -435,7 +435,7 @@
           <div class="p-4 border-b border-stone-200 flex items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-bold text-slate-900">Relasi Orangtua &amp; Anak</h3>
-              <p class="text-xs text-slate-500">Garis keturunan (anti-siklus otomatis)</p>
+              <p class="text-xs text-slate-500">Garis keturunan (anti-siklus &amp; urutan generasi otomatis)</p>
             </div>
             <button id="btnAddRelasi" type="button" class="editor-only hidden inline-flex items-center gap-1 px-3 py-2 sm:py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
@@ -723,7 +723,6 @@
             safeSetStorage(STORAGE_KEYS.PENDING_REG_ID, null);
           }
         }).catch(() => {
-          // Cadangan GET jika POST terganggu saat unload
           if (isUnloading) {
             try {
               fetch(url + '?action=register_cancel&temp_user_id=' + encodeURIComponent(tempId), {
@@ -878,12 +877,12 @@
             <p class="text-slate-600 mt-0.5">Login menggunakan <strong>Username (Nama Tampilan)</strong> dan <strong>Password</strong>. Belum punya akun? Klik <strong>Daftar</strong>, masukkan Nama &amp; Email, masukkan 6 digit OTP (otomatis dicek), lalu buat password.</p>
           </div>
           <div class="p-2.5 rounded-xl bg-white border border-stone-200">
-            <p class="font-bold text-emeraldDeep">2. Hak Akses Role Anggota</p>
-            <p class="text-slate-600 mt-0.5">Akun baru otomatis berstatus <strong>Anggota</strong> dan dapat langsung melakukan <strong>Tambah Anggota</strong> baru, menautkan keluarga, serta mengunggah foto profil &amp; dokumentasi.</p>
+            <p class="font-bold text-emeraldDeep">2. Menambah Leluhur di Atas Generasi 1</p>
+            <p class="text-slate-600 mt-0.5">Buka profil Simbah (Gen 1) lalu klik <strong>+ Tambah Orangtua</strong>. Sistem otomatis menjadikan leluhur baru sebagai <strong>Gen 1</strong> dan menggeser generasi lainnya (+1) secara rapi.</p>
           </div>
           <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
             <p class="font-bold text-amber-900">3. Ingin Menjadi Admin?</p>
-            <p class="text-amber-800 mt-0.5">Untuk akses Edit/Hapus atau membuka Panel Admin, silakan informasikan secara langsung kepada <strong>Admin / Super Admin</strong> keluarga.</p>
+            <p class="text-amber-800 mt-0.5">Akun baru otomatis berstatus <strong>Anggota</strong> (Tambah Anggota). Untuk akses Edit/Hapus atau Panel Admin, hubungi <strong>Admin / Super Admin</strong> keluarga secara langsung.</p>
           </div>
         </div>`
       );
@@ -1099,6 +1098,12 @@
       if (!p) return '';
       return p.suami_id === memberId ? p.istri_id : p.suami_id;
     }
+    function findParentsOf(memberId) {
+      return state.orangtua_anak
+        .filter(r => r.anak_id === memberId)
+        .map(r => getMemberById(r.orangtua_id))
+        .filter(Boolean);
+    }
     function getContactDisplay(m) {
       const vis = String(m.visibilitas_kontak || 'KELUARGA').toUpperCase();
       let allowed = vis === 'PUBLIK' || (vis === 'KELUARGA' && isLoggedIn()) || isAdmin();
@@ -1158,7 +1163,13 @@
           if (idx !== -1) state.anggota[idx] = { ...state.anggota[idx], ...payload, updated_at: now };
           return state.anggota[idx];
         } else {
-          const rec = { ...payload, id: 'ANG-' + Date.now().toString().slice(-5), is_deleted: false, created_at: now, updated_at: now };
+          let shiftedCount = 0;
+          const targetAnak = payload.quick_anak_id ? getMemberById(payload.quick_anak_id) : null;
+          const needShift = String(payload.shift_above_gen1) === 'true' || payload.shift_above_gen1 === true || (targetAnak && (Number(targetAnak.generasi) || 1) <= 1);
+          if (needShift) {
+            state.anggota.forEach(a => { a.generasi = (Number(a.generasi) || 1) + 1; shiftedCount++; });
+          }
+          const rec = { ...payload, generasi: needShift ? 1 : (Number(payload.generasi) || 1), id: 'ANG-' + Date.now().toString().slice(-5), is_deleted: false, created_at: now, updated_at: now };
           state.anggota.push(rec);
           let nkhId = '';
           if (payload.quick_ayah_id && payload.quick_ibu_id) {
@@ -1167,16 +1178,18 @@
           }
           if (payload.quick_ayah_id) state.orangtua_anak.push({ id: 'REL-' + Date.now(), anak_id: rec.id, orangtua_id: payload.quick_ayah_id, peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: nkhId });
           if (payload.quick_ibu_id) state.orangtua_anak.push({ id: 'REL-' + (Date.now() + 1), anak_id: rec.id, orangtua_id: payload.quick_ibu_id, peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: nkhId });
-          if (payload.quick_anak_id) {
-            const peran = rec.jenis_kelamin === 'P' ? 'Ibu' : 'Ayah';
-            state.orangtua_anak.push({ id: 'REL-' + (Date.now() + 2), anak_id: payload.quick_anak_id, orangtua_id: rec.id, peran, jenis_hubungan: 'Kandung', pernikahan_id: '' });
-          }
+          let createdMId = '';
           if (payload.quick_pasangan_id) {
             const sId = rec.jenis_kelamin === 'P' ? payload.quick_pasangan_id : rec.id;
             const iId = rec.jenis_kelamin === 'P' ? rec.id : payload.quick_pasangan_id;
-            state.pernikahan.push({ id: 'NKH-' + Date.now(), suami_id: sId, istri_id: iId, status: payload.quick_status_menikah || 'Menikah', tanggal_menikah: payload.quick_tanggal_menikah || '', catatan: '' });
+            createdMId = 'NKH-' + Date.now();
+            state.pernikahan.push({ id: createdMId, suami_id: sId, istri_id: iId, status: payload.quick_status_menikah || 'Menikah', tanggal_menikah: payload.quick_tanggal_menikah || '', catatan: '' });
           }
-          return rec;
+          if (payload.quick_anak_id) {
+            const peran = rec.jenis_kelamin === 'P' ? 'Ibu' : 'Ayah';
+            state.orangtua_anak.push({ id: 'REL-' + (Date.now() + 2), anak_id: payload.quick_anak_id, orangtua_id: rec.id, peran, jenis_hubungan: 'Kandung', pernikahan_id: createdMId });
+          }
+          return { ...rec, _generation_shifted: shiftedCount > 0, _shifted_count: shiftedCount };
         }
       }
       if (action === 'delete_anggota') { state.anggota = state.anggota.filter(a => a.id !== payload.id); return { ok: true }; }
@@ -1306,10 +1319,8 @@
       authBtnLabel.textContent = logged ? (state.session.nama_tampilan || roleDisplay) : 'Masuk';
       quickLogout.classList.toggle('hidden', !logged);
 
-      // Panel Admin & kontrol edit/hapus HANYA tampil saat Super_Admin / Admin sudah login
       document.querySelectorAll('.admin-only-nav').forEach(el => el.classList.toggle('hidden', !loggedAdmin));
       document.querySelectorAll('.editor-only').forEach(el => el.classList.toggle('hidden', !canEdit()));
-      // Tombol Tambah Anggota tampil untuk Anggota, Admin, dan Super_Admin
       document.querySelectorAll('.member-add-only').forEach(el => el.classList.toggle('hidden', !canAddAnggota()));
 
       populateFilterSelects();
@@ -2074,6 +2085,16 @@
         <form id="formAnggota" class="space-y-4 text-sm">
           <input type="hidden" name="id" value="${esc(m.id || '')}" />
           <input type="hidden" name="visibilitas_kontak" value="KELUARGA" />
+          <input type="hidden" id="inputShiftAboveGen1" name="shift_above_gen1" value="${preset.shiftAboveGen1 ? 'true' : 'false'}" />
+
+          <!-- BANNER OTOMATIS PERGESERAN GENERASI DI ATAS GEN 1 -->
+          <div id="shiftGenNotice" class="${preset.shiftAboveGen1 ? '' : 'hidden'} p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1">
+            <p class="font-bold flex items-center gap-1.5 text-sky-950">
+              <i data-lucide="arrow-up-circle" class="w-4 h-4 text-sky-600 shrink-0"></i>
+              Leluhur di Atas Generasi 1 Terdeteksi
+            </p>
+            <p id="shiftGenNoticeText" class="leading-relaxed">Anggota ini akan otomatis menjadi <strong>Generasi 1</strong>, dan seluruh anggota keluarga yang sudah ada akan otomatis bergeser turun (<strong>+1</strong>: Gen 1 → Gen 2, Gen 2 → Gen 3, dst.) agar urutan silsilah tetap rapi.</p>
+          </div>
 
           <!-- BAGIAN 1: DATA UTAMA -->
           <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-3.5">
@@ -2101,7 +2122,7 @@
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Generasi * <span class="font-normal text-slate-400">(otomatis)</span></label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Generasi * <span id="genAutoHint" class="font-normal text-slate-400">(otomatis)</span></label>
                 <input id="inputGenerasi" name="generasi" type="number" min="1" max="20" required value="${esc(defaultGen)}" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 bg-white" />
               </div>
               <div>
@@ -2135,7 +2156,7 @@
           <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">2. Hubungkan ke Keluarga Sekaligus</h4>
-              <p class="text-[11px] text-amber-800/80">Pilih Ayah/Ibu/Pasangan/Anak di bawah ini — pasangan &amp; generasi otomatis terisi.</p>
+              <p class="text-[11px] text-amber-800/80">Pilih Ayah/Ibu/Pasangan/Anak di bawah ini — pasangan &amp; urutan generasi (termasuk di atas Gen 1) otomatis disesuaikan.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -2264,18 +2285,44 @@
       const pasEl = document.getElementById('quickPasangan');
       const anakEl = document.getElementById('quickAnak');
       const genEl = document.getElementById('inputGenerasi');
+      const shiftInput = document.getElementById('inputShiftAboveGen1');
+      const shiftNotice = document.getElementById('shiftGenNotice');
+      const shiftNoticeText = document.getElementById('shiftGenNoticeText');
+      const genAutoHint = document.getElementById('genAutoHint');
+
+      function updateShiftGenUI(childMember) {
+        if (!shiftInput || !shiftNotice) return;
+        const cGen = childMember ? (Number(childMember.generasi) || 1) : 0;
+        if (childMember && cGen <= 1) {
+          shiftInput.value = 'true';
+          genEl.value = 1;
+          shiftNotice.classList.remove('hidden');
+          if (shiftNoticeText) {
+            shiftNoticeText.innerHTML = `<strong>${esc(childMember.nama_lengkap)}</strong> saat ini berada di <strong>Generasi 1</strong>. Saat disimpan, orangtua ini otomatis menjadi <strong>Generasi 1</strong>, dan seluruh anggota keluarga yang sudah ada bergeser turun (<strong>+1</strong>: Gen 1 → Gen 2, Gen 2 → Gen 3, dst.).`;
+          }
+          if (genAutoHint) genAutoHint.textContent = '(Leluhur baru Gen 1 — lain +1)';
+        } else {
+          shiftInput.value = 'false';
+          shiftNotice.classList.add('hidden');
+          if (genAutoHint) genAutoHint.textContent = '(otomatis)';
+        }
+      }
 
       if (!memberId) {
         if (preset.ayahId && ayahEl) ayahEl.value = preset.ayahId;
         if (preset.ibuId && ibuEl) ibuEl.value = preset.ibuId;
         if (preset.pasanganId && pasEl) pasEl.value = preset.pasanganId;
-        if (preset.anakId && anakEl) anakEl.value = preset.anakId;
+        if (preset.anakId && anakEl) {
+          anakEl.value = preset.anakId;
+          updateShiftGenUI(getMemberById(preset.anakId));
+        }
       }
 
       if (ayahEl) {
         ayahEl.addEventListener('change', () => {
           const p = getMemberById(ayahEl.value);
           if (p) {
+            updateShiftGenUI(null);
             if (p.generasi) genEl.value = Number(p.generasi) + 1;
             const sp = findSpouseOf(p.id);
             if (sp && ibuEl && !ibuEl.value) ibuEl.value = sp;
@@ -2286,6 +2333,7 @@
         ibuEl.addEventListener('change', () => {
           const p = getMemberById(ibuEl.value);
           if (p) {
+            updateShiftGenUI(null);
             if (p.generasi) genEl.value = Number(p.generasi) + 1;
             const sp = findSpouseOf(p.id);
             if (sp && ayahEl && !ayahEl.value) ayahEl.value = sp;
@@ -2295,13 +2343,34 @@
       if (pasEl) {
         pasEl.addEventListener('change', () => {
           const p = getMemberById(pasEl.value);
-          if (p && p.generasi) genEl.value = Number(p.generasi);
+          if (p && p.generasi && (!anakEl || !anakEl.value)) {
+            updateShiftGenUI(null);
+            genEl.value = Number(p.generasi);
+          }
         });
       }
       if (anakEl) {
         anakEl.addEventListener('change', () => {
           const c = getMemberById(anakEl.value);
-          if (c && c.generasi) genEl.value = Math.max(1, Number(c.generasi) - 1);
+          if (!c) {
+            updateShiftGenUI(null);
+            return;
+          }
+          const cGen = Number(c.generasi) || 1;
+          if (cGen <= 1) {
+            updateShiftGenUI(c);
+          } else {
+            updateShiftGenUI(null);
+            genEl.value = cGen - 1;
+            // Smart auto-suggest pasangan jika anak sudah memiliki 1 orangtua tanpa pasangan
+            const existingParents = findParentsOf(c.id);
+            if (existingParents.length === 1 && pasEl && !pasEl.value) {
+              const p1 = existingParents[0];
+              if (!findSpouseOf(p1.id)) {
+                pasEl.value = p1.id;
+              }
+            }
+          }
         });
       }
 
@@ -2314,6 +2383,7 @@
           const obj = Object.fromEntries(new FormData(e.target).entries());
           obj.visibilitas_kontak = 'KELUARGA';
           obj.lupa_tanggal_lahir = Boolean(chkLupa && chkLupa.checked);
+          obj.shift_above_gen1 = obj.shift_above_gen1 === 'true';
           if (obj.lupa_tanggal_lahir) obj.tanggal_lahir = '';
 
           if (cropper.hasImage()) {
@@ -2326,10 +2396,18 @@
             obj.foto_url = up.file_url;
           }
 
-          await apiCall('save_anggota', obj);
+          const saved = await apiCall('save_anggota', obj);
           closeModal();
           closeDrawer();
-          showInfoPopup('Data Tersimpan', `Data anggota "${obj.nama_lengkap}" & relasi keluarga berhasil disimpan.`, 'success');
+          if (saved && saved._generation_shifted) {
+            showInfoPopup(
+              'Leluhur Gen 1 Tersimpan',
+              `"${obj.nama_lengkap}" berhasil ditambahkan sebagai Generasi 1. Urutan generasi ${saved._shifted_count} anggota keluarga lainnya otomatis disesuaikan (+1) agar pohon silsilah tetap rapi.`,
+              'success'
+            );
+          } else {
+            showInfoPopup('Data Tersimpan', `Data anggota "${obj.nama_lengkap}" & relasi keluarga berhasil disimpan.`, 'success');
+          }
           if (!state.isDemo) await loadAppData(); else renderAll();
         } catch (err) {
           showInfoPopup('Gagal Menyimpan', err.message, 'error');
@@ -2352,7 +2430,23 @@
         const oppJk = target.jenis_kelamin === 'P' ? 'L' : 'P';
         openAnggotaModal('', { title: 'Tambah Pasangan untuk ' + target.nama_lengkap, pasanganId: target.id, jenis_kelamin: oppJk, generasi: gen });
       } else if (relType === 'parent') {
-        openAnggotaModal('', { title: 'Tambah Orangtua untuk ' + target.nama_lengkap, anakId: target.id, generasi: Math.max(1, gen - 1) });
+        const shiftAboveGen1 = gen <= 1;
+        const existingParents = findParentsOf(target.id);
+        let suggestPasanganId = '';
+        let suggestJk = 'L';
+        if (!shiftAboveGen1 && existingParents.length === 1) {
+          const p1 = existingParents[0];
+          suggestJk = p1.jenis_kelamin === 'L' ? 'P' : 'L';
+          if (!findSpouseOf(p1.id)) suggestPasanganId = p1.id;
+        }
+        openAnggotaModal('', {
+          title: 'Tambah Orangtua untuk ' + target.nama_lengkap,
+          anakId: target.id,
+          pasanganId: suggestPasanganId,
+          jenis_kelamin: suggestJk,
+          generasi: shiftAboveGen1 ? 1 : (gen - 1),
+          shiftAboveGen1
+        });
       } else if (relType === 'sibling') {
         const pRel = state.orangtua_anak.filter(r => r.anak_id === target.id);
         const ayah = pRel.find(r => String(r.peran).toLowerCase() === 'ayah');
@@ -2459,9 +2553,17 @@
       document.getElementById('formRelasi').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
-          await apiCall('save_relasi', Object.fromEntries(new FormData(e.target).entries()));
+          const res = await apiCall('save_relasi', Object.fromEntries(new FormData(e.target).entries()));
           closeModal();
-          showToast('Relasi orangtua-anak berhasil ditambahkan.');
+          if (res && res._generation_rebalanced) {
+            showInfoPopup(
+              'Relasi & Generasi Diselaraskan',
+              `Relasi berhasil ditambahkan dan urutan generasi ${res._rebalanced_count} anggota otomatis dirapikan agar sesuai silsilah.`,
+              'success'
+            );
+          } else {
+            showToast('Relasi orangtua-anak berhasil ditambahkan.');
+          }
           if (!state.isDemo) await loadAppData(); else renderAll();
         } catch (err) { showToast(err.message, 'error'); }
       });
