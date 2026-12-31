@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Masuk &amp; Daftar Akun — Silsilah Keluarga</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -26,10 +26,15 @@
     };
   </script>
   <style>
-    html, body { background: transparent; }
+    html, body { background: transparent; -webkit-tap-highlight-color: transparent; }
     body.standalone-bg {
       background: linear-gradient(135deg, #0F4C3A 0%, #064E3B 45%, #0F172A 100%);
-      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
     }
     @keyframes popIn {
       0% { opacity: 0; transform: scale(0.94) translateY(8px); }
@@ -46,25 +51,33 @@
     .loader-bar-fill { animation: shimmerBar 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
   </style>
 </head>
-<body class="font-sans antialiased text-slate-800 flex items-center justify-center p-2 sm:p-4 min-h-screen">
+<body class="font-sans antialiased text-slate-800 flex items-center justify-center p-2 sm:p-4 min-h-[100dvh]">
 
   <!-- FLOATING CARD CONTAINER -->
-  <div id="authCard" class="animate-pop w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-stone-200/90 overflow-hidden relative">
-    <!-- Close Button (untuk mode popup di atas index.html) -->
-    <button id="btnCloseAuthPopup" type="button" title="Tutup" class="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-600 flex items-center justify-center transition">
+  <div id="authCard" class="animate-pop w-full max-w-4xl max-h-[94dvh] bg-white rounded-3xl shadow-2xl border border-stone-200/90 overflow-hidden relative flex flex-col">
+    <!-- Close Button -->
+    <button id="btnCloseAuthPopup" type="button" title="Tutup" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-600 flex items-center justify-center transition">
       <i data-lucide="x" class="w-5 h-5"></i>
     </button>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 min-h-[480px]">
+    <!-- MOBILE TAB SWITCHER (HANYA MUNCUL DI LAYAR MOBILE < md) -->
+    <div class="md:hidden px-4 pt-4 pb-3 pr-14 border-b border-stone-200 bg-stone-50/80 shrink-0">
+      <div class="grid grid-cols-2 gap-1.5 bg-stone-200/70 p-1 rounded-xl">
+        <button id="mobTabLogin" type="button" class="py-2 rounded-lg text-xs font-bold bg-emeraldDeep text-white shadow-sm transition">Masuk</button>
+        <button id="mobTabRegister" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Daftar Akun</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 md:min-h-[480px] overflow-y-auto custom-scroll flex-1">
       <!-- ===================== KOLOM KIRI: FORM LOGIN ===================== -->
-      <div class="p-6 sm:p-8 flex flex-col justify-between bg-white">
+      <div id="colLogin" class="p-5 sm:p-8 flex flex-col justify-between bg-white">
         <div class="space-y-5">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emeraldDeep text-white flex items-center justify-center shadow-sm">
+            <div class="w-10 h-10 rounded-xl bg-emeraldDeep text-white flex items-center justify-center shadow-sm shrink-0">
               <i data-lucide="git-fork" class="w-5 h-5"></i>
             </div>
             <div>
-              <h1 class="font-display font-bold text-lg text-slate-900">Masuk Akun Keluarga</h1>
+              <h1 class="font-display font-bold text-base sm:text-lg text-slate-900">Masuk Akun Keluarga</h1>
               <p class="text-xs text-slate-500">Anggota, Admin &amp; Super Admin</p>
             </div>
           </div>
@@ -82,14 +95,14 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password (Pass ID) *</label>
               <div class="relative">
                 <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="loginPassword" name="pass_id" type="password" required placeholder="Masukkan Password Anda..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
-                <button type="button" id="toggleLoginPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <input id="loginPassword" name="pass_id" type="password" required placeholder="Masukkan Password Anda..." class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+                <button type="button" id="toggleLoginPass" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600">
                   <i data-lucide="eye" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>
 
-            <button id="btnSubmitLogin" type="submit" class="w-full py-2.5 rounded-xl bg-emeraldDeep text-white text-sm font-bold hover:bg-emerald-900 transition shadow-sm flex items-center justify-center gap-2">
+            <button id="btnSubmitLogin" type="submit" class="w-full py-3 sm:py-2.5 rounded-xl bg-emeraldDeep text-white text-sm font-bold hover:bg-emerald-900 transition shadow-sm flex items-center justify-center gap-2">
               <i data-lucide="log-in" class="w-4 h-4"></i> Masuk Sekarang
             </button>
           </form>
@@ -101,16 +114,16 @@
         </div>
       </div>
 
-      <!-- ===================== KOLOM KANAN: PENDAFTARAN MANDIRI (DISAMPING LOGIN) ===================== -->
-      <div class="p-6 sm:p-8 bg-gradient-to-br from-emerald-50/90 via-stone-50 to-amber-50/50 border-t md:border-t-0 md:border-l border-stone-200 flex flex-col justify-center">
+      <!-- ===================== KOLOM KANAN: PENDAFTARAN MANDIRI ===================== -->
+      <div id="colRegister" class="hidden md:flex p-5 sm:p-8 bg-gradient-to-br from-emerald-50/90 via-stone-50 to-amber-50/50 border-t md:border-t-0 md:border-l border-stone-200 flex-col justify-center">
 
         <!-- STATE 0: BELUM KLIK DAFTAR -->
-        <div id="regStepIntro" class="space-y-5 text-center md:text-left">
+        <div id="regStepIntro" class="space-y-4 sm:space-y-5 text-center md:text-left">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep text-xs font-bold">
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Pendaftaran Mandiri Anggota
           </div>
-          <div class="space-y-2">
-            <h2 class="font-display font-bold text-xl text-slate-900">Belum Punya Akun?</h2>
+          <div class="space-y-1.5 sm:space-y-2">
+            <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">Belum Punya Akun?</h2>
             <p class="text-xs text-slate-600 leading-relaxed">Daftar sekarang agar Anda dapat menambahkan data anggota keluarga secara mandiri. Verifikasi menggunakan <strong>Kode OTP gratis via Email</strong>.</p>
           </div>
           <ul class="text-xs text-slate-600 space-y-2 text-left bg-white/80 p-3.5 rounded-2xl border border-stone-200/80">
@@ -118,16 +131,16 @@
             <li class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-emeraldDeep text-white text-[10px] font-bold flex items-center justify-center shrink-0">2</span><span>Isi <strong>Nama</strong> dan <strong>Email</strong>, lalu kirim kode OTP ke email Anda.</span></li>
             <li class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-emeraldDeep text-white text-[10px] font-bold flex items-center justify-center shrink-0">3</span><span>Verifikasi kode OTP &amp; buat <strong>Password</strong> akun Anda.</span></li>
           </ul>
-          <button id="btnStartRegister" type="button" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+          <button id="btnStartRegister" type="button" class="w-full py-3 sm:py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
             <i data-lucide="sparkles" class="w-4 h-4"></i> Daftar Akun Baru
           </button>
         </div>
 
-        <!-- STATE 1: ISI NAMA & EMAIL (DISAMPING LOGIN) -->
+        <!-- STATE 1: ISI NAMA & EMAIL -->
         <div id="regStepForm" class="hidden space-y-4">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-0.5 rounded-full bg-emeraldDeep text-white text-[11px] font-bold">Langkah 1 / 3 · Data Diri</span>
-            <button type="button" id="btnCancelReg1" class="text-xs text-slate-500 hover:text-rose-600 font-semibold">Batal</button>
+            <button type="button" id="btnCancelReg1" class="px-2 py-1 text-xs text-slate-500 hover:text-rose-600 font-semibold">Batal</button>
           </div>
           <div>
             <h2 class="font-display font-bold text-lg text-slate-900">Pendaftaran Anggota</h2>
@@ -142,7 +155,7 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Email Aktif *</label>
               <input id="regEmail" name="email_user" type="email" required placeholder="nama@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
             </div>
-            <button id="btnSendOtp" type="submit" class="w-full py-2.5 rounded-xl bg-emeraldDeep hover:bg-emerald-900 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+            <button id="btnSendOtp" type="submit" class="w-full py-3 sm:py-2.5 rounded-xl bg-emeraldDeep hover:bg-emerald-900 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
               <i data-lucide="send" class="w-4 h-4"></i> Kirim Data &amp; Kode OTP ke Email
             </button>
           </form>
@@ -152,20 +165,20 @@
         <div id="regStepOtp" class="hidden space-y-4">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-[11px] font-bold">Langkah 2 / 3 · Verifikasi OTP</span>
-            <button type="button" id="btnCancelReg2" class="text-xs text-slate-500 hover:text-rose-600 font-semibold">Batal</button>
+            <button type="button" id="btnCancelReg2" class="px-2 py-1 text-xs text-slate-500 hover:text-rose-600 font-semibold">Batal</button>
           </div>
           <div>
             <h2 class="font-display font-bold text-lg text-slate-900">Masukkan Kode OTP</h2>
-            <p class="text-xs text-slate-600">Kode OTP 6 digit telah dikirim ke <strong id="otpTargetEmail" class="text-emeraldDeep"></strong>. Cek Kotak Masuk atau Spam.</p>
+            <p class="text-xs text-slate-600">Kode OTP 6 digit telah dikirim ke <strong id="otpTargetEmail" class="text-emeraldDeep break-all"></strong>. Cek Kotak Masuk atau Spam.</p>
           </div>
           <form id="formVerifyOtp" class="space-y-3.5">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Kode OTP (6 Digit Angka — Otomatis Dicek) *</label>
-              <input id="regOtpInput" name="otp" required maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-center font-mono text-2xl font-bold tracking-[0.5em] text-emeraldDeep focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+              <input id="regOtpInput" name="otp" required maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-center font-mono text-2xl font-bold tracking-[0.45em] text-emeraldDeep focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
               <p id="otpAutoStatus" class="text-[11px] text-slate-500 mt-1.5 text-center">Masukkan 6 digit angka OTP, sistem akan otomatis mengecek ke database.</p>
             </div>
-            <button id="btnVerifyOtp" type="submit" class="w-full py-2.5 rounded-xl bg-emeraldDeep hover:bg-emerald-900 text-white text-sm font-bold transition shadow-sm">Verifikasi Kode OTP</button>
-            <button id="btnResendOtp" type="button" class="w-full py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-slate-700 transition">Kirim Ulang Kode OTP</button>
+            <button id="btnVerifyOtp" type="submit" class="w-full py-3 sm:py-2.5 rounded-xl bg-emeraldDeep hover:bg-emerald-900 text-white text-sm font-bold transition shadow-sm">Verifikasi Kode OTP</button>
+            <button id="btnResendOtp" type="button" class="w-full py-2.5 sm:py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-slate-700 transition">Kirim Ulang Kode OTP</button>
           </form>
         </div>
 
@@ -173,7 +186,7 @@
         <div id="regStepPassword" class="hidden space-y-4">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Langkah 3 / 3 · Buat Password</span>
-            <button type="button" id="btnCancelReg3" class="text-xs text-slate-500 hover:text-rose-600 font-semibold">Batal</button>
+            <button type="button" id="btnCancelReg3" class="px-2 py-1 text-xs text-slate-500 hover:text-rose-600 font-semibold">Batal</button>
           </div>
           <div>
             <h2 class="font-display font-bold text-lg text-slate-900">Buat Password Akun</h2>
@@ -188,7 +201,7 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password *</label>
               <input id="regPass2" name="confirm_password" type="password" required minlength="6" placeholder="Ulangi password baru" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
             </div>
-            <button id="btnFinishRegister" type="submit" class="w-full py-2.5 rounded-xl bg-emeraldDeep hover:bg-emerald-900 text-white text-sm font-bold transition shadow-sm">Simpan Password &amp; Aktifkan Akun</button>
+            <button id="btnFinishRegister" type="submit" class="w-full py-3 sm:py-2.5 rounded-xl bg-emeraldDeep hover:bg-emerald-900 text-white text-sm font-bold transition shadow-sm">Simpan Password &amp; Aktifkan Akun</button>
           </form>
         </div>
 
@@ -245,13 +258,35 @@
     const regState = {
       tempUserId: '',
       nama: '',
-      email: ''
+      email: '',
+      initInFlight: false,
+      initAborted: false
     };
     const sentCancelIds = new Set();
 
     function safeGetStorage(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
     function safeSetStorage(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
     function getGasUrl() { return (safeGetStorage(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL).trim(); }
+
+    /* ===================== MOBILE TAB SWITCHER ===================== */
+    function switchMobileAuthTab(tab) {
+      const colLogin = document.getElementById('colLogin');
+      const colReg = document.getElementById('colRegister');
+      const btnL = document.getElementById('mobTabLogin');
+      const btnR = document.getElementById('mobTabRegister');
+      if (tab === 'register') {
+        colLogin.classList.add('hidden', 'md:flex');
+        colReg.classList.remove('hidden');
+        colReg.classList.add('flex');
+        btnR.className = 'py-2 rounded-lg text-xs font-bold bg-emeraldDeep text-white shadow-sm transition';
+        btnL.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        colLogin.classList.remove('hidden');
+        colReg.classList.add('hidden', 'md:flex');
+        btnL.className = 'py-2 rounded-lg text-xs font-bold bg-emeraldDeep text-white shadow-sm transition';
+        btnR.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
 
     function setPendingRegTracking(tempId) {
       regState.tempUserId = tempId || '';
@@ -268,7 +303,7 @@
       }
     }
 
-    function sendCancelBeacon(tempId) {
+    function sendCancelKeepalive(tempId) {
       const cleanId = String(tempId || '').trim();
       if (!cleanId || !cleanId.startsWith('REG-') || sentCancelIds.has(cleanId)) return;
       sentCancelIds.add(cleanId);
@@ -277,19 +312,27 @@
       if (!url) return;
       const body = JSON.stringify({ action: 'register_cancel', token: '', payload: { temp_user_id: cleanId } });
       try {
-        if (navigator.sendBeacon) {
-          const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
-          if (navigator.sendBeacon(url, blob)) return;
-        }
-      } catch (e) {}
-      try {
         fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body,
           keepalive: true
-        }).catch(() => {});
-      } catch (e) {}
+        }).catch(() => {
+          try {
+            fetch(url + '?action=register_cancel&temp_user_id=' + encodeURIComponent(cleanId), {
+              method: 'GET',
+              mode: 'no-cors',
+              keepalive: true
+            }).catch(() => {});
+          } catch (e2) {}
+        });
+      } catch (e) {
+        try {
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(url, new Blob([body], { type: 'text/plain;charset=utf-8' }));
+          }
+        } catch (e2) {}
+      }
     }
 
     async function apiCall(action, payload = {}) {
@@ -352,19 +395,20 @@
       });
     }
 
-    async function cancelTempRegistration(useBeacon = false) {
+    async function cancelTempRegistration(useKeepalive = false) {
+      if (regState.initInFlight) regState.initAborted = true;
       const tempId = String(regState.tempUserId || safeGetStorage(STORAGE_KEYS.PENDING_REG_ID) || '').trim();
       setPendingRegTracking('');
       regState.nama = '';
       regState.email = '';
 
-      if (!useBeacon) {
+      if (!useKeepalive) {
         showRegStep('regStepIntro');
       }
 
       if (tempId && tempId.startsWith('REG-') && !sentCancelIds.has(tempId)) {
-        if (useBeacon) {
-          sendCancelBeacon(tempId);
+        if (useKeepalive) {
+          sendCancelKeepalive(tempId);
         } else {
           sentCancelIds.add(tempId);
           try { await apiCall('register_cancel', { temp_user_id: tempId }); } catch (e) {}
@@ -372,21 +416,32 @@
       }
     }
 
-    function closeSelfPopup() {
-      cancelTempRegistration(true);
+    async function closeSelfPopup() {
+      if (regState.initInFlight) regState.initAborted = true;
+      const activeTempId = String(regState.tempUserId || safeGetStorage(STORAGE_KEYS.PENDING_REG_ID) || '').trim();
+
       if (isEmbedded) {
-        window.parent.postMessage({ type: 'SILSILAH_AUTH_CLOSE' }, '*');
+        // Serahkan ID ke halaman induk (index.html / dokumentasi.html) agar halaman induk
+        // mengeksekusi POST register_cancel secara penuh tanpa terputus oleh reset iframe
+        regState.tempUserId = '';
+        regState.nama = '';
+        regState.email = '';
+        window.parent.postMessage({
+          type: 'SILSILAH_AUTH_CLOSE',
+          cancelTempUserId: activeTempId
+        }, '*');
       } else {
+        await cancelTempRegistration(false);
         window.location.href = 'index.html';
       }
     }
 
-    // Pastikan jika tab popup / browser ditutup paksa, otp_sementara & baris REG-... otomatis terhapus
+    // Cadangan jika tab browser ditutup langsung
     window.addEventListener('pagehide', () => {
-      if (regState.tempUserId) cancelTempRegistration(true);
+      if (regState.tempUserId) sendCancelKeepalive(regState.tempUserId);
     });
     window.addEventListener('beforeunload', () => {
-      if (regState.tempUserId) cancelTempRegistration(true);
+      if (regState.tempUserId) sendCancelKeepalive(regState.tempUserId);
     });
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -396,9 +451,11 @@
       const orphanRegId = safeGetStorage(STORAGE_KEYS.PENDING_REG_ID);
       if (orphanRegId && orphanRegId.startsWith('REG-')) {
         safeSetStorage(STORAGE_KEYS.PENDING_REG_ID, null);
-        sendCancelBeacon(orphanRegId);
+        sendCancelKeepalive(orphanRegId);
       }
 
+      document.getElementById('mobTabLogin').addEventListener('click', () => switchMobileAuthTab('login'));
+      document.getElementById('mobTabRegister').addEventListener('click', () => switchMobileAuthTab('register'));
       document.getElementById('btnCloseInfoPopup').addEventListener('click', closeInfoPopup);
       document.getElementById('btnCloseAuthPopup').addEventListener('click', () => {
         closeSelfPopup();
@@ -452,12 +509,20 @@
         const btn = document.getElementById('btnStartRegister');
         btn.disabled = true;
         btn.textContent = 'Menyiapkan pendaftaran...';
+        regState.initInFlight = true;
+        regState.initAborted = false;
         try {
           const res = await apiCall('register_init', {});
+          regState.initInFlight = false;
+          if (regState.initAborted) {
+            sendCancelKeepalive(res.temp_user_id);
+            return;
+          }
           setPendingRegTracking(res.temp_user_id);
           showRegStep('regStepForm');
           document.getElementById('regNama').focus();
         } catch (err) {
+          regState.initInFlight = false;
           const msg = String(err.message || '');
           if (msg.includes('register_init')) {
             showInfoPopup(
@@ -620,6 +685,7 @@
           const registeredName = res.nama_tampilan || regState.nama;
           setPendingRegTracking('');
           showRegStep('regStepIntro');
+          switchMobileAuthTab('login');
           document.getElementById('loginIdentifier').value = registeredName;
           document.getElementById('loginPassword').value = '';
           showInfoPopup(
