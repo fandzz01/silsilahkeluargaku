@@ -32,14 +32,22 @@
     body { background-color: #F8F7F4; color: #1E293B; }
     .nav-btn.active { background-color: #0F4C3A; color: #FFFFFF; box-shadow: 0 2px 8px rgba(15, 76, 58, 0.22); }
     .tree-viewport {
-      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-color: #FAF9F6;
+      background-image: radial-gradient(#D6D3D1 1px, transparent 1px);
+      background-size: 22px 22px;
       cursor: grab;
       user-select: none;
     }
     .tree-viewport:active { cursor: grabbing; }
-    .node-card { transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
-    .node-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 76, 58, 0.14); border-color: #0F4C3A; }
+    .tree-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .tree-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px -8px rgba(15, 76, 58, 0.18);
+      border-color: #0F4C3A;
+      z-index: 25;
+    }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -79,7 +87,8 @@
         <a href="dokumentasi.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-white/70 flex items-center gap-1.5 transition">
           <i data-lucide="images" class="w-4 h-4"></i> Dokumentasi
         </a>
-        <a href="paneladmin.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-white/70 flex items-center gap-1.5 transition">
+        <!-- Panel Admin HANYA muncul jika Admin atau Super_Admin sudah login -->
+        <a href="paneladmin.html" class="admin-only-nav hidden whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-emeraldDeep bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 flex items-center gap-1.5 transition">
           <i data-lucide="shield-check" class="w-4 h-4"></i> Panel Admin
         </a>
       </nav>
@@ -92,7 +101,7 @@
         </span>
         <button id="btnAuthAction" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emeraldDeep text-white hover:bg-emerald-900 transition shadow-sm">
           <i data-lucide="key-round" class="w-4 h-4"></i>
-          <span id="authBtnLabel">Masuk</span>
+          <span id="authBtnLabel">Login Admin</span>
         </button>
         <button id="btnMobileMenu" type="button" class="lg:hidden p-2 rounded-lg border border-stone-200 text-slate-700 hover:bg-stone-100" aria-label="Menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
@@ -107,7 +116,7 @@
       <button data-tab="anggota" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> Direktori Anggota</button>
       <button data-tab="relasi" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="heart-handshake" class="w-4 h-4"></i> Pernikahan &amp; Relasi</button>
       <a href="dokumentasi.html" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-stone-100 flex items-center gap-2"><i data-lucide="images" class="w-4 h-4"></i> Dokumentasi Foto &amp; Video</a>
-      <a href="paneladmin.html" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-stone-100 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Panel Admin</a>
+      <a href="paneladmin.html" class="admin-only-nav hidden w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-emeraldDeep bg-emerald-50 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Panel Admin</a>
     </div>
   </header>
 
@@ -119,7 +128,7 @@
         <span id="modeBannerText">Memuat data silsilah keluarga...</span>
       </div>
       <div class="flex items-center gap-2">
-        <span id="sessionRoleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-emerald-300 font-semibold text-emerald-900">Role: Public</span>
+        <span id="sessionRoleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-emerald-300 font-semibold text-emerald-900">Pengunjung</span>
         <button id="btnQuickLogout" type="button" class="hidden px-2 py-0.5 rounded-md bg-rose-600 text-white font-semibold hover:bg-rose-700">Logout</button>
       </div>
     </div>
@@ -238,7 +247,7 @@
       </div>
     </section>
 
-    <!-- ===================== VIEW 2: POHON SILSILAH ===================== -->
+    <!-- ===================== VIEW 2: POHON SILSILAH MODERN ===================== -->
     <section id="view-tree" class="tab-view hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
@@ -255,24 +264,28 @@
           </select>
         </div>
         <div class="flex items-center gap-1.5">
+          <button id="btnTreeAddRoot" type="button" class="editor-only hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900 mr-1">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Anggota
+          </button>
           <button id="btnZoomOut" type="button" class="p-2 rounded-lg border border-stone-200 hover:bg-stone-100 text-slate-700" title="Perkecil"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
           <span id="zoomLabel" class="text-xs font-semibold text-slate-600 w-12 text-center">100%</span>
           <button id="btnZoomIn" type="button" class="p-2 rounded-lg border border-stone-200 hover:bg-stone-100 text-slate-700" title="Perbesar"><i data-lucide="zoom-in" class="w-4 h-4"></i></button>
-          <button id="btnZoomReset" type="button" class="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 text-xs font-semibold text-slate-700">Reset</button>
+          <button id="btnZoomFit" type="button" class="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 text-xs font-semibold text-slate-700" title="Sesuaikan ke layar">Fit</button>
+          <button id="btnZoomReset" type="button" class="px-2.5 py-1.5 rounded-lg border border-stone-200 hover:bg-stone-100 text-xs font-semibold text-slate-700">100%</button>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 px-1">
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500"></span> Laki-laki</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Perempuan</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border border-stone-400 bg-stone-200"></span> Alm. / Almarhumah</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full ring-2 ring-sky-500 bg-sky-100"></span> Laki-laki</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full ring-2 ring-rose-500 bg-rose-100"></span> Perempuan</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full ring-2 ring-stone-400 bg-stone-200"></span> Alm. / Almarhumah</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-6 h-0.5 bg-amber-600"></span> Pernikahan</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-6 h-0.5 bg-emeraldDeep"></span> Garis Keturunan</span>
-        <span class="text-slate-400 ml-auto">Klik kartu anggota untuk detail &amp; upload foto · Geser kanvas untuk navigasi</span>
+        <span class="text-slate-400 ml-auto">Klik kartu untuk profil, foto &amp; tambah relasi cepat · Scroll/geser untuk navigasi</span>
       </div>
 
-      <div id="treeViewport" class="tree-viewport relative w-full h-[580px] rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-inner">
-        <div id="treeCanvas" class="origin-top-left relative" style="transform: translate(24px, 24px) scale(1);">
+      <div id="treeViewport" class="tree-viewport relative w-full h-[640px] rounded-2xl border border-stone-200 overflow-hidden shadow-inner">
+        <div id="treeCanvas" class="origin-top-left relative" style="transform: translate(32px, 32px) scale(1);">
           <svg id="treeSvgLines" class="absolute inset-0 pointer-events-none overflow-visible"></svg>
           <div id="treeNodesLayer" class="relative z-10"></div>
         </div>
@@ -320,7 +333,7 @@
         <table class="w-full text-left text-sm">
           <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-slate-500">
             <tr>
-              <th class="px-4 py-3">Nama Lengkap</th>
+              <th class="px-4 py-3">Anggota</th>
               <th class="px-4 py-3">Gen</th>
               <th class="px-4 py-3">L/P</th>
               <th class="px-4 py-3">Lahir</th>
@@ -364,7 +377,7 @@
           <div class="p-4 border-b border-stone-200 flex items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-bold text-slate-900">Data Pernikahan</h3>
-              <p class="text-xs text-slate-500">Pasangan resmi keluarga</p>
+              <p class="text-xs text-slate-500">Pasangan resmi keluarga (bisa langsung tambah anak)</p>
             </div>
             <button id="btnAddPernikahan" type="button" class="editor-only hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
@@ -450,9 +463,39 @@
       activeTab: 'dashboard',
       anggotaViewMode: 'cards',
       treeZoom: 1,
-      treePan: { x: 24, y: 24 },
+      treePan: { x: 32, y: 32 },
+      treeBounds: { w: 900, h: 600 },
       charts: { generasi: null, status: null }
     };
+
+    /* ==========================================================================
+     * DEFAULT AVATAR BULAT SVG (JIKA ANGGOTA BELUM PUNYA FOTO)
+     * ========================================================================== */
+    function buildDefaultAvatarSvg(gender, isWafat) {
+      const bg = isWafat ? '#E7E5E4' : (gender === 'P' ? '#FFE4E6' : '#E0F2FE');
+      const fg = isWafat ? '#78716C' : (gender === 'P' ? '#BE123C' : '#0369A1');
+      if (gender === 'P') {
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="${bg}"/><circle cx="40" cy="29" r="14" fill="${fg}" opacity="0.88"/><path d="M18 72c2-15 11-23 22-23s20 8 22 23z" fill="${fg}" opacity="0.85"/><path d="M25 32c0-11 6-18 15-18s15 7 15 18c-3-4-7-6-15-6s-12 2-15 6z" fill="${fg}"/></svg>`
+        );
+      }
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="${bg}"/><circle cx="40" cy="29" r="14" fill="${fg}" opacity="0.88"/><path d="M17 72c2-15 11-23 23-23s21 8 23 23z" fill="${fg}" opacity="0.85"/></svg>`
+      );
+    }
+
+    function renderRoundAvatar(m, sizeClass = 'w-14 h-14') {
+      const isWafat = String(m.status_hidup || '').toLowerCase() === 'wafat';
+      const fallbackSvg = buildDefaultAvatarSvg(m.jenis_kelamin, isWafat);
+      const ringCls = isWafat
+        ? 'ring-2 ring-stone-400 bg-stone-100'
+        : (m.jenis_kelamin === 'P' ? 'ring-2 ring-rose-400 bg-rose-50' : 'ring-2 ring-sky-500 bg-sky-50');
+      const imgSrc = m.foto_url ? esc(m.foto_url) : fallbackSvg;
+      return `
+        <div class="relative ${sizeClass} rounded-full ${ringCls} overflow-hidden shrink-0 shadow-sm">
+          <img src="${imgSrc}" alt="${esc(m.nama_lengkap)}" class="w-full h-full object-cover ${isWafat ? 'grayscale-[30%]' : ''}" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
+        </div>`;
+    }
 
     /* ==========================================================================
      * DATA DEMO FALLBACK (HANYA JIKA API BELUM BISA DIJANGKAU)
@@ -513,23 +556,23 @@
       const s = String(r || 'public').trim().toLowerCase().replace(/\s+/g, '_');
       if (s === 'super_admin' || s === 'superadmin') return 'super_admin';
       if (s === 'admin') return 'admin';
-      if (s === 'editor') return 'editor';
-      if (s === 'viewer') return 'viewer';
       return 'public';
     }
-    function roleRank(r) { return { public: 0, viewer: 1, editor: 2, admin: 3, super_admin: 4 }[normalizeRoleKey(r)] || 0; }
-    function canEdit() { return roleRank(state.session.role_key || state.session.role) >= 2; }
-    function isAdmin() { return roleRank(state.session.role_key || state.session.role) >= 3; }
-    function isSuperAdmin() { return roleRank(state.session.role_key || state.session.role) >= 4; }
+    function isAdmin() { const rk = normalizeRoleKey(state.session.role_key || state.session.role); return rk === 'admin' || rk === 'super_admin'; }
+    function canEdit() { return isAdmin(); }
 
     function getMemberById(id) { return state.anggota.find(a => a.id === id) || null; }
     function getMemberName(id) { const m = getMemberById(id); return m ? m.nama_lengkap : (id || '-'); }
+    function findSpouseOf(memberId) {
+      const p = state.pernikahan.find(x => x.suami_id === memberId || x.istri_id === memberId);
+      if (!p) return '';
+      return p.suami_id === memberId ? p.istri_id : p.suami_id;
+    }
     function getContactDisplay(m) {
       const vis = String(m.visibilitas_kontak || 'KELUARGA').toUpperCase();
-      const r = roleRank(state.session.role_key || state.session.role);
-      let allowed = vis === 'PUBLIK' || (vis === 'KELUARGA' && r >= 1) || (vis === 'ADMIN' && r >= 3);
+      let allowed = vis === 'PUBLIK' || isAdmin();
       if (m._kontak_tersembunyi) allowed = false;
-      if (!allowed) return { hidden: true, label: vis === 'ADMIN' ? 'Khusus Admin' : 'Khusus Keluarga (Login)', hp: '', alamat: '' };
+      if (!allowed) return { hidden: true, label: vis === 'ADMIN' ? 'Khusus Admin' : 'Dilindungi (Login Admin)', hp: '', alamat: '' };
       return { hidden: false, label: vis, hp: m.nomor_hp || '', alamat: m.alamat_domisili || '' };
     }
     function getBirthDisplay(m) {
@@ -537,11 +580,13 @@
       if (m.perkiraan_tahun_lahir) return '~' + m.perkiraan_tahun_lahir;
       return '—';
     }
-    function initials(name) {
-      const parts = String(name || '?').trim().split(/\s+/);
-      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase();
+    function getLifeSpanLabel(m) {
+      const birthYr = m.tanggal_lahir ? String(m.tanggal_lahir).slice(0, 4) : (m.perkiraan_tahun_lahir ? '~' + m.perkiraan_tahun_lahir : '');
+      const isWafat = String(m.status_hidup || '').toLowerCase() === 'wafat';
+      const deathYr = m.tanggal_wafat ? String(m.tanggal_wafat).slice(0, 4) : '';
+      if (isWafat) return birthYr ? `${birthYr} – ${deathYr || 'Wafat'}` : (deathYr ? `Wafat ${deathYr}` : 'Alm. / Almarhumah');
+      return birthYr ? `Lahir ${birthYr}` : 'Masih Hidup';
     }
-
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -574,7 +619,7 @@
         if ((id === 'adm-001' || id === '085726207090' || id === 'admin') && (pass === 'adm340410' || pass === '000001')) {
           return { token: 'DEMO-SUPER', session: { user_id: 'adm-001', nama_tampilan: 'admin', no_wa: '085726207090', role: 'Super_Admin', role_key: 'super_admin', anggota_id: 'ANG-000' } };
         }
-        throw new Error('Mode Demo: Gunakan User ID adm-001 / 085726207090 dan Pass ID adm340410.');
+        throw new Error('Login hanya untuk Super Admin & Admin. (Demo: adm-001 / adm340410)');
       }
       if (action === 'save_anggota') {
         if (payload.id) {
@@ -584,33 +629,29 @@
         } else {
           const rec = { ...payload, id: 'ANG-' + Date.now().toString().slice(-5), is_deleted: false, created_at: now, updated_at: now };
           state.anggota.push(rec);
-          if (payload.quick_ayah_id) state.orangtua_anak.push({ id: 'REL-' + Date.now(), anak_id: rec.id, orangtua_id: payload.quick_ayah_id, peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: '' });
-          if (payload.quick_ibu_id) state.orangtua_anak.push({ id: 'REL-' + (Date.now() + 1), anak_id: rec.id, orangtua_id: payload.quick_ibu_id, peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: '' });
+          let nkhId = '';
+          if (payload.quick_ayah_id && payload.quick_ibu_id) {
+            const fm = state.pernikahan.find(p => (p.suami_id === payload.quick_ayah_id && p.istri_id === payload.quick_ibu_id) || (p.suami_id === payload.quick_ibu_id && p.istri_id === payload.quick_ayah_id));
+            if (fm) nkhId = fm.id;
+          }
+          if (payload.quick_ayah_id) state.orangtua_anak.push({ id: 'REL-' + Date.now(), anak_id: rec.id, orangtua_id: payload.quick_ayah_id, peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: nkhId });
+          if (payload.quick_ibu_id) state.orangtua_anak.push({ id: 'REL-' + (Date.now() + 1), anak_id: rec.id, orangtua_id: payload.quick_ibu_id, peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: nkhId });
+          if (payload.quick_anak_id) {
+            const peran = rec.jenis_kelamin === 'P' ? 'Ibu' : 'Ayah';
+            state.orangtua_anak.push({ id: 'REL-' + (Date.now() + 2), anak_id: payload.quick_anak_id, orangtua_id: rec.id, peran, jenis_hubungan: 'Kandung', pernikahan_id: '' });
+          }
           if (payload.quick_pasangan_id) {
             const sId = rec.jenis_kelamin === 'P' ? payload.quick_pasangan_id : rec.id;
             const iId = rec.jenis_kelamin === 'P' ? rec.id : payload.quick_pasangan_id;
-            state.pernikahan.push({ id: 'NKH-' + Date.now(), suami_id: sId, istri_id: iId, status: 'Menikah', tanggal_menikah: '', catatan: '' });
+            state.pernikahan.push({ id: 'NKH-' + Date.now(), suami_id: sId, istri_id: iId, status: payload.quick_status_menikah || 'Menikah', tanggal_menikah: payload.quick_tanggal_menikah || '', catatan: '' });
           }
           return rec;
         }
       }
-      if (action === 'delete_anggota') {
-        state.anggota = state.anggota.filter(a => a.id !== payload.id);
-        return { ok: true };
-      }
-      if (action === 'update_member_photo') {
-        const m = getMemberById(payload.anggota_id || payload.id);
-        if (m) m.foto_url = payload.foto_url;
-        return m;
-      }
-      if (action === 'delete_member_photo') {
-        const m = getMemberById(payload.anggota_id || payload.id);
-        if (m) m.foto_url = '';
-        return m;
-      }
-      if (action === 'upload_media_file') {
-        return { file_url: payload.base64, preview_url: payload.base64, thumbnail_url: payload.base64 };
-      }
+      if (action === 'delete_anggota') { state.anggota = state.anggota.filter(a => a.id !== payload.id); return { ok: true }; }
+      if (action === 'update_member_photo') { const m = getMemberById(payload.anggota_id || payload.id); if (m) m.foto_url = payload.foto_url; return m; }
+      if (action === 'delete_member_photo') { const m = getMemberById(payload.anggota_id || payload.id); if (m) m.foto_url = ''; return m; }
+      if (action === 'upload_media_file') { return { file_url: payload.base64, preview_url: payload.base64, thumbnail_url: payload.base64 }; }
       if (action === 'save_pernikahan') {
         if (payload.id) {
           const idx = state.pernikahan.findIndex(p => p.id === payload.id);
@@ -621,10 +662,7 @@
         return { ok: true };
       }
       if (action === 'delete_pernikahan') { state.pernikahan = state.pernikahan.filter(p => p.id !== payload.id); return { ok: true }; }
-      if (action === 'save_relasi') {
-        state.orangtua_anak.push({ ...payload, id: 'REL-' + Date.now().toString().slice(-5) });
-        return { ok: true };
-      }
+      if (action === 'save_relasi') { state.orangtua_anak.push({ ...payload, id: 'REL-' + Date.now().toString().slice(-5) }); return { ok: true }; }
       if (action === 'delete_relasi') { state.orangtua_anak = state.orangtua_anak.filter(r => r.id !== payload.id); return { ok: true }; }
       return { ok: true };
     }
@@ -644,11 +682,15 @@
         try {
           state.isDemo = false;
           const data = await apiCall('bootstrap', {});
-          if (data.session && data.session.role_key !== 'public') {
+          const serverRk = normalizeRoleKey(data.session?.role_key || data.session?.role);
+          if (serverRk === 'admin' || serverRk === 'super_admin') {
             state.session = data.session;
             safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
-          } else if (!state.token) {
-            state.session = data.session || state.session;
+          } else {
+            state.token = '';
+            state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', no_wa: '', role: 'Public', role_key: 'public', anggota_id: '' };
+            safeSetStorage(STORAGE_KEYS.TOKEN, null);
+            safeSetStorage(STORAGE_KEYS.SESSION, null);
           }
           state.config = { ...state.config, ...(data.config || {}) };
           state.anggota = data.anggota || [];
@@ -709,7 +751,7 @@
         connDot.className = 'w-2 h-2 rounded-full bg-amber-500';
         connTxt.textContent = 'Mode Demo';
         banner.className = 'bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900';
-        bannerTxt.innerHTML = 'Menampilkan <strong>Data Demo Lokal</strong>. Pengaturan koneksi database tersedia khusus untuk <strong>Super Admin</strong> di Panel Admin.';
+        bannerTxt.innerHTML = 'Menampilkan <strong>Data Demo Lokal</strong>. Login sebagai <strong>Super Admin</strong> untuk mengatur koneksi database di Panel Admin.';
       } else {
         connPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-800';
         connDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
@@ -718,13 +760,14 @@
         bannerTxt.innerHTML = 'Terhubung ke <strong>Database Silsilah Keluarga</strong> secara real-time.';
       }
 
-      const rk = normalizeRoleKey(state.session.role_key || state.session.role);
+      const loggedAdmin = isAdmin();
       const roleDisplay = state.session.role || 'Public';
-      const isLoggedIn = rk !== 'public';
-      roleBadge.textContent = 'Role: ' + roleDisplay + (isLoggedIn && state.session.nama_tampilan ? ' (' + state.session.nama_tampilan + ')' : '');
-      authBtnLabel.textContent = isLoggedIn ? roleDisplay : 'Masuk';
-      quickLogout.classList.toggle('hidden', !isLoggedIn);
+      roleBadge.textContent = loggedAdmin ? ('Role: ' + roleDisplay + (state.session.nama_tampilan ? ' (' + state.session.nama_tampilan + ')' : '')) : 'Pengunjung';
+      authBtnLabel.textContent = loggedAdmin ? roleDisplay : 'Login Admin';
+      quickLogout.classList.toggle('hidden', !loggedAdmin);
 
+      // Panel Admin & kontrol edit HANYA tampil saat Super_Admin / Admin sudah login
+      document.querySelectorAll('.admin-only-nav').forEach(el => el.classList.toggle('hidden', !loggedAdmin));
       document.querySelectorAll('.editor-only').forEach(el => el.classList.toggle('hidden', !canEdit()));
 
       populateFilterSelects();
@@ -786,12 +829,10 @@
         ? sesepuh.map(m => `
           <button type="button" data-open-member="${esc(m.id)}" class="w-full text-left flex items-center justify-between p-2.5 rounded-xl border border-stone-100 hover:border-emeraldDeep/40 hover:bg-emerald-50/40 transition">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-full ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
-                ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : esc(initials(m.nama_lengkap))}
-              </div>
+              ${renderRoundAvatar(m, 'w-10 h-10')}
               <div class="min-w-0">
                 <p class="font-semibold text-sm text-slate-900 truncate">${esc(m.nama_lengkap)}</p>
-                <p class="text-xs text-slate-500 truncate">${esc(m.nama_panggilan || 'Generasi ' + m.generasi)} · Lahir ${esc(getBirthDisplay(m))}</p>
+                <p class="text-xs text-slate-500 truncate">${esc(m.nama_panggilan || 'Generasi ' + m.generasi)} · ${esc(getLifeSpanLabel(m))}</p>
               </div>
             </div>
             <span class="text-xs px-2 py-0.5 rounded-full ${String(m.status_hidup).toLowerCase() === 'wafat' ? 'bg-stone-100 text-stone-600' : 'bg-emerald-100 text-emerald-700'} font-medium shrink-0">${esc(m.status_hidup)}</span>
@@ -838,7 +879,7 @@
     }
 
     /* ==========================================================================
-     * VIEW 2: POHON SILSILAH INTERAKTIF
+     * VIEW 2: POHON SILSILAH MODERN & PROFESIONAL (FOTO BULAT + DEFAULT AVATAR)
      * ========================================================================== */
     function renderTree() {
       const rootId = document.getElementById('treeRootSelect').value;
@@ -864,7 +905,7 @@
 
       const members = state.anggota.filter(a => visibleIds.has(a.id));
       if (!members.length) {
-        nodesLayer.innerHTML = '<div class="p-8 text-sm text-slate-400">Belum ada anggota untuk ditampilkan.</div>';
+        nodesLayer.innerHTML = '<div class="p-10 text-sm text-slate-400">Belum ada anggota untuk ditampilkan pada pohon silsilah.</div>';
         svgLines.innerHTML = '';
         return;
       }
@@ -879,16 +920,37 @@
       });
 
       const sortedGens = Object.keys(byGen).map(Number).sort((a, b) => a - b);
-      const CARD_W = 190, CARD_H = 86, COUPLE_GAP = 24, UNIT_GAP = 42, ROW_GAP = 148;
-      const positions = {};
-      let html = '';
-      let maxWidth = 800;
+
+      // Dimensi kartu potret modern dengan foto bulat di tengah atas
+      const CARD_W = 172;
+      const CARD_H = 166;
+      const COUPLE_GAP = 44; // Ruang untuk badge hati pernikahan
+      const UNIT_GAP = 54;
+      const ROW_GAP = 236;
+      const LEFT_PAD = 136; // Ruang untuk label Generasi di sisi kiri
+
+      // Urutkan anggota tiap generasi berdasarkan orangtua agar garis keturunan rapi & minim silang
+      const parentIndexMap = {};
+      const rowUnitsByGen = {};
+      let maxRowWidth = 860;
 
       sortedGens.forEach((g, rowIdx) => {
-        const rowMembers = byGen[g];
+        let rowMembers = [...byGen[g]];
+        if (rowIdx > 0) {
+          rowMembers.sort((a, b) => {
+            const pA = state.orangtua_anak.find(r => r.anak_id === a.id);
+            const pB = state.orangtua_anak.find(r => r.anak_id === b.id);
+            const idxA = pA && parentIndexMap[pA.orangtua_id] !== undefined ? parentIndexMap[pA.orangtua_id] : 9999;
+            const idxB = pB && parentIndexMap[pB.orangtua_id] !== undefined ? parentIndexMap[pB.orangtua_id] : 9999;
+            if (idxA !== idxB) return idxA - idxB;
+            return (Number(a.anak_ke) || 99) - (Number(b.anak_ke) || 99);
+          });
+        } else {
+          rowMembers.sort((a, b) => (Number(a.anak_ke) || 99) - (Number(b.anak_ke) || 99));
+        }
+
         const placed = new Set();
         const units = [];
-
         rowMembers.forEach(m => {
           if (placed.has(m.id)) return;
           const marriage = state.pernikahan.find(p =>
@@ -899,84 +961,169 @@
             const spouseId = marriage.suami_id === m.id ? marriage.istri_id : marriage.suami_id;
             const spouse = getMemberById(spouseId);
             placed.add(m.id); placed.add(spouseId);
-            units.push({ members: [m, spouse], marriage });
+            // Suami di kiri, Istri di kanan
+            const pair = m.jenis_kelamin === 'P' && spouse.jenis_kelamin !== 'P' ? [spouse, m] : [m, spouse];
+            units.push({ members: pair, marriage });
           } else {
             placed.add(m.id);
             units.push({ members: [m], marriage: null });
           }
         });
 
-        const y = rowIdx * ROW_GAP + 32;
-        html += `<div class="absolute left-0 text-[11px] font-bold uppercase tracking-wider text-emeraldDeep/70 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full" style="top:${y - 28}px;">Generasi ${g}</div>`;
+        let w = 0;
+        units.forEach((u, i) => {
+          w += u.members.length === 2 ? (CARD_W * 2 + COUPLE_GAP) : CARD_W;
+          if (i < units.length - 1) w += UNIT_GAP;
+        });
+        if (w + LEFT_PAD + 80 > maxRowWidth) maxRowWidth = w + LEFT_PAD + 80;
+        rowUnitsByGen[g] = { units, width: w };
+      });
 
-        let x = 16;
+      const positions = {};
+      const marriageMeta = [];
+      let html = '';
+
+      sortedGens.forEach((g, rowIdx) => {
+        const { units, width } = rowUnitsByGen[g];
+        const y = rowIdx * ROW_GAP + 36;
+        // Pusatkan setiap baris generasi secara simetris
+        const availW = maxRowWidth - LEFT_PAD - 60;
+        let x = LEFT_PAD + Math.max(0, Math.round((availW - width) / 2));
+
+        // Badge generasi di sisi kiri baris
+        html += `
+          <div class="absolute left-4 flex flex-col items-start gap-1" style="top:${y + 56}px;">
+            <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emeraldDeep text-white shadow-sm">Gen ${g}</span>
+            <span class="text-[10px] text-slate-400 font-medium pl-1">${byGen[g].length} orang</span>
+          </div>
+          <div class="absolute left-0 right-0 border-t border-dashed border-stone-200/80 pointer-events-none" style="top:${y - 22}px;"></div>`;
+
         units.forEach(u => {
           u.members.forEach((m, idx) => {
             positions[m.id] = { x, y, cx: x + CARD_W / 2, cy: y + CARD_H / 2, top: y, bottom: y + CARD_H };
-            const isWafat = String(m.status_hidup).toLowerCase() === 'wafat';
-            const borderCls = isWafat ? 'border-stone-300 bg-stone-50/90' : (m.jenis_kelamin === 'P' ? 'border-rose-200 bg-white' : 'border-sky-200 bg-white');
-            const avatarCls = m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700';
+            parentIndexMap[m.id] = x;
+
+            const isWafat = String(m.status_hidup || '').toLowerCase() === 'wafat';
+            const topBarCls = isWafat
+              ? 'from-stone-400 to-stone-500'
+              : (m.jenis_kelamin === 'P' ? 'from-rose-400 to-pink-500' : 'from-sky-500 to-emeraldDeep');
+            const cardBorderCls = isWafat
+              ? 'border-stone-300 bg-stone-50/95'
+              : (m.jenis_kelamin === 'P' ? 'border-rose-200/90 bg-white' : 'border-sky-200/90 bg-white');
+            const statusDotCls = isWafat ? 'bg-stone-400' : 'bg-emerald-500';
+            const fallbackSvg = buildDefaultAvatarSvg(m.jenis_kelamin, isWafat);
+            const imgSrc = m.foto_url ? esc(m.foto_url) : fallbackSvg;
+            const ringCls = isWafat
+              ? 'ring-3 ring-stone-300'
+              : (m.jenis_kelamin === 'P' ? 'ring-3 ring-rose-300' : 'ring-3 ring-sky-300');
+
             html += `
-              <button type="button" data-open-member="${esc(m.id)}" class="node-card absolute text-left rounded-xl border-2 ${borderCls} p-2.5 shadow-sm flex items-center gap-2.5" style="left:${x}px; top:${y}px; width:${CARD_W}px; height:${CARD_H}px;">
-                <div class="w-10 h-10 rounded-full ${avatarCls} font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
-                  ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : esc(initials(m.nama_lengkap))}
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="font-semibold text-xs text-slate-900 leading-tight line-clamp-2">${esc(m.nama_lengkap)}</p>
-                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${esc(m.nama_panggilan || getBirthDisplay(m))}</p>
-                  <span class="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ${isWafat ? 'bg-stone-200 text-stone-700' : 'bg-emerald-50 text-emerald-700'}">${isWafat ? 'Alm.' : 'Hidup'}</span>
+              <button type="button" data-open-member="${esc(m.id)}" class="tree-card group absolute rounded-2xl border ${cardBorderCls} shadow-md overflow-hidden flex flex-col items-center text-center" style="left:${x}px; top:${y}px; width:${CARD_W}px; height:${CARD_H}px;">
+                <div class="w-full h-1.5 bg-gradient-to-r ${topBarCls} shrink-0"></div>
+                <div class="pt-3 px-2.5 pb-2 flex flex-col items-center flex-1 w-full justify-between">
+                  <div class="relative">
+                    <div class="w-16 h-16 rounded-full ${ringCls} overflow-hidden shadow-sm bg-stone-100 mx-auto">
+                      <img src="${imgSrc}" alt="${esc(m.nama_lengkap)}" class="w-full h-full object-cover ${isWafat ? 'grayscale-[30%]' : ''}" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
+                    </div>
+                    <span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${statusDotCls}" title="${isWafat ? 'Wafat' : 'Masih Hidup'}"></span>
+                  </div>
+                  <div class="w-full mt-1.5">
+                    <p class="font-display font-bold text-xs text-slate-900 leading-snug line-clamp-2">${esc(m.nama_lengkap)}</p>
+                    <p class="text-[10px] text-slate-500 truncate mt-0.5">${esc(m.nama_panggilan ? '"' + m.nama_panggilan + '"' : getLifeSpanLabel(m))}</p>
+                  </div>
+                  <div class="w-full flex items-center justify-center gap-1 pt-1">
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${isWafat ? 'bg-stone-200 text-stone-700' : 'bg-emerald-50 text-emeraldDeep'}">${esc(getLifeSpanLabel(m))}</span>
+                  </div>
                 </div>
               </button>`;
+
             x += CARD_W + (idx === 0 && u.members.length === 2 ? COUPLE_GAP : 0);
           });
+
+          if (u.members.length === 2 && u.marriage) {
+            const pLeft = positions[u.members[0].id];
+            const pRight = positions[u.members[1].id];
+            const midX = (pLeft.x + CARD_W + pRight.x) / 2;
+            const midY = pLeft.y + 62;
+            const yr = u.marriage.tanggal_menikah ? String(u.marriage.tanggal_menikah).slice(0, 4) : '';
+            marriageMeta.push({ x1: pLeft.x + CARD_W, x2: pRight.x, y: midY, midX, yr });
+            html += `
+              <div class="absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none" style="left:${midX}px; top:${midY}px;">
+                <div class="w-7 h-7 rounded-full bg-amber-50 border-2 border-amber-500 text-amber-600 flex items-center justify-center shadow-sm">
+                  <svg class="w-3.5 h-3.5 fill-amber-500" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </div>
+                ${yr ? `<span class="mt-0.5 text-[9px] font-bold text-amber-800 bg-amber-50/90 px-1.5 rounded border border-amber-200">${esc(yr)}</span>` : ''}
+              </div>`;
+          }
+
           x += UNIT_GAP;
         });
-        if (x > maxWidth) maxWidth = x + 60;
       });
 
-      const totalHeight = sortedGens.length * ROW_GAP + 100;
-      nodesLayer.style.width = maxWidth + 'px';
+      const totalHeight = sortedGens.length * ROW_GAP + 80;
+      state.treeBounds = { w: maxRowWidth, h: totalHeight };
+      nodesLayer.style.width = maxRowWidth + 'px';
       nodesLayer.style.height = totalHeight + 'px';
       nodesLayer.innerHTML = html;
 
+      // Gambar garis pernikahan (emas) & garis keturunan bertingkat (orthogonal lembut / bezier)
       let paths = '';
-      state.pernikahan.forEach(p => {
-        const a = positions[p.suami_id], b = positions[p.istri_id];
-        if (!a || !b) return;
-        const x1 = Math.min(a.x, b.x) + CARD_W;
-        const x2 = Math.max(a.x, b.x);
-        const yMid = (a.cy + b.cy) / 2;
-        if (Math.abs(a.y - b.y) < 10) {
-          paths += `<line x1="${x1}" y1="${yMid}" x2="${x2}" y2="${yMid}" stroke="#B45309" stroke-width="2.5" />`;
-          paths += `<circle cx="${(x1 + x2) / 2}" cy="${yMid}" r="4.5" fill="#B45309" />`;
-        }
+      marriageMeta.forEach(mm => {
+        paths += `<line x1="${mm.x1}" y1="${mm.y}" x2="${mm.x2}" y2="${mm.y}" stroke="#D97706" stroke-width="2.5" stroke-dasharray="0" />`;
       });
 
+      // Kelompokkan anak berdasarkan pasangan orangtuanya agar garis bercabang rapi dari 1 batang tengah
+      const familyGroups = {};
       const childParents = {};
       state.orangtua_anak.forEach(r => {
         if (!positions[r.anak_id] || !positions[r.orangtua_id]) return;
         if (!childParents[r.anak_id]) childParents[r.anak_id] = [];
-        childParents[r.anak_id].push(r.orangtua_id);
+        if (!childParents[r.anak_id].includes(r.orangtua_id)) childParents[r.anak_id].push(r.orangtua_id);
       });
 
       Object.keys(childParents).forEach(childId => {
-        const cPos = positions[childId];
-        const pIds = childParents[childId];
+        const pIds = childParents[childId].sort();
+        const key = pIds.join('|');
+        if (!familyGroups[key]) familyGroups[key] = { parents: pIds, children: [] };
+        familyGroups[key].children.push(childId);
+      });
+
+      Object.keys(familyGroups).forEach(k => {
+        const grp = familyGroups[k];
         let startX, startY;
-        if (pIds.length >= 2) {
-          const p1 = positions[pIds[0]], p2 = positions[pIds[1]];
+        if (grp.parents.length >= 2) {
+          const p1 = positions[grp.parents[0]];
+          const p2 = positions[grp.parents[1]];
           startX = (p1.cx + p2.cx) / 2;
-          startY = Math.max(p1.cy, p2.cy);
+          startY = Math.abs(p1.y - p2.y) < 10 ? (p1.y + 62) : Math.max(p1.bottom, p2.bottom);
         } else {
-          const p1 = positions[pIds[0]];
+          const p1 = positions[grp.parents[0]];
           startX = p1.cx;
           startY = p1.bottom;
         }
-        const midY = startY + (cPos.top - startY) * 0.55;
-        paths += `<path d="M ${startX} ${startY} C ${startX} ${midY}, ${cPos.cx} ${midY}, ${cPos.cx} ${cPos.top}" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-opacity="0.72" />`;
+
+        const childPositions = grp.children.map(cid => positions[cid]).sort((a, b) => a.cx - b.cx);
+        if (!childPositions.length) return;
+        const railY = Math.min(...childPositions.map(c => c.top)) - 34;
+
+        // Batang vertikal dari orangtua ke rail saudara
+        paths += `<path d="M ${startX} ${startY} L ${startX} ${railY}" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-opacity="0.72" />`;
+
+        // Rail horizontal menghubungkan semua anak
+        const minX = Math.min(startX, childPositions[0].cx);
+        const maxX = Math.max(startX, childPositions[childPositions.length - 1].cx);
+        if (maxX > minX) {
+          paths += `<path d="M ${minX} ${railY} L ${maxX} ${railY}" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-opacity="0.72" />`;
+        }
+
+        // Cabang vertikal turun ke masing-masing kartu anak
+        childPositions.forEach(cPos => {
+          paths += `<path d="M ${cPos.cx} ${railY} L ${cPos.cx} ${cPos.top}" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-opacity="0.72" />`;
+          paths += `<circle cx="${cPos.cx}" cy="${cPos.top}" r="3.5" fill="#0F4C3A" />`;
+        });
       });
 
-      svgLines.setAttribute('width', maxWidth);
+      svgLines.setAttribute('width', maxRowWidth);
       svgLines.setAttribute('height', totalHeight);
       svgLines.innerHTML = paths;
       applyTreeTransform();
@@ -987,8 +1134,22 @@
       document.getElementById('zoomLabel').textContent = Math.round(state.treeZoom * 100) + '%';
     }
 
+    function fitTreeToViewport() {
+      const vp = document.getElementById('treeViewport');
+      const vw = vp.clientWidth || 900;
+      const vh = vp.clientHeight || 600;
+      const scaleX = (vw - 48) / Math.max(state.treeBounds.w, 1);
+      const scaleY = (vh - 48) / Math.max(state.treeBounds.h, 1);
+      state.treeZoom = Math.max(0.42, Math.min(1.1, +Math.min(scaleX, scaleY).toFixed(2)));
+      state.treePan = {
+        x: Math.max(16, Math.round((vw - state.treeBounds.w * state.treeZoom) / 2)),
+        y: 20
+      };
+      applyTreeTransform();
+    }
+
     /* ==========================================================================
-     * VIEW 3: DIREKTORI ANGGOTA
+     * VIEW 3: DIREKTORI ANGGOTA (FOTO BULAT + DEFAULT AVATAR)
      * ========================================================================== */
     function renderAnggota() {
       const q = document.getElementById('filterAnggotaSearch').value.trim().toLowerCase();
@@ -1025,10 +1186,8 @@
         const isWafat = String(m.status_hidup).toLowerCase() === 'wafat';
         return `
           <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm hover:border-emeraldDeep/50 transition flex flex-col justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div class="w-12 h-12 rounded-xl ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden">
-                ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : esc(initials(m.nama_lengkap))}
-              </div>
+            <div class="flex items-start gap-3.5">
+              ${renderRoundAvatar(m, 'w-14 h-14')}
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emeraldDeep">Gen ${esc(m.generasi)}</span>
@@ -1044,7 +1203,7 @@
                 : `<p class="truncate"><span class="text-slate-400">HP:</span> ${esc(contact.hp || '—')}</p><p class="truncate"><span class="text-slate-400">Domisili:</span> ${esc(contact.alamat || '—')}</p>`}
             </div>
             <div class="flex items-center justify-between pt-1 gap-2">
-              <button type="button" data-open-member="${esc(m.id)}" class="text-xs font-semibold text-emeraldDeep hover:underline">Profil &amp; Silsilah →</button>
+              <button type="button" data-open-member="${esc(m.id)}" class="text-xs font-semibold text-emeraldDeep hover:underline">Profil &amp; Relasi →</button>
               <div class="flex items-center gap-2">
                 <button type="button" data-photo-member="${esc(m.id)}" class="text-xs font-semibold text-indigo-700 hover:underline">Foto</button>
                 ${canEdit() ? `<button type="button" data-edit-member="${esc(m.id)}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Edit</button>` : ''}
@@ -1057,7 +1216,15 @@
         const contact = getContactDisplay(m);
         return `
           <tr class="hover:bg-stone-50">
-            <td class="px-4 py-3 font-semibold text-slate-900">${esc(m.nama_lengkap)}<div class="text-xs font-normal text-slate-400">${esc(m.nama_panggilan || m.id)}</div></td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2.5">
+                ${renderRoundAvatar(m, 'w-9 h-9')}
+                <div>
+                  <div class="font-semibold text-slate-900">${esc(m.nama_lengkap)}</div>
+                  <div class="text-xs font-normal text-slate-400">${esc(m.nama_panggilan || m.id)}</div>
+                </div>
+              </div>
+            </td>
             <td class="px-4 py-3">Gen ${esc(m.generasi)}</td>
             <td class="px-4 py-3">${esc(m.jenis_kelamin || '—')}</td>
             <td class="px-4 py-3 text-xs">${esc(m.tempat_lahir || '')}<br/><span class="text-slate-500">${esc(getBirthDisplay(m))}</span></td>
@@ -1085,8 +1252,9 @@
             </div>
             ${canEdit() ? `
               <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-couple-child-ayah="${esc(p.suami_id)}" data-couple-child-ibu="${esc(p.istri_id)}" class="px-2 py-1 rounded bg-emerald-50 border border-emerald-200 text-emeraldDeep text-xs font-semibold hover:bg-emerald-100">+ Anak</button>
                 <button type="button" data-edit-pernikahan="${esc(p.id)}" class="px-2 py-1 rounded border border-stone-200 text-xs hover:bg-white">Edit</button>
-                ${isAdmin() ? `<button type="button" data-del-pernikahan="${esc(p.id)}" class="px-2 py-1 rounded border border-rose-200 text-rose-700 text-xs hover:bg-rose-50">Hapus</button>` : ''}
+                <button type="button" data-del-pernikahan="${esc(p.id)}" class="px-2 py-1 rounded border border-rose-200 text-rose-700 text-xs hover:bg-rose-50">Hapus</button>
               </div>` : ''}
           </div>`).join('')
         : '<div class="p-6 text-center text-xs text-slate-400">Belum ada data pernikahan.</div>';
@@ -1148,7 +1316,7 @@
     }
 
     /* ==========================================================================
-     * SLIDE-OVER DETAIL ANGGOTA (TERMASUK UPLOAD/EDIT FOTO UNTUK SEMUA ANGGOTA)
+     * SLIDE-OVER DETAIL ANGGOTA (TERMASUK 4 TOMBOL AKSI CEPAT RELASI KELUARGA)
      * ========================================================================== */
     function openMemberDetail(id) {
       const m = getMemberById(id);
@@ -1167,9 +1335,7 @@
 
       document.getElementById('detailDrawerBody').innerHTML = `
         <div class="flex items-center gap-4">
-          <div class="w-16 h-16 rounded-2xl ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden border border-stone-200">
-            ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : esc(initials(m.nama_lengkap))}
-          </div>
+          ${renderRoundAvatar(m, 'w-16 h-16')}
           <div class="min-w-0 flex-1">
             <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emeraldDeep">Generasi ${esc(m.generasi)} · ${esc(m.id)}</span>
             <h4 class="font-display text-xl font-bold text-slate-900 mt-1 truncate">${esc(m.nama_lengkap)}</h4>
@@ -1182,6 +1348,17 @@
             </div>
           </div>
         </div>
+
+        ${canEdit() ? `
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldDeep">Aksi Cepat Tambah &amp; Hubungkan Keluarga</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-quick-rel="child" data-target-id="${esc(m.id)}" class="px-2.5 py-2 rounded-lg bg-white border border-emerald-200 text-emeraldDeep text-xs font-semibold hover:bg-emerald-100 text-left">+ Tambah Anak</button>
+            <button type="button" data-quick-rel="spouse" data-target-id="${esc(m.id)}" class="px-2.5 py-2 rounded-lg bg-white border border-amber-200 text-amber-800 text-xs font-semibold hover:bg-amber-50 text-left">+ Tambah Pasangan</button>
+            <button type="button" data-quick-rel="parent" data-target-id="${esc(m.id)}" class="px-2.5 py-2 rounded-lg bg-white border border-sky-200 text-sky-800 text-xs font-semibold hover:bg-sky-50 text-left">+ Tambah Orangtua</button>
+            <button type="button" data-quick-rel="sibling" data-target-id="${esc(m.id)}" class="px-2.5 py-2 rounded-lg bg-white border border-indigo-200 text-indigo-800 text-xs font-semibold hover:bg-indigo-50 text-left">+ Tambah Saudara</button>
+          </div>
+        </div>` : ''}
 
         <div class="grid grid-cols-2 gap-3 text-xs bg-stone-50 p-4 rounded-xl border border-stone-200">
           <div><span class="text-slate-400 block">Jenis Kelamin</span><strong>${m.jenis_kelamin === 'P' ? 'Perempuan' : (m.jenis_kelamin === 'L' ? 'Laki-laki' : '—')}</strong></div>
@@ -1221,9 +1398,8 @@
       document.getElementById('detailDrawerFooter').innerHTML = canEdit()
         ? `<div class="flex flex-wrap gap-2">
              <button type="button" data-edit-member="${esc(m.id)}" class="px-3.5 py-2 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">Edit Data</button>
-             <button type="button" data-quick-child="${esc(m.id)}" class="px-3 py-2 rounded-lg bg-emerald-50 text-emeraldDeep border border-emerald-200 text-xs font-semibold hover:bg-emerald-100">+ Tambah Anak</button>
            </div>
-           ${isAdmin() ? `<button type="button" data-del-member="${esc(m.id)}" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Hapus</button>` : ''}`
+           <button type="button" data-del-member="${esc(m.id)}" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Hapus Anggota</button>`
         : `<span class="text-xs text-slate-500">Semua anggota dapat menambahkan/mengedit foto profil.</span>`;
 
       document.getElementById('detailDrawerOverlay').classList.remove('hidden');
@@ -1232,7 +1408,7 @@
     function closeDrawer() { document.getElementById('detailDrawerOverlay').classList.add('hidden'); }
 
     /* ==========================================================================
-     * MODALS (LOGIN, UPLOAD FOTO ANGGOTA, FORM ANGGOTA USER-FRIENDLY)
+     * MODALS (LOGIN KHUSUS ADMIN, UPLOAD FOTO, FORM ANGGOTA SMART-LINK)
      * ========================================================================== */
     function openModal(title, htmlContent) {
       document.getElementById('modalTitle').textContent = title;
@@ -1243,14 +1419,13 @@
     function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
 
     function openAuthModal() {
-      const rk = normalizeRoleKey(state.session.role_key || state.session.role);
-      if (rk !== 'public') {
-        openModal('Sesi Aktif', `
+      if (isAdmin()) {
+        openModal('Sesi Admin Aktif', `
           <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm space-y-1.5">
             <p><strong>Nama:</strong> ${esc(state.session.nama_tampilan)}</p>
             <p><strong>User ID:</strong> ${esc(state.session.user_id)}</p>
             <p><strong>Role:</strong> <span class="px-2 py-0.5 rounded bg-emerald-100 text-emeraldDeep font-bold text-xs">${esc(state.session.role)}</span></p>
-            <p class="text-xs text-slate-500 pt-1">Sesi Anda tetap aktif saat berpindah ke halaman Dokumentasi maupun Panel Admin hingga Anda menekan Logout.</p>
+            <p class="text-xs text-slate-500 pt-1">Sesi Anda tetap aktif saat membuka halaman Dokumentasi maupun Panel Admin sampai Anda menekan Logout.</p>
           </div>
           <div class="flex flex-wrap justify-between gap-2 pt-2">
             <a href="paneladmin.html" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Buka Panel Admin →</a>
@@ -1260,8 +1435,9 @@
         return;
       }
 
-      openModal('Masuk Akun Silsilah Keluarga', `
+      openModal('Login Khusus Super Admin &amp; Admin', `
         <form id="formLoginLive" class="space-y-4">
+          <p class="text-xs text-slate-500 bg-stone-50 p-3 rounded-xl border border-stone-200">Hanya akun <strong>Super_Admin</strong> dan <strong>Admin</strong> yang dapat masuk untuk mengelola data silsilah dan membuka Panel Admin.</p>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">User ID atau No. WhatsApp *</label>
             <input name="identifier" required placeholder="Contoh: adm-001 atau 085726207090" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm" />
@@ -1281,6 +1457,10 @@
         const fd = new FormData(e.target);
         try {
           const res = await apiCall('login', { identifier: fd.get('identifier'), pass_id: fd.get('pass_id') });
+          const rk = normalizeRoleKey(res.session?.role_key || res.session?.role);
+          if (rk !== 'admin' && rk !== 'super_admin') {
+            throw new Error('Login hanya diperbolehkan untuk Super Admin dan Admin.');
+          }
           state.token = res.token;
           state.session = res.session;
           safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
@@ -1293,7 +1473,7 @@
     }
 
     /**
-     * Modal Upload / Edit Foto Profil — BISA DIAKSES SEMUA ANGGOTA (Hapus hanya Admin/Super_Admin)
+     * Modal Upload / Edit Foto Profil — BISA DIAKSES SEMUA ANGGOTA (Hapus khusus Admin/Super_Admin)
      */
     function openMemberPhotoModal(memberId) {
       const m = getMemberById(memberId);
@@ -1301,12 +1481,10 @@
       openModal('Foto Profil: ' + m.nama_lengkap, `
         <form id="formMemberPhoto" class="space-y-4 text-sm">
           <div class="flex items-center gap-4 bg-stone-50 p-3.5 rounded-xl border border-stone-200">
-            <div id="photoPreviewBox" class="w-16 h-16 rounded-2xl bg-stone-200 flex items-center justify-center overflow-hidden shrink-0 font-bold text-slate-500">
-              ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" />` : esc(initials(m.nama_lengkap))}
-            </div>
+            <div id="photoPreviewBox">${renderRoundAvatar(m, 'w-16 h-16')}</div>
             <div class="text-xs text-slate-600">
               <p class="font-semibold text-slate-800">Semua anggota dapat menambahkan atau mengganti foto profil.</p>
-              <p class="text-slate-500 mt-0.5">Penghapusan foto hanya dapat dilakukan oleh Admin atau Super Admin.</p>
+              <p class="text-slate-500 mt-0.5">Foto akan otomatis tampil berbentuk bulat di Pohon Silsilah dan Direktori.</p>
             </div>
           </div>
           <div>
@@ -1332,7 +1510,7 @@
         const f = fileInput.files[0];
         if (!f) return;
         const b64 = await fileToBase64(f);
-        preview.innerHTML = `<img src="${b64}" alt="" class="w-full h-full object-cover" />`;
+        preview.innerHTML = `<div class="w-16 h-16 rounded-full ring-2 ring-emeraldDeep overflow-hidden"><img src="${b64}" alt="" class="w-full h-full object-cover" /></div>`;
       });
 
       document.getElementById('formMemberPhoto').addEventListener('submit', async (e) => {
@@ -1363,16 +1541,21 @@
     }
 
     /**
-     * Form Pengisian Anggota User-Friendly (Ringkas + Detail Opsional + Auto-Relasi)
+     * Form Pengisian Anggota Super Mudah dengan Auto-Tautkan Ayah/Ibu/Pasangan/Anak/Saudara
      */
-    function openAnggotaModal(memberId = '', presetParentId = '') {
+    function openAnggotaModal(memberId = '', preset = {}) {
       const m = memberId ? getMemberById(memberId) : {};
-      const presetParent = presetParentId ? getMemberById(presetParentId) : null;
-      const defaultGen = m.generasi || (presetParent ? (Number(presetParent.generasi) || 1) + 1 : 1);
-      const isWafat = String(m.status_hidup || 'Hidup').toLowerCase() === 'wafat';
-      const memberOpts = '<option value="">— Tidak dipilih —</option>' + state.anggota.map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
+      const sorted = [...state.anggota].sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+      const ayahOpts = '<option value="">— Pilih Ayah —</option>' + sorted.filter(a => a.jenis_kelamin !== 'P').map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
+      const ibuOpts = '<option value="">— Pilih Ibu —</option>' + sorted.filter(a => a.jenis_kelamin !== 'L').map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
+      const allOpts = '<option value="">— Tidak dipilih —</option>' + sorted.map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
 
-      openModal(memberId ? 'Edit Data Anggota' : (presetParent ? 'Tambah Anak dari ' + presetParent.nama_lengkap : 'Tambah Anggota Baru (Mudah & Cepat)'), `
+      const defaultGen = m.generasi || preset.generasi || 1;
+      const defaultJk = m.jenis_kelamin || preset.jenis_kelamin || 'L';
+      const isWafat = String(m.status_hidup || 'Hidup').toLowerCase() === 'wafat';
+      const modalTitle = memberId ? 'Edit Data Anggota' : (preset.title || 'Tambah Anggota & Hubungkan Keluarga');
+
+      openModal(modalTitle, `
         <form id="formAnggota" class="space-y-4 text-sm">
           <input type="hidden" name="id" value="${esc(m.id || '')}" />
 
@@ -1392,17 +1575,17 @@
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin *</label>
                 <div class="grid grid-cols-2 gap-2">
                   <label class="pill-radio cursor-pointer">
-                    <input type="radio" name="jenis_kelamin" value="L" class="hidden" ${(m.jenis_kelamin || 'L') === 'L' ? 'checked' : ''} />
+                    <input type="radio" name="jenis_kelamin" value="L" class="hidden" ${defaultJk === 'L' ? 'checked' : ''} />
                     <span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold transition">Laki-laki</span>
                   </label>
                   <label class="pill-radio cursor-pointer">
-                    <input type="radio" name="jenis_kelamin" value="P" class="hidden" ${m.jenis_kelamin === 'P' ? 'checked' : ''} />
+                    <input type="radio" name="jenis_kelamin" value="P" class="hidden" ${defaultJk === 'P' ? 'checked' : ''} />
                     <span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold transition">Perempuan</span>
                   </label>
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Generasi *</label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Generasi * <span class="font-normal text-slate-400">(otomatis)</span></label>
                 <input id="inputGenerasi" name="generasi" type="number" min="1" max="20" required value="${esc(defaultGen)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" />
               </div>
               <div>
@@ -1432,26 +1615,33 @@
           </div>
 
           ${!memberId ? `
-          <!-- BAGIAN 2: HUBUNGAN KELUARGA LANGSUNG (OPSIONAL) -->
-          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">2. Tautkan Keluarga Sekaligus (Opsional)</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- BAGIAN 2: HUBUNGKAN KELUARGA OTOMATIS (1-KLIK) -->
+          <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">2. Hubungkan ke Keluarga Sekaligus</h4>
+              <p class="text-[11px] text-amber-800/80">Pilih Ayah/Ibu/Pasangan/Anak di bawah ini — pasangan &amp; generasi otomatis terisi.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Ayah</label>
-                <select id="quickAyah" name="quick_ayah_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${memberOpts}</select>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ayah</label>
+                <select id="quickAyah" name="quick_ayah_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${ayahOpts}</select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Ibu</label>
-                <select id="quickIbu" name="quick_ibu_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${memberOpts}</select>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ibu</label>
+                <select id="quickIbu" name="quick_ibu_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${ibuOpts}</select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Pasangan</label>
-                <select name="quick_pasangan_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${memberOpts}</select>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Pasangan (Suami / Istri)</label>
+                <select id="quickPasangan" name="quick_pasangan_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${allOpts}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Orangtua Dari (Anak)</label>
+                <select id="quickAnak" name="quick_anak_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${allOpts}</select>
               </div>
             </div>
           </div>` : ''}
 
-          <!-- BAGIAN 3: DETAIL KELAHIRAN, KONTAK & FOTO (COLLAPSIBLE) -->
+          <!-- BAGIAN 3: DETAIL OPSIONAL -->
           <details class="rounded-xl border border-stone-200 bg-white p-4" ${memberId ? 'open' : ''}>
             <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-600 select-none">3. Detail Kelahiran, Kontak, Foto &amp; Biografi (Opsional)</summary>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3.5">
@@ -1511,21 +1701,51 @@
         });
       });
 
-      if (!memberId && presetParent) {
-        if (presetParent.jenis_kelamin === 'P') document.getElementById('quickIbu').value = presetParent.id;
-        else document.getElementById('quickAyah').value = presetParent.id;
+      const ayahEl = document.getElementById('quickAyah');
+      const ibuEl = document.getElementById('quickIbu');
+      const pasEl = document.getElementById('quickPasangan');
+      const anakEl = document.getElementById('quickAnak');
+      const genEl = document.getElementById('inputGenerasi');
+
+      if (!memberId) {
+        if (preset.ayahId && ayahEl) ayahEl.value = preset.ayahId;
+        if (preset.ibuId && ibuEl) ibuEl.value = preset.ibuId;
+        if (preset.pasanganId && pasEl) pasEl.value = preset.pasanganId;
+        if (preset.anakId && anakEl) anakEl.value = preset.anakId;
       }
 
-      // Auto-hitung generasi jika memilih Ayah/Ibu
-      const autoGen = (el) => {
-        if (!el) return;
-        el.addEventListener('change', () => {
-          const p = getMemberById(el.value);
-          if (p && p.generasi) document.getElementById('inputGenerasi').value = Number(p.generasi) + 1;
+      if (ayahEl) {
+        ayahEl.addEventListener('change', () => {
+          const p = getMemberById(ayahEl.value);
+          if (p) {
+            if (p.generasi) genEl.value = Number(p.generasi) + 1;
+            const sp = findSpouseOf(p.id);
+            if (sp && ibuEl && !ibuEl.value) ibuEl.value = sp;
+          }
         });
-      };
-      autoGen(document.getElementById('quickAyah'));
-      autoGen(document.getElementById('quickIbu'));
+      }
+      if (ibuEl) {
+        ibuEl.addEventListener('change', () => {
+          const p = getMemberById(ibuEl.value);
+          if (p) {
+            if (p.generasi) genEl.value = Number(p.generasi) + 1;
+            const sp = findSpouseOf(p.id);
+            if (sp && ayahEl && !ayahEl.value) ayahEl.value = sp;
+          }
+        });
+      }
+      if (pasEl) {
+        pasEl.addEventListener('change', () => {
+          const p = getMemberById(pasEl.value);
+          if (p && p.generasi) genEl.value = Number(p.generasi);
+        });
+      }
+      if (anakEl) {
+        anakEl.addEventListener('change', () => {
+          const c = getMemberById(anakEl.value);
+          if (c && c.generasi) genEl.value = Math.max(1, Number(c.generasi) - 1);
+        });
+      }
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1534,25 +1754,54 @@
           await apiCall('save_anggota', obj);
           closeModal();
           closeDrawer();
-          showToast('Data anggota berhasil disimpan.');
+          showToast('Data anggota & relasi keluarga berhasil disimpan.');
           if (!state.isDemo) await loadAppData(); else renderAll();
         } catch (err) { showToast(err.message, 'error'); }
       });
     }
 
+    function openQuickRelationForm(relType, targetId) {
+      const target = getMemberById(targetId);
+      if (!target) return;
+      const gen = Number(target.generasi) || 1;
+      if (relType === 'child') {
+        const spouseId = findSpouseOf(target.id);
+        const ayahId = target.jenis_kelamin === 'P' ? spouseId : target.id;
+        const ibuId = target.jenis_kelamin === 'P' ? target.id : spouseId;
+        openAnggotaModal('', { title: 'Tambah Anak dari ' + target.nama_lengkap, ayahId, ibuId, generasi: gen + 1 });
+      } else if (relType === 'spouse') {
+        const oppJk = target.jenis_kelamin === 'P' ? 'L' : 'P';
+        openAnggotaModal('', { title: 'Tambah Pasangan untuk ' + target.nama_lengkap, pasanganId: target.id, jenis_kelamin: oppJk, generasi: gen });
+      } else if (relType === 'parent') {
+        openAnggotaModal('', { title: 'Tambah Orangtua untuk ' + target.nama_lengkap, anakId: target.id, generasi: Math.max(1, gen - 1) });
+      } else if (relType === 'sibling') {
+        const pRel = state.orangtua_anak.filter(r => r.anak_id === target.id);
+        const ayah = pRel.find(r => String(r.peran).toLowerCase() === 'ayah');
+        const ibu = pRel.find(r => String(r.peran).toLowerCase() === 'ibu');
+        openAnggotaModal('', {
+          title: 'Tambah Saudara dari ' + target.nama_lengkap,
+          ayahId: ayah ? ayah.orangtua_id : '',
+          ibuId: ibu ? ibu.orangtua_id : '',
+          generasi: gen
+        });
+      }
+    }
+
     function openPernikahanModal(nkhId = '') {
       const p = nkhId ? state.pernikahan.find(x => x.id === nkhId) || {} : {};
-      const memberOpts = state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)} (Gen ${a.generasi})</option>`).join('');
+      const sorted = [...state.anggota].sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+      const suamiOpts = sorted.filter(a => a.jenis_kelamin !== 'P').map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)} (Gen ${a.generasi})</option>`).join('');
+      const istriOpts = sorted.filter(a => a.jenis_kelamin !== 'L').map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)} (Gen ${a.generasi})</option>`).join('');
       openModal(nkhId ? 'Edit Pernikahan' : 'Tambah Data Pernikahan', `
         <form id="formPernikahan" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
           <input type="hidden" name="id" value="${esc(p.id || '')}" />
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Suami *</label>
-            <select name="suami_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+            <select name="suami_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${suamiOpts}</select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Istri *</label>
-            <select name="istri_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+            <select name="istri_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${istriOpts}</select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Menikah</label>
@@ -1594,7 +1843,8 @@
     }
 
     function openRelasiModal() {
-      const memberOpts = state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)} (Gen ${a.generasi})</option>`).join('');
+      const sorted = [...state.anggota].sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+      const memberOpts = sorted.map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)} (Gen ${a.generasi})</option>`).join('');
       const nkhOpts = '<option value="">— Tanpa tautan pernikahan —</option>' + state.pernikahan.map(p => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(getMemberName(p.suami_id))} &amp; ${esc(getMemberName(p.istri_id))}</option>`).join('');
       openModal('Tambah Relasi Orangtua - Anak', `
         <form id="formRelasi" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
@@ -1658,7 +1908,7 @@
       if (target) target.classList.remove('hidden');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('mobileNav').classList.add('hidden');
-      if (tab === 'tree') renderTree();
+      if (tab === 'tree') { renderTree(); setTimeout(fitTreeToViewport, 30); }
     }
 
     function initEvents() {
@@ -1681,17 +1931,25 @@
       });
       document.addEventListener('click', (e) => { if (!qInput.contains(e.target) && !qRes.contains(e.target)) qRes.classList.add('hidden'); });
 
-      document.getElementById('treeRootSelect').addEventListener('change', renderTree);
-      document.getElementById('treeGenFilter').addEventListener('change', renderTree);
+      document.getElementById('treeRootSelect').addEventListener('change', () => { renderTree(); fitTreeToViewport(); });
+      document.getElementById('treeGenFilter').addEventListener('change', () => { renderTree(); fitTreeToViewport(); });
       document.getElementById('btnZoomIn').addEventListener('click', () => { state.treeZoom = Math.min(1.6, +(state.treeZoom + 0.15).toFixed(2)); applyTreeTransform(); });
-      document.getElementById('btnZoomOut').addEventListener('click', () => { state.treeZoom = Math.max(0.45, +(state.treeZoom - 0.15).toFixed(2)); applyTreeTransform(); });
-      document.getElementById('btnZoomReset').addEventListener('click', () => { state.treeZoom = 1; state.treePan = { x: 24, y: 24 }; applyTreeTransform(); });
+      document.getElementById('btnZoomOut').addEventListener('click', () => { state.treeZoom = Math.max(0.4, +(state.treeZoom - 0.15).toFixed(2)); applyTreeTransform(); });
+      document.getElementById('btnZoomFit').addEventListener('click', fitTreeToViewport);
+      document.getElementById('btnZoomReset').addEventListener('click', () => { state.treeZoom = 1; state.treePan = { x: 32, y: 32 }; applyTreeTransform(); });
 
       const viewport = document.getElementById('treeViewport');
       let dragging = false, startX = 0, startY = 0;
       viewport.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; dragging = true; startX = e.clientX - state.treePan.x; startY = e.clientY - state.treePan.y; });
       window.addEventListener('pointermove', (e) => { if (!dragging) return; state.treePan.x = e.clientX - startX; state.treePan.y = e.clientY - startY; applyTreeTransform(); });
       window.addEventListener('pointerup', () => { dragging = false; });
+      viewport.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey && Math.abs(e.deltaY) < 4) return;
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.08 : 0.08;
+        state.treeZoom = Math.max(0.4, Math.min(1.6, +(state.treeZoom + delta).toFixed(2)));
+        applyTreeTransform();
+      }, { passive: false });
 
       ['filterAnggotaSearch', 'filterAnggotaGen', 'filterAnggotaGender', 'filterAnggotaStatus'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderAnggota);
@@ -1711,6 +1969,7 @@
       });
 
       document.getElementById('btnAddAnggota').addEventListener('click', () => openAnggotaModal());
+      document.getElementById('btnTreeAddRoot').addEventListener('click', () => openAnggotaModal());
       document.getElementById('btnAddPernikahan').addEventListener('click', () => openPernikahanModal());
       document.getElementById('btnAddRelasi').addEventListener('click', openRelasiModal);
       document.getElementById('btnCheckKinship').addEventListener('click', computeKinship);
@@ -1744,8 +2003,22 @@
         const editMem = e.target.closest('[data-edit-member]');
         if (editMem) { openAnggotaModal(editMem.dataset.editMember); return; }
 
-        const quickChild = e.target.closest('[data-quick-child]');
-        if (quickChild) { openAnggotaModal('', quickChild.dataset.quickChild); return; }
+        const quickRel = e.target.closest('[data-quick-rel]');
+        if (quickRel) { openQuickRelationForm(quickRel.dataset.quickRel, quickRel.dataset.targetId); return; }
+
+        const coupleChild = e.target.closest('[data-couple-child-ayah]');
+        if (coupleChild) {
+          const ayahId = coupleChild.dataset.coupleChildAyah;
+          const ibuId = coupleChild.dataset.coupleChildIbu;
+          const ayah = getMemberById(ayahId);
+          openAnggotaModal('', {
+            title: 'Tambah Anak dari ' + getMemberName(ayahId) + ' & ' + getMemberName(ibuId),
+            ayahId,
+            ibuId,
+            generasi: ayah ? (Number(ayah.generasi) || 1) + 1 : 2
+          });
+          return;
+        }
 
         const delMem = e.target.closest('[data-del-member]');
         if (delMem) {
