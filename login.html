@@ -173,6 +173,7 @@
         <div id="regStepPassword" class="hidden space-y-4">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold">Langkah 3 / 3 · Buat Password</span>
+            <button type="button" id="btnCancelReg3" class="text-xs text-slate-500 hover:text-rose-600 font-semibold">Batal</button>
           </div>
           <div>
             <h2 class="font-display font-bold text-lg text-slate-900">Buat Password Akun</h2>
@@ -522,6 +523,7 @@
 
       document.getElementById('btnCancelReg1').addEventListener('click', cancelTempRegistration);
       document.getElementById('btnCancelReg2').addEventListener('click', cancelTempRegistration);
+      document.getElementById('btnCancelReg3').addEventListener('click', cancelTempRegistration);
 
       // STEP 2: KIRIM NAMA & EMAIL -> KIRIM OTP KE EMAIL
       document.getElementById('formRegData').addEventListener('submit', async (e) => {
