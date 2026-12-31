@@ -55,16 +55,16 @@
         <a href="dokumentasi.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium bg-emeraldDeep text-white shadow-sm flex items-center gap-1.5">
           <i data-lucide="images" class="w-4 h-4"></i> Dokumentasi
         </a>
-        <a href="paneladmin.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-white/80 flex items-center gap-1.5 transition">
+        <a id="navPanelAdmin" href="paneladmin.html" class="admin-only-nav hidden whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-white/80 flex items-center gap-1.5 transition">
           <i data-lucide="shield-check" class="w-4 h-4"></i> Panel Admin
         </a>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span id="roleBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-700 border border-stone-200">Role: Public</span>
+        <span id="roleBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-700 border border-stone-200">Pengunjung</span>
         <button id="btnAuthHeader" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emeraldDeep text-white hover:bg-emerald-900 transition">
           <i data-lucide="key-round" class="w-4 h-4"></i>
-          <span id="authBtnLabel">Masuk</span>
+          <span id="authBtnLabel">Login Admin</span>
         </button>
         <button id="btnLogoutHeader" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
           <i data-lucide="log-out" class="w-4 h-4"></i> Logout
@@ -138,7 +138,7 @@
     </div>
   </div>
 
-  <!-- ===================== GENERIC MODAL (UPLOAD / EDIT NAMA / LOGIN / CONFIRM) ===================== -->
+  <!-- ===================== GENERIC MODAL ===================== -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
@@ -178,8 +178,6 @@
       const s = String(r || 'public').trim().toLowerCase().replace(/\s+/g, '_');
       if (s === 'super_admin' || s === 'superadmin') return 'super_admin';
       if (s === 'admin') return 'admin';
-      if (s === 'editor') return 'editor';
-      if (s === 'viewer') return 'viewer';
       return 'public';
     }
     function isAdminOrSuper() {
@@ -258,7 +256,7 @@
         if ((id === 'adm-001' || id === '085726207090' || id === 'admin') && (pass === 'adm340410' || pass === '000001')) {
           return { token: 'DEMO-SUPER', session: { user_id: 'adm-001', nama_tampilan: 'admin', role: 'Super_Admin', role_key: 'super_admin' } };
         }
-        throw new Error('Mode Demo: Gunakan adm-001 / adm340410.');
+        throw new Error('Login khusus Admin & Super Admin. (Demo: adm-001 / adm340410)');
       }
       if (action === 'upload_media_file') {
         return { file_url: payload.base64, preview_url: payload.base64, thumbnail_url: payload.base64 };
@@ -290,9 +288,15 @@
         try {
           state.isDemo = false;
           const data = await apiCall('bootstrap', {});
-          if (data.session && data.session.role_key !== 'public') {
+          const serverRk = normalizeRoleKey(data.session?.role_key || data.session?.role);
+          if (serverRk === 'admin' || serverRk === 'super_admin') {
             state.session = data.session;
             safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
+          } else {
+            state.token = '';
+            state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', role: 'Public', role_key: 'public' };
+            safeSetStorage(STORAGE_KEYS.TOKEN, null);
+            safeSetStorage(STORAGE_KEYS.SESSION, null);
           }
           state.config = { ...state.config, ...(data.config || {}) };
           state.anggota = data.anggota || [];
@@ -324,11 +328,13 @@
     function renderAll() {
       document.getElementById('headerTitle').textContent = 'Dokumentasi — ' + (state.config.nama_keluarga || 'Silsilah Keluarga');
 
-      const rk = normalizeRoleKey(state.session.role_key || state.session.role);
-      const isLoggedIn = rk !== 'public';
-      document.getElementById('roleBadge').textContent = 'Role: ' + (state.session.role || 'Public');
-      document.getElementById('btnAuthHeader').classList.toggle('hidden', isLoggedIn);
-      document.getElementById('btnLogoutHeader').classList.toggle('hidden', !isLoggedIn);
+      const isLoggedAdmin = isAdminOrSuper();
+      document.getElementById('roleBadge').textContent = isLoggedAdmin ? ('Role: ' + state.session.role) : 'Pengunjung';
+      document.getElementById('btnAuthHeader').classList.toggle('hidden', isLoggedAdmin);
+      document.getElementById('btnLogoutHeader').classList.toggle('hidden', !isLoggedAdmin);
+
+      // Menu Panel Admin hanya tampil jika Admin / Super_Admin sudah login
+      document.querySelectorAll('.admin-only-nav').forEach(el => el.classList.toggle('hidden', !isLoggedAdmin));
 
       const selAng = document.getElementById('filterAnggota');
       const prevAng = selAng.value;
@@ -435,11 +441,11 @@
 
     function closeLightbox() {
       document.getElementById('lightboxOverlay').classList.add('hidden');
-      document.getElementById('lbMediaContainer').innerHTML = ''; // Hentikan pemutaran video
+      document.getElementById('lbMediaContainer').innerHTML = '';
     }
 
     /* ==========================================================================
-     * MODALS (UPLOAD, EDIT NAMA FILE, LOGIN, KONFIRMASI)
+     * MODALS (UPLOAD, EDIT NAMA FILE, LOGIN KHUSUS ADMIN, KONFIRMASI)
      * ========================================================================== */
     function openModal(title, html) {
       document.getElementById('modalTitle').textContent = title;
@@ -483,7 +489,7 @@
           <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
             <label class="block text-xs font-bold text-emeraldDeep">Upload File Langsung dari HP / Komputer (Maks 15 MB)</label>
             <input id="inputMediaFile" type="file" accept="image/*,video/*,application/pdf" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emeraldDeep file:text-white file:font-semibold" />
-            <p class="text-[11px] text-slate-500">File akan otomatis diunggah ke Google Drive keluarga. Untuk video besar (&gt;15 MB), tempel link Google Drive / YouTube di bawah.</p>
+            <p class="text-[11px] text-slate-500">File otomatis tersimpan di Google Drive keluarga. Untuk video besar (&gt;15 MB), tempel link Google Drive / YouTube di bawah.</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Atau Tempel URL Foto / Video / Google Drive / YouTube</label>
@@ -571,8 +577,9 @@
     }
 
     function openLoginModal() {
-      openModal('Masuk Akun Admin / Keluarga', `
+      openModal('Login Khusus Super Admin &amp; Admin', `
         <form id="formLoginDoc" class="space-y-4">
+          <p class="text-xs text-slate-500 bg-stone-50 p-3 rounded-xl border border-stone-200">Login hanya diperuntukkan bagi <strong>Super Admin</strong> dan <strong>Admin</strong>. Anggota keluarga tetap bisa melihat, mengunggah, dan mengubah nama dokumentasi tanpa login.</p>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">User ID atau No. WhatsApp *</label>
             <input name="identifier" required placeholder="Contoh: adm-001 atau 085726207090" class="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm" />
@@ -591,6 +598,10 @@
         const fd = new FormData(e.target);
         try {
           const res = await apiCall('login', { identifier: fd.get('identifier'), pass_id: fd.get('pass_id') });
+          const rk = normalizeRoleKey(res.session?.role_key || res.session?.role);
+          if (rk !== 'admin' && rk !== 'super_admin') {
+            throw new Error('Login hanya diperbolehkan untuk Super Admin dan Admin.');
+          }
           state.token = res.token;
           state.session = res.session;
           safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
