@@ -632,8 +632,8 @@
         'info',
         `<div class="space-y-2.5">
           <div class="p-2.5 rounded-xl bg-white border border-stone-200">
-            <p class="font-bold text-emeraldDeep">1. Daftar Akun Mandiri (Gratis OTP Email)</p>
-            <p class="text-slate-600 mt-0.5">Klik <strong>Masuk / Daftar</strong> di kanan atas, lalu pilih <strong>Daftar</strong>. Masukkan Nama &amp; Email, verifikasi kode OTP 6 digit dari email, lalu buat password.</p>
+            <p class="font-bold text-emeraldDeep">1. Masuk &amp; Daftar Mandiri (OTP Email 6 Digit)</p>
+            <p class="text-slate-600 mt-0.5">Login menggunakan <strong>Username (Nama Tampilan)</strong> dan <strong>Password</strong>. Belum punya akun? Klik <strong>Daftar</strong>, masukkan Nama &amp; Email, masukkan 6 digit OTP (otomatis dicek), lalu buat password.</p>
           </div>
           <div class="p-2.5 rounded-xl bg-white border border-stone-200">
             <p class="font-bold text-emeraldDeep">2. Hak Akses Role Anggota</p>
@@ -894,10 +894,10 @@
       if (action === 'login') {
         const id = String(payload.identifier || '').trim().toLowerCase();
         const pass = String(payload.pass_id || '').trim();
-        if ((id === 'adm-001' || id === '085726207090' || id === 'admin') && (pass === 'adm340410' || pass === '000001')) {
-          return { token: 'DEMO-SUPER', session: { user_id: 'adm-001', nama_tampilan: 'admin', no_wa: '085726207090', role: 'Super_Admin', role_key: 'super_admin', anggota_id: 'ANG-000' } };
+        if ((id === 'adm-001' || id === 'admin') && (pass === 'adm340410' || pass === '000001')) {
+          return { token: 'DEMO-SUPER', session: { user_id: 'adm-001', nama_tampilan: 'admin', email_user: 'admin@silsilah.local', role: 'Super_Admin', role_key: 'super_admin' } };
         }
-        throw new Error('Login hanya untuk Super Admin & Admin. (Demo: adm-001 / adm340410)');
+        throw new Error('Username (Nama Tampilan) atau Password salah. (Demo: admin / adm340410)');
       }
       if (action === 'save_anggota') {
         if (payload.id) {
