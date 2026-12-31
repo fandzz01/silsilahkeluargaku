@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — Silsilah Keluarga</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            emeraldDeep: '#0F4C3A',
+            warmCanvas: '#F8F7F4'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #F8F7F4; color: #1E293B; }
+    .admin-tab.active { background-color: #0F4C3A; color: #FFFFFF; }
+    .pill-radio input:checked + span { background-color: #0F4C3A; color: #FFFFFF; border-color: #0F4C3A; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" class="w-10 h-10 rounded-xl bg-emeraldDeep text-white flex items-center justify-center shrink-0 shadow-sm hover:bg-emerald-900">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </a>
+        <div class="min-w-0">
+          <h1 class="font-display font-bold text-base sm:text-lg text-slate-900 truncate">Panel Admin Silsilah</h1>
+          <p class="text-xs text-slate-500 truncate hidden sm:block">Manajemen Data Anggota, Hak Akses &amp; Konfigurasi Sistem</p>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1 bg-stone-100 p-1 rounded-xl">
+        <a href="index.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-white/80 flex items-center gap-1.5">
+          <i data-lucide="home" class="w-4 h-4"></i> Beranda &amp; Silsilah
+        </a>
+        <a href="dokumentasi.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-white/80 flex items-center gap-1.5">
+          <i data-lucide="images" class="w-4 h-4"></i> Dokumentasi
+        </a>
+        <a href="paneladmin.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium bg-emeraldDeep text-white shadow-sm flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Panel Admin
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="roleBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-700 border border-stone-200">Belum Login</span>
+        <button id="btnLogout" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================== GATE LOGIN (JIKA BELUM LOGIN ADMIN/SUPER_ADMIN) ===================== -->
+    <section id="loginGate" class="max-w-md mx-auto my-8 bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-lg space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-emeraldDeep text-white flex items-center justify-center mx-auto shadow-sm">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <h2 class="font-display text-xl font-bold text-slate-900">Masuk Panel Admin</h2>
+        <p class="text-xs text-slate-500">Gunakan <strong>User ID</strong> atau <strong>No. WhatsApp</strong> serta <strong>Pass ID</strong> yang terdaftar di sheet <code class="bg-stone-100 px-1 rounded">users</code>.</p>
+      </div>
+      <form id="formAdminLogin" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">User ID atau No. WhatsApp *</label>
+          <input name="identifier" required placeholder="Contoh: adm-001 atau 085726207090" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pass ID / Kode OTP *</label>
+          <input name="pass_id" type="password" required placeholder="Masukkan Pass ID..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+        </div>
+        <button id="btnSubmitLogin" type="submit" class="w-full py-2.5 rounded-xl bg-emeraldDeep text-white text-sm font-bold hover:bg-emerald-900 transition shadow-sm">Masuk ke Panel Admin</button>
+      </form>
+      <div class="text-center pt-2 border-t border-stone-100">
+        <a href="index.html" class="text-xs font-semibold text-emeraldDeep hover:underline">← Kembali ke Halaman Silsilah</a>
+      </div>
+    </section>
+
+    <!-- ===================== DASHBOARD ADMIN (SETELAH LOGIN) ===================== -->
+    <section id="adminWorkspace" class="hidden space-y-6">
+      <!-- Role Welcome Banner -->
+      <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="welcomeRoleTag" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emeraldDeep">Admin</span>
+            <span id="welcomeUserId" class="text-xs text-slate-400"></span>
+          </div>
+          <h2 id="welcomeName" class="font-display text-xl font-bold text-slate-900 mt-1">Selamat Datang</h2>
+          <p id="welcomeScope" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="index.html" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-slate-700 hover:bg-stone-50">Buka Pohon Silsilah</a>
+          <a href="dokumentasi.html" class="px-3.5 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-slate-700 hover:bg-stone-50">Buka Dokumentasi</a>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-stone-200 shadow-sm">
+        <button data-atab="anggota" class="admin-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5 transition">
+          <i data-lucide="users" class="w-4 h-4"></i> Kelola Anggota
+        </button>
+        <button data-atab="users" class="super-only hidden admin-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5 transition">
+          <i data-lucide="user-cog" class="w-4 h-4"></i> Manajemen Admin (Users)
+        </button>
+        <button data-atab="koneksi" class="super-only hidden admin-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5 transition">
+          <i data-lucide="plug-zap" class="w-4 h-4"></i> Koneksi Database &amp; API
+        </button>
+        <button data-atab="config" class="super-only hidden admin-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5 transition">
+          <i data-lucide="sliders" class="w-4 h-4"></i> App Config
+        </button>
+        <button data-atab="audit" class="super-only hidden admin-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-1.5 transition">
+          <i data-lucide="history" class="w-4 h-4"></i> Audit Log &amp; Sampah
+        </button>
+      </div>
+
+      <!-- TAB 1: KELOLA ANGGOTA (ADMIN & SUPER_ADMIN) -->
+      <div id="apane-anggota" class="admin-pane space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="relative flex-1 min-w-[220px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchAnggotaAdmin" type="text" placeholder="Cari nama anggota, ID, atau generasi..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+          </div>
+          <button id="btnAddAnggotaAdmin" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 shadow-sm">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Anggota Baru
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="px-4 py-3">ID &amp; Nama</th>
+                <th class="px-4 py-3">Gen</th>
+                <th class="px-4 py-3">L/P</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">No. HP / Domisili</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminAnggotaBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: MANAJEMEN ADMIN & USERS (KHUSUS SUPER_ADMIN) -->
+      <div id="apane-users" class="admin-pane hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-slate-900">Daftar Admin &amp; Pengguna (<code class="text-xs bg-stone-100 px-1 rounded">users</code>)</h3>
+            <p class="text-xs text-slate-500">Hanya Super Admin yang dapat menambah admin baru, mengubah Pass ID, OTP, atau menonaktifkan akun.</p>
+          </div>
+          <button id="btnAddUser" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 shadow-sm">
+            <i data-lucide="shield-plus" class="w-4 h-4"></i> Tambah Admin / User
+          </button>
+        </div>
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="px-4 py-3">User ID</th>
+                <th class="px-4 py-3">Nama Tampilan</th>
+                <th class="px-4 py-3">No. WA</th>
+                <th class="px-4 py-3">Role</th>
+                <th class="px-4 py-3">Auth OTP</th>
+                <th class="px-4 py-3">Pass ID</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: KONEKSI DATABASE & API (KHUSUS SUPER_ADMIN) -->
+      <div id="apane-koneksi" class="admin-pane hidden space-y-4">
+        <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-display font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="plug-zap" class="w-5 h-5 text-emeraldDeep"></i> Pengaturan Koneksi Database Google Apps Script
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">Menu ini hanya dapat diakses oleh <strong>Super_Admin</strong>. Spreadsheet target: <code class="bg-stone-100 px-1.5 py-0.5 rounded">12QqP6YqIPSLC7tJhNbEdQAYgvONMvhpMkI8W0TwdPGg</code>.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="inputGasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+            <button id="btnSaveGasUrl" type="button" class="px-4 py-2.5 rounded-xl bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Simpan &amp; Hubungkan</button>
+            <button id="btnResetDefaultUrl" type="button" class="px-4 py-2.5 rounded-xl border border-stone-300 text-slate-700 text-sm font-semibold hover:bg-stone-50">URL Default</button>
+          </div>
+          <div class="pt-3 border-t border-stone-100 flex flex-wrap gap-2">
+            <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 text-xs font-semibold text-slate-700 hover:bg-stone-50">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Ekspor CSV Anggota
+            </button>
+            <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-stone-300 text-xs font-semibold text-slate-700 hover:bg-stone-50">
+              <i data-lucide="download" class="w-4 h-4"></i> Ekspor Backup JSON Lengkap
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: APP CONFIG (KHUSUS SUPER_ADMIN) -->
+      <div id="apane-config" class="admin-pane hidden space-y-4">
+        <div class="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm space-y-4">
+          <h3 class="font-display font-bold text-slate-900">Konfigurasi Aplikasi (<code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded">app_config</code>)</h3>
+          <form id="formAppConfig" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Keluarga</label>
+              <input name="nama_keluarga" type="text" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tagline / Subjudul</label>
+              <input name="tagline" type="text" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Akses Publik Tanpa Login</label>
+              <select name="allow_public_view" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+                <option value="true">Izinkan (Kontak tetap terfilter)</option>
+                <option value="false">Wajib Login</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Default Visibilitas Kontak</label>
+              <select name="visibilitas_default" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+                <option value="PUBLIK">PUBLIK</option>
+                <option value="KELUARGA">KELUARGA</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
+            </div>
+            <div class="md:col-span-2 flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Simpan Konfigurasi</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 5: AUDIT LOG & KOTAK SAMPAH (KHUSUS SUPER_ADMIN) -->
+      <div id="apane-audit" class="admin-pane hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-stone-200 flex items-center justify-between">
+            <h3 class="font-display font-bold text-slate-900">Kotak Sampah (Pulihkan Data Soft-Delete)</h3>
+            <button id="btnRefreshTrash" type="button" class="text-xs font-semibold text-emeraldDeep hover:underline">Muat Ulang</button>
+          </div>
+          <div id="listTrash" class="divide-y divide-stone-100 max-h-72 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-stone-200 flex items-center justify-between">
+            <h3 class="font-display font-bold text-slate-900">Audit Log Aktivitas (<code class="text-xs bg-stone-100 px-1 rounded">audit_log</code>)</h3>
+            <button id="btnRefreshAudit" type="button" class="text-xs font-semibold text-emeraldDeep hover:underline">Segarkan</button>
+          </div>
+          <div class="overflow-x-auto max-h-96 custom-scroll">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-stone-50 border-b border-stone-200 text-slate-500 uppercase">
+                <tr>
+                  <th class="px-4 py-2.5">Waktu</th>
+                  <th class="px-4 py-2.5">User ID</th>
+                  <th class="px-4 py-2.5">Aksi</th>
+                  <th class="px-4 py-2.5">Tabel</th>
+                  <th class="px-4 py-2.5">Ringkasan</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogBody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
+        <h3 id="modalTitle" class="font-display font-bold text-base sm:text-lg text-slate-900">Form</h3>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto custom-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+
+  <script>
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzpVbqy0EKGN9MhxRhzK0pX9iZPmf4pqHiTd0ziEBfMJkLJ8r9mNehA89ivYBdJIAc/exec';
+
+    const STORAGE_KEYS = {
+      GAS_URL: 'silsilah_gas_url_v2',
+      TOKEN: 'silsilah_token_v2',
+      SESSION: 'silsilah_session_v2'
+    };
+
+    const state = {
+      gasUrl: '',
+      isDemo: false,
+      token: '',
+      session: { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', role: 'Public', role_key: 'public' },
+      config: { nama_keluarga: 'Keluarga Besar Silsilah', tagline: '', allow_public_view: 'true', visibilitas_default: 'KELUARGA' },
+      anggota: [],
+      users: [],
+      audit_log: [],
+      deleted_records: []
+    };
+
+    function safeGetStorage(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+    function safeSetStorage(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+    function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    function normalizeRoleKey(r) {
+      const s = String(r || 'public').trim().toLowerCase().replace(/\s+/g, '_');
+      if (s === 'super_admin' || s === 'superadmin') return 'super_admin';
+      if (s === 'admin') return 'admin';
+      if (s === 'editor') return 'editor';
+      if (s === 'viewer') return 'viewer';
+      return 'public';
+    }
+    function isAdmin() { const rk = normalizeRoleKey(state.session.role_key || state.session.role); return rk === 'admin' || rk === 'super_admin'; }
+    function isSuperAdmin() { return normalizeRoleKey(state.session.role_key || state.session.role) === 'super_admin'; }
+
+    function showToast(msg, type = 'success') {
+      const wrap = document.getElementById('toastContainer');
+      const colors = { success: 'bg-emeraldDeep text-white border-emerald-700', error: 'bg-rose-700 text-white border-rose-800', info: 'bg-slate-800 text-white border-slate-700' };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transition ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 250); }, 3500);
+    }
+
+    async function apiCall(action, payload = {}) {
+      if (state.isDemo || !state.gasUrl) return handleDemoAction(action, payload);
+      const res = await fetch(state.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, token: state.token, payload })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan pada server.');
+      return json.data;
+    }
+
+    function handleDemoAction(action, payload) {
+      const now = new Date().toISOString();
+      if (action === 'login') {
+        const id = String(payload.identifier || '').trim().toLowerCase();
+        const pass = String(payload.pass_id || '').trim();
+        if ((id === 'adm-001' || id === '085726207090' || id === 'admin') && (pass === 'adm340410' || pass === '000001')) {
+          return { token: 'DEMO-SUPER', session: { user_id: 'adm-001', nama_tampilan: 'admin', no_wa: '085726207090', role: 'Super_Admin', role_key: 'super_admin', anggota_id: 'ANG-000' } };
+        }
+        throw new Error('Akun tidak valid. Demo Super Admin: adm-001 / adm340410.');
+      }
+      if (action === 'save_anggota') {
+        if (payload.id) {
+          const i = state.anggota.findIndex(a => a.id === payload.id);
+          if (i !== -1) state.anggota[i] = { ...state.anggota[i], ...payload };
+        } else {
+          state.anggota.push({ ...payload, id: 'ANG-' + Date.now().toString().slice(-5), is_deleted: false });
+        }
+        return { ok: true };
+      }
+      if (action === 'delete_anggota') {
+        const idx = state.anggota.findIndex(a => a.id === payload.id);
+        if (idx !== -1) {
+          const [rm] = state.anggota.splice(idx, 1);
+          state.deleted_records.push({ tabel: 'anggota', id: rm.id, label: rm.nama_lengkap, raw: rm });
+        }
+        return { ok: true };
+      }
+      if (action === 'save_user') {
+        const i = state.users.findIndex(u => u.user_id === payload.user_id);
+        if (i !== -1) state.users[i] = { ...state.users[i], ...payload };
+        else state.users.push({ ...payload, user_id: payload.user_id || ('adm-00' + (state.users.length + 1)), created_at: now });
+        return { ok: true };
+      }
+      if (action === 'save_config') { state.config[payload.config_key] = payload.config_value; return { ok: true }; }
+      if (action === 'restore_record') {
+        const idx = state.deleted_records.findIndex(d => d.id === payload.id);
+        if (idx !== -1) {
+          const [item] = state.deleted_records.splice(idx, 1);
+          if (item.raw && item.tabel === 'anggota') state.anggota.push(item.raw);
+        }
+        return { ok: true };
+      }
+      if (action === 'get_audit_log') return state.audit_log;
+      if (action === 'get_deleted_records') return state.deleted_records;
+      return { ok: true };
+    }
+
+    async function loadAdminData() {
+      state.gasUrl = (safeGetStorage(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL).trim();
+      state.token = safeGetStorage(STORAGE_KEYS.TOKEN);
+      const savedSession = safeGetStorage(STORAGE_KEYS.SESSION);
+      if (savedSession) { try { state.session = JSON.parse(savedSession); } catch (e) {} }
+
+      document.getElementById('inputGasUrl').value = state.gasUrl;
+
+      if (state.gasUrl) {
+        try {
+          state.isDemo = false;
+          const data = await apiCall('bootstrap', {});
+          if (data.session && data.session.role_key !== 'public') {
+            state.session = data.session;
+            safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
+          }
+          state.config = { ...state.config, ...(data.config || {}) };
+          state.anggota = data.anggota || [];
+          state.users = data.users || [];
+        } catch (err) {
+          state.isDemo = true;
+          loadDemoFallback();
+        }
+      } else {
+        state.isDemo = true;
+        loadDemoFallback();
+      }
+      renderUI();
+      if (isSuperAdmin() && !state.isDemo) refreshAuditAndTrash();
+    }
+
+    function loadDemoFallback() {
+      state.anggota = [
+        { id: 'ANG-001', nama_lengkap: 'R. Sastrodihardjo', nama_panggilan: 'Eyang Kakung', jenis_kelamin: 'L', generasi: 1, status_hidup: 'Wafat', nomor_hp: '', alamat_domisili: 'Yogyakarta' },
+        { id: 'ANG-007', nama_lengkap: 'Dimas Pratama Wijaya', nama_panggilan: 'Dimas', jenis_kelamin: 'L', generasi: 3, status_hidup: 'Hidup', nomor_hp: '0856-4321-0007', alamat_domisili: 'Jakarta Selatan' }
+      ];
+      state.users = [
+        { user_id: 'adm-001', nama_tampilan: 'admin', no_wa: '085726207090', auth_otp: '000001', role: 'Super_Admin', anggota_id: 'ANG-000', pass_id: 'adm340410', is_active: true }
+      ];
+    }
+
+    async function refreshAuditAndTrash() {
+      if (!isSuperAdmin()) return;
+      try {
+        const [logs, del] = await Promise.all([apiCall('get_audit_log', { limit: 100 }), apiCall('get_deleted_records', {})]);
+        state.audit_log = logs || [];
+        state.deleted_records = del || [];
+        renderAuditAndTrash();
+      } catch (e) {}
+    }
+
+    function renderUI() {
+      const loggedAdmin = isAdmin();
+      const superAdm = isSuperAdmin();
+
+      document.getElementById('loginGate').classList.toggle('hidden', loggedAdmin);
+      document.getElementById('adminWorkspace').classList.toggle('hidden', !loggedAdmin);
+      document.getElementById('btnLogout').classList.toggle('hidden', !loggedAdmin);
+      document.getElementById('roleBadge').textContent = loggedAdmin ? ('Role: ' + state.session.role) : 'Belum Login';
+
+      if (!loggedAdmin) {
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      document.getElementById('welcomeRoleTag').textContent = state.session.role;
+      document.getElementById('welcomeUserId').textContent = state.session.user_id || '';
+      document.getElementById('welcomeName').textContent = 'Halo, ' + (state.session.nama_tampilan || 'Admin');
+      document.getElementById('welcomeScope').textContent = superAdm
+        ? 'Akses Penuh Super Admin: Kelola Anggota, Tambah/Edit Admin, Koneksi Database API, App Config, dan Audit Log.'
+        : 'Akses Admin: Anda dapat menambah, mengedit, dan menghapus data anggota keluarga.';
+
+      // Tampilkan menu khusus Super_Admin HANYA jika role === Super_Admin
+      document.querySelectorAll('.super-only').forEach(el => el.classList.toggle('hidden', !superAdm));
+
+      renderAnggotaTable();
+      if (superAdm) {
+        renderUsersTable();
+        const cfgForm = document.getElementById('formAppConfig');
+        cfgForm.nama_keluarga.value = state.config.nama_keluarga || '';
+        cfgForm.tagline.value = state.config.tagline || '';
+        cfgForm.allow_public_view.value = String(state.config.allow_public_view || 'true');
+        cfgForm.visibilitas_default.value = state.config.visibilitas_default || 'KELUARGA';
+        renderAuditAndTrash();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAnggotaTable() {
+      const q = document.getElementById('searchAnggotaAdmin').value.trim().toLowerCase();
+      const rows = state.anggota.filter(m => !q || (m.nama_lengkap + ' ' + m.id + ' gen ' + m.generasi).toLowerCase().includes(q));
+      const tbody = document.getElementById('adminAnggotaBody');
+      tbody.innerHTML = rows.length
+        ? rows.map(m => `
+          <tr class="hover:bg-stone-50">
+            <td class="px-4 py-3"><div class="font-semibold text-slate-900">${esc(m.nama_lengkap)}</div><div class="text-xs text-slate-400">${esc(m.id)} · ${esc(m.nama_panggilan || '—')}</div></td>
+            <td class="px-4 py-3">Gen ${esc(m.generasi)}</td>
+            <td class="px-4 py-3">${esc(m.jenis_kelamin || '—')}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${String(m.status_hidup).toLowerCase() === 'wafat' ? 'bg-stone-100 text-stone-600' : 'bg-emerald-100 text-emerald-700'}">${esc(m.status_hidup || 'Hidup')}</span></td>
+            <td class="px-4 py-3 text-xs">${esc(m.nomor_hp || '—')}<div class="text-slate-500">${esc(m.alamat_domisili || '')}</div></td>
+            <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+              <button type="button" data-edit-anggota="${esc(m.id)}" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold text-slate-700 hover:bg-stone-100">Edit</button>
+              <button type="button" data-del-anggota="${esc(m.id)}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-xs font-semibold text-rose-700 hover:bg-rose-50">Hapus</button>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada data anggota.</td></tr>';
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('adminUsersBody');
+      tbody.innerHTML = state.users.length
+        ? state.users.map(u => `
+          <tr class="hover:bg-stone-50">
+            <td class="px-4 py-3 font-mono font-semibold text-slate-800">${esc(u.user_id)}</td>
+            <td class="px-4 py-3 font-semibold text-slate-900">${esc(u.nama_tampilan)}</td>
+            <td class="px-4 py-3">${esc(u.no_wa || '—')}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${normalizeRoleKey(u.role) === 'super_admin' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emeraldDeep'}">${esc(u.role)}</span></td>
+            <td class="px-4 py-3 font-mono text-xs">${esc(u.auth_otp || '—')}</td>
+            <td class="px-4 py-3 font-mono text-xs">${esc(u.pass_id || '—')}</td>
+            <td class="px-4 py-3">${String(u.is_active).toLowerCase() !== 'false' ? '<span class="text-emerald-700 font-semibold">Aktif</span>' : '<span class="text-rose-600 font-semibold">Nonaktif</span>'}</td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" data-edit-user="${esc(u.user_id)}" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">Edit</button>
+            </td>
+          </tr>`).join('')
+        : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada data users.</td></tr>';
+    }
+
+    function renderAuditAndTrash() {
+      document.getElementById('listTrash').innerHTML = state.deleted_records.length
+        ? state.deleted_records.map(d => `
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div><p class="font-semibold text-xs text-slate-900">[${esc(d.tabel)}] ${esc(d.label)}</p><p class="text-[11px] text-slate-500">ID: ${esc(d.id)}</p></div>
+            <button type="button" data-restore-tabel="${esc(d.tabel)}" data-restore-id="${esc(d.id)}" class="px-3 py-1 rounded-lg bg-emerald-50 text-emeraldDeep border border-emerald-200 text-xs font-semibold hover:bg-emerald-100">Pulihkan</button>
+          </div>`).join('')
+        : '<div class="p-4 text-xs text-slate-400">Kotak sampah kosong.</div>';
+
+      document.getElementById('auditLogBody').innerHTML = state.audit_log.length
+        ? state.audit_log.slice(0, 80).map(l => `
+          <tr>
+            <td class="px-4 py-2 text-slate-500 whitespace-nowrap">${esc(String(l.timestamp || '').replace('T', ' ').slice(0, 19))}</td>
+            <td class="px-4 py-2 font-medium">${esc(l.user_id)}</td>
+            <td class="px-4 py-2"><span class="px-1.5 py-0.5 rounded bg-stone-100 font-semibold">${esc(l.aksi)}</span></td>
+            <td class="px-4 py-2 text-slate-600">${esc(l.tabel_target)}</td>
+            <td class="px-4 py-2 text-slate-800">${esc(l.ringkasan_perubahan)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada log audit.</td></tr>';
+    }
+
+    /* ==========================================================================
+     * MODALS (FORM ANGGOTA USER-FRIENDLY & FORM USER/ADMIN 10 KOLOM)
+     * ========================================================================== */
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+
+    function openAnggotaModal(memberId = '') {
+      const m = memberId ? (state.anggota.find(a => a.id === memberId) || {}) : {};
+      const isWafat = String(m.status_hidup || 'Hidup').toLowerCase() === 'wafat';
+      const memberOpts = '<option value="">— Tidak dipilih —</option>' + state.anggota.map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
+
+      openModal(memberId ? 'Edit Data Anggota' : 'Tambah Anggota Baru', `
+        <form id="formAnggotaAdmin" class="space-y-4 text-sm">
+          <input type="hidden" name="id" value="${esc(m.id || '')}" />
+          <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emeraldDeep">1. Identitas Utama</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+                <input name="nama_lengkap" required value="${esc(m.nama_lengkap || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Panggilan</label>
+                <input name="nama_panggilan" value="${esc(m.nama_panggilan || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="pill-radio cursor-pointer"><input type="radio" name="jenis_kelamin" value="L" class="hidden" ${(m.jenis_kelamin || 'L') === 'L' ? 'checked' : ''} /><span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold">Laki-laki</span></label>
+                  <label class="pill-radio cursor-pointer"><input type="radio" name="jenis_kelamin" value="P" class="hidden" ${m.jenis_kelamin === 'P' ? 'checked' : ''} /><span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold">Perempuan</span></label>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Generasi *</label>
+                <input id="admInputGen" name="generasi" type="number" min="1" max="20" required value="${esc(m.generasi || 1)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Status Hidup</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="pill-radio cursor-pointer"><input type="radio" name="status_hidup" value="Hidup" class="hidden" ${!isWafat ? 'checked' : ''} /><span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold">Hidup</span></label>
+                  <label class="pill-radio cursor-pointer"><input type="radio" name="status_hidup" value="Wafat" class="hidden" ${isWafat ? 'checked' : ''} /><span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold">Wafat</span></label>
+                </div>
+              </div>
+            </div>
+            <div id="admWafatWrap" class="${isWafat ? '' : 'hidden'} grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Wafat</label><input name="tanggal_wafat" type="date" value="${esc(m.tanggal_wafat || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" /></div>
+              <div><label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Makam</label><input name="tempat_makam" value="${esc(m.tempat_makam || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" /></div>
+            </div>
+          </div>
+
+          ${!memberId ? `
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">2. Tautkan Orangtua / Pasangan Sekaligus (Opsional)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Ayah</label><select id="admQAyah" name="quick_ayah_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${memberOpts}</select></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Ibu</label><select id="admQIbu" name="quick_ibu_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${memberOpts}</select></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Pasangan</label><select name="quick_pasangan_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${memberOpts}</select></div>
+            </div>
+          </div>` : ''}
+
+          <details class="rounded-xl border border-stone-200 bg-white p-4" ${memberId ? 'open' : ''}>
+            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-600 select-none">3. Detail Kelahiran, Kontak &amp; Biografi (Opsional)</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Lahir</label><input name="tempat_lahir" value="${esc(m.tempat_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir</label><input name="tanggal_lahir" type="date" value="${esc(m.tanggal_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Perkiraan Tahun Lahir</label><input name="perkiraan_tahun_lahir" type="number" value="${esc(m.perkiraan_tahun_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Anak Ke-</label><input name="anak_ke" type="number" min="1" value="${esc(m.anak_ke || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP / WA</label><input name="nomor_hp" value="${esc(m.nomor_hp || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Visibilitas Kontak</label><select name="visibilitas_kontak" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white"><option value="PUBLIK" ${m.visibilitas_kontak === 'PUBLIK' ? 'selected' : ''}>PUBLIK</option><option value="KELUARGA" ${(m.visibilitas_kontak || 'KELUARGA') === 'KELUARGA' ? 'selected' : ''}>KELUARGA</option><option value="ADMIN" ${m.visibilitas_kontak === 'ADMIN' ? 'selected' : ''}>ADMIN</option></select></div>
+              <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Domisili</label><input name="alamat_domisili" value="${esc(m.alamat_domisili || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
+              <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">URL Foto Profil</label><input name="foto_url" type="url" value="${esc(m.foto_url || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
+              <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label><textarea name="catatan" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300">${esc(m.catatan || '')}</textarea></div>
+            </div>
+          </details>
+
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Anggota</button>
+          </div>
+        </form>`);
+
+      const form = document.getElementById('formAnggotaAdmin');
+      form.querySelectorAll('input[name="status_hidup"]').forEach(r => {
+        r.addEventListener('change', () => document.getElementById('admWafatWrap').classList.toggle('hidden', r.value !== 'Wafat' || !r.checked));
+      });
+      ['admQAyah', 'admQIbu'].forEach(selId => {
+        const el = document.getElementById(selId);
+        if (el) el.addEventListener('change', () => {
+          const p = state.anggota.find(x => x.id === el.value);
+          if (p && p.generasi) document.getElementById('admInputGen').value = Number(p.generasi) + 1;
+        });
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiCall('save_anggota', Object.fromEntries(new FormData(form).entries()));
+          closeModal();
+          showToast('Data anggota tersimpan.');
+          if (!state.isDemo) await loadAdminData(); else renderUI();
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    }
+
+    function openUserModal(userId = '') {
+      const u = userId ? (state.users.find(x => x.user_id === userId) || {}) : {};
+      const memberOpts = '<option value="ANG-000">ANG-000 (Umum / Admin)</option>' + state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.nama_lengkap)}</option>`).join('');
+
+      openModal(userId ? 'Edit Admin / Pengguna' : 'Tambah Admin / Pengguna Baru', `
+        <form id="formUserAdmin" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">User ID (Kosongkan untuk otomatis)</label>
+            <input name="user_id" value="${esc(u.user_id || '')}" ${userId ? 'readonly class="w-full px-3 py-2 rounded-lg border border-stone-200 bg-stone-100"' : 'placeholder="Contoh: adm-002" class="w-full px-3 py-2 rounded-lg border border-stone-300"'} />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Tampilan *</label>
+            <input name="nama_tampilan" required value="${esc(u.nama_tampilan || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp *</label>
+            <input name="no_wa" required placeholder="08xxxxxxxxxx" value="${esc(u.no_wa || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Auth OTP (6 digit)</label>
+            <input name="auth_otp" placeholder="Contoh: 000002" value="${esc(u.auth_otp || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Role *</label>
+            <select name="role" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="Admin" ${normalizeRoleKey(u.role) === 'admin' ? 'selected' : ''}>Admin (Kelola Anggota)</option>
+              <option value="Super_Admin" ${normalizeRoleKey(u.role) === 'super_admin' ? 'selected' : ''}>Super_Admin (Akses Penuh)</option>
+              <option value="Editor" ${normalizeRoleKey(u.role) === 'editor' ? 'selected' : ''}>Editor</option>
+              <option value="Viewer" ${normalizeRoleKey(u.role) === 'viewer' ? 'selected' : ''}>Viewer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pass ID *</label>
+            <input name="pass_id" ${userId ? '' : 'required'} placeholder="${userId ? 'Kosongkan jika tidak diubah' : 'Masukkan Pass ID...'}" value="${esc(u.pass_id || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tautkan Anggota ID</label>
+            <select name="anggota_id" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Aktif</label>
+            <select name="is_active" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="true" ${String(u.is_active).toLowerCase() !== 'false' ? 'selected' : ''}>Aktif (true)</option>
+              <option value="false" ${String(u.is_active).toLowerCase() === 'false' ? 'selected' : ''}>Nonaktif (false)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Pengguna</button>
+          </div>
+        </form>`);
+
+      const form = document.getElementById('formUserAdmin');
+      if (u.anggota_id) form.anggota_id.value = u.anggota_id;
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const obj = Object.fromEntries(new FormData(form).entries());
+        obj.is_active = obj.is_active === 'true';
+        try {
+          await apiCall('save_user', obj);
+          closeModal();
+          showToast('Akun admin/pengguna berhasil disimpan.');
+          if (!state.isDemo) await loadAdminData(); else renderUI();
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function initEvents() {
+      document.getElementById('formAdminLogin').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const btn = document.getElementById('btnSubmitLogin');
+        btn.disabled = true; btn.textContent = 'Memeriksa...';
+        try {
+          const res = await apiCall('login', { identifier: fd.get('identifier'), pass_id: fd.get('pass_id') });
+          const rk = normalizeRoleKey(res.session.role_key || res.session.role);
+          if (rk !== 'admin' && rk !== 'super_admin') {
+            throw new Error('Akun Anda bukan Admin atau Super Admin.');
+          }
+          state.token = res.token;
+          state.session = res.session;
+          safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
+          safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
+          showToast('Berhasil masuk sebagai ' + res.session.role);
+          await loadAdminData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false; btn.textContent = 'Masuk ke Panel Admin';
+        }
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', () => {
+        state.token = '';
+        state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', role: 'Public', role_key: 'public' };
+        safeSetStorage(STORAGE_KEYS.TOKEN, null);
+        safeSetStorage(STORAGE_KEYS.SESSION, null);
+        showToast('Anda telah Logout.', 'info');
+        renderUI();
+      });
+
+      document.querySelectorAll('.admin-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.atab;
+          if (t !== 'anggota' && !isSuperAdmin()) {
+            showToast('Menu ini khusus Super Admin.', 'error');
+            return;
+          }
+          document.querySelectorAll('.admin-pane').forEach(p => p.classList.add('hidden'));
+          document.getElementById('apane-' + t).classList.remove('hidden');
+          document.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('active', b.dataset.atab === t));
+          if (t === 'audit') refreshAuditAndTrash();
+        });
+      });
+
+      document.getElementById('searchAnggotaAdmin').addEventListener('input', renderAnggotaTable);
+      document.getElementById('btnAddAnggotaAdmin').addEventListener('click', () => openAnggotaModal());
+      document.getElementById('btnAddUser').addEventListener('click', () => openUserModal());
+
+      document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
+        if (!isSuperAdmin()) return;
+        const url = document.getElementById('inputGasUrl').value.trim();
+        if (!/^https:\/\/script\.google\.com\//i.test(url)) {
+          showToast('URL Google Apps Script harus diawali https://script.google.com/', 'error');
+          return;
+        }
+        safeSetStorage(STORAGE_KEYS.GAS_URL, url);
+        showToast('URL koneksi diperbarui. Memuat ulang data...');
+        loadAdminData();
+      });
+
+      document.getElementById('btnResetDefaultUrl').addEventListener('click', () => {
+        if (!isSuperAdmin()) return;
+        safeSetStorage(STORAGE_KEYS.GAS_URL, DEFAULT_GAS_URL);
+        document.getElementById('inputGasUrl').value = DEFAULT_GAS_URL;
+        loadAdminData();
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const cols = ['id', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'status_hidup', 'generasi', 'nomor_hp', 'alamat_domisili'];
+        const rows = [cols.join(',')].concat(state.anggota.map(m => cols.map(c => '"' + String(m[c] || '').replace(/"/g, '""') + '"').join(',')));
+        downloadBlob(rows.join('\n'), 'silsilah_anggota.csv', 'text/csv;charset=utf-8');
+        showToast('CSV anggota berhasil diunduh.');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', async () => {
+        try {
+          const data = !state.isDemo ? await apiCall('export_backup', {}) : { exported_at: new Date().toISOString(), anggota: state.anggota, users: state.users, config: state.config };
+          downloadBlob(JSON.stringify(data, null, 2), 'backup_silsilah_keluarga.json', 'application/json');
+          showToast('Backup JSON berhasil diunduh.');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      document.getElementById('formAppConfig').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isSuperAdmin()) return;
+        try {
+          const fd = new FormData(e.target);
+          for (const [k, v] of fd.entries()) {
+            await apiCall('save_config', { config_key: k, config_value: v });
+            state.config[k] = v;
+          }
+          showToast('Konfigurasi aplikasi berhasil disimpan.');
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+
+      document.getElementById('btnRefreshTrash').addEventListener('click', refreshAuditAndTrash);
+      document.getElementById('btnRefreshAudit').addEventListener('click', refreshAuditAndTrash);
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target.id === 'modalOverlay') closeModal(); });
+
+      document.body.addEventListener('click', (e) => {
+        const editAng = e.target.closest('[data-edit-anggota]');
+        if (editAng) { openAnggotaModal(editAng.dataset.editAnggota); return; }
+
+        const delAng = e.target.closest('[data-del-anggota]');
+        if (delAng) {
+          const id = delAng.dataset.delAnggota;
+          openModal('Konfirmasi Hapus Anggota', `
+            <p class="text-sm text-slate-700">Hapus sementara anggota <strong>${esc(id)}</strong>?</p>
+            <div class="flex justify-end gap-2 pt-3">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-semibold">Batal</button>
+              <button type="button" id="btnConfirmDelAng" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Hapus</button>
+            </div>`);
+          document.getElementById('btnConfirmDelAng').addEventListener('click', async () => {
+            closeModal();
+            try {
+              await apiCall('delete_anggota', { id });
+              showToast('Anggota dihapus sementara.');
+              if (!state.isDemo) await loadAdminData(); else renderUI();
+            } catch (err) { showToast(err.message, 'error'); }
+          });
+          return;
+        }
+
+        const editUsr = e.target.closest('[data-edit-user]');
+        if (editUsr) { openUserModal(editUsr.dataset.editUser); return; }
+
+        const restoreBtn = e.target.closest('[data-restore-id]');
+        if (restoreBtn) {
+          apiCall('restore_record', { tabel: restoreBtn.dataset.restoreTabel, id: restoreBtn.dataset.restoreId }).then(() => {
+            showToast('Data berhasil dipulihkan.');
+            loadAdminData();
+          }).catch(err => showToast(err.message, 'error'));
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { initEvents(); loadAdminData(); });
+  </script>
+</body>
+</html>
