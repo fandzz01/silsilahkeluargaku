@@ -196,38 +196,28 @@
     </div>
   </div>
 
-  <!-- ===================== NON-BLOCKING PROGRESS LOADER (1% - 100%) ===================== -->
-  <div id="appLoaderOverlay" class="hidden pointer-events-none fixed inset-0 z-[80] transition-opacity duration-300 opacity-0">
-    <!-- Top Slim Animated Progress Bar -->
-    <div class="fixed top-0 left-0 right-0 h-1.5 bg-emerald-950/10 overflow-hidden">
-      <div id="appLoaderTopBar" class="h-full rounded-r-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500 transition-[width] duration-150 ease-out shadow-[0_0_12px_rgba(16,185,129,0.65)]" style="width: 1%;"></div>
-    </div>
-    <!-- Floating Glassmorphic Progress Pill (Tidak Menutupi Halaman) -->
-    <div id="appLoaderPill" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-2rem)] max-w-xs sm:w-80 bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-2xl rounded-2xl px-4 py-3.5 transition-all duration-300 translate-y-2">
-      <div class="flex items-center gap-3">
-        <div class="relative w-10 h-10 shrink-0 flex items-center justify-center">
-          <div class="loader-ring-outer absolute inset-0 rounded-full border-2 border-emerald-100 border-t-emeraldDeep border-r-amber-500"></div>
-          <div class="loader-ring-inner absolute inset-1.5 rounded-full border-2 border-amber-100 border-b-amber-600 border-l-emerald-600"></div>
-          <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shadow-sm">
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
-          </div>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center justify-between gap-2">
-            <h3 id="appLoaderTitle" class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate">Memuat Database...</h3>
-            <span id="appLoaderPercent" class="font-display font-extrabold text-xs text-emeraldDeep tabular-nums shrink-0 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">1%</span>
-          </div>
-          <p id="appLoaderSubtitle" class="text-[11px] text-slate-500 truncate mt-0.5">Menyinkronkan data silsilah keluarga...</p>
+  <!-- ===================== ANIMATED LOADING OVERLAY ===================== -->
+  <div id="appLoaderOverlay" class="hidden fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-md flex items-center justify-center p-4 transition-opacity duration-300">
+    <div class="animate-pop bg-white/95 rounded-3xl shadow-2xl border border-stone-200/80 p-7 sm:p-8 w-full max-w-sm text-center space-y-5">
+      <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+        <div class="loader-ring-outer absolute inset-0 rounded-full border-[3px] border-emerald-100 border-t-emeraldDeep border-r-amber-500"></div>
+        <div class="loader-ring-inner absolute inset-2.5 rounded-full border-[3px] border-amber-100 border-b-amber-600 border-l-emerald-600"></div>
+        <div class="loader-emblem w-12 h-12 rounded-2xl bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
         </div>
       </div>
-      <div class="mt-2.5 w-full h-1.5 bg-stone-200/90 rounded-full overflow-hidden">
-        <div id="appLoaderPillBar" class="h-full rounded-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500 transition-[width] duration-150 ease-out" style="width: 1%;"></div>
+      <div class="space-y-1.5">
+        <h3 id="appLoaderTitle" class="font-display font-extrabold text-lg text-slate-900">Memuat Silsilah Keluarga</h3>
+        <p id="appLoaderSubtitle" class="text-xs text-slate-500 leading-relaxed">Menghubungkan sesi &amp; menyinkronkan database...</p>
+      </div>
+      <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+        <div class="loader-bar-fill w-2/5 h-full rounded-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500"></div>
       </div>
     </div>
   </div>
 
   <!-- MODERN INFO POPUP -->
-  <div id="infoPopupOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="infoPopupOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="animate-pop bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-stone-200">
       <div id="infoPopupHeader" class="p-4 flex items-center gap-3 text-white bg-emeraldDeep">
         <div id="infoPopupIconWrap" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0"></div>
@@ -246,7 +236,7 @@
       GAS_URL: 'silsilah_gas_url_v2',
       TOKEN: 'silsilah_token_v2',
       SESSION: 'silsilah_session_v2',
-      PENDING_REG: 'silsilah_pending_reg_v2'
+      PENDING_REG_ID: 'silsilah_pending_reg_id_v2'
     };
 
     const isEmbedded = window.self !== window.top;
@@ -257,10 +247,50 @@
       nama: '',
       email: ''
     };
+    const sentCancelIds = new Set();
 
     function safeGetStorage(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
     function safeSetStorage(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
     function getGasUrl() { return (safeGetStorage(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL).trim(); }
+
+    function setPendingRegTracking(tempId) {
+      regState.tempUserId = tempId || '';
+      if (tempId && tempId.startsWith('REG-')) {
+        safeSetStorage(STORAGE_KEYS.PENDING_REG_ID, tempId);
+        if (isEmbedded) {
+          try { window.parent.postMessage({ type: 'SILSILAH_REG_ACTIVE', tempUserId: tempId }, '*'); } catch (e) {}
+        }
+      } else {
+        safeSetStorage(STORAGE_KEYS.PENDING_REG_ID, null);
+        if (isEmbedded) {
+          try { window.parent.postMessage({ type: 'SILSILAH_REG_CLEAR' }, '*'); } catch (e) {}
+        }
+      }
+    }
+
+    function sendCancelBeacon(tempId) {
+      const cleanId = String(tempId || '').trim();
+      if (!cleanId || !cleanId.startsWith('REG-') || sentCancelIds.has(cleanId)) return;
+      sentCancelIds.add(cleanId);
+
+      const url = getGasUrl();
+      if (!url) return;
+      const body = JSON.stringify({ action: 'register_cancel', token: '', payload: { temp_user_id: cleanId } });
+      try {
+        if (navigator.sendBeacon) {
+          const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
+          if (navigator.sendBeacon(url, blob)) return;
+        }
+      } catch (e) {}
+      try {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body,
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) {}
+    }
 
     async function apiCall(action, payload = {}) {
       const url = getGasUrl();
@@ -295,76 +325,16 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    let appLoaderTimer = null;
-    let appLoaderHideTimeout = null;
-    let appLoaderProgress = 1;
-
-    function setAppLoaderProgress(pct) {
-      const clamped = Math.max(1, Math.min(100, Math.round(pct)));
-      appLoaderProgress = clamped;
-      const pctEl = document.getElementById('appLoaderPercent');
-      const topBar = document.getElementById('appLoaderTopBar');
-      const pillBar = document.getElementById('appLoaderPillBar');
-      if (pctEl) pctEl.textContent = clamped + '%';
-      if (topBar) topBar.style.width = clamped + '%';
-      if (pillBar) pillBar.style.width = clamped + '%';
-    }
-
-    function showAppLoader(title = 'Memuat Data...', subtitle = 'Menyinkronkan database Silsilah Keluarga...') {
+    function showAppLoader(title = 'Memuat Data...', subtitle = 'Mohon tunggu sebentar, sedang menyinkronkan database...') {
       const ov = document.getElementById('appLoaderOverlay');
       if (!ov) return;
-      if (appLoaderHideTimeout) { clearTimeout(appLoaderHideTimeout); appLoaderHideTimeout = null; }
-      const wasHidden = ov.classList.contains('hidden');
-      const titleEl = document.getElementById('appLoaderTitle');
-      const subEl = document.getElementById('appLoaderSubtitle');
-      if (titleEl) titleEl.textContent = title;
-      if (subEl) subEl.textContent = subtitle;
-
+      document.getElementById('appLoaderTitle').textContent = title;
+      document.getElementById('appLoaderSubtitle').textContent = subtitle;
       ov.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        ov.classList.remove('opacity-0');
-        ov.classList.add('opacity-100');
-        const pill = document.getElementById('appLoaderPill');
-        if (pill) { pill.classList.remove('translate-y-2'); pill.classList.add('translate-y-0'); }
-      });
-
-      if (wasHidden || appLoaderProgress >= 100) {
-        setAppLoaderProgress(1);
-      }
-
-      if (appLoaderTimer) clearInterval(appLoaderTimer);
-      appLoaderTimer = setInterval(() => {
-        let step = 0;
-        if (appLoaderProgress < 35) step = 3 + Math.random() * 3;
-        else if (appLoaderProgress < 68) step = 1.6 + Math.random() * 2.2;
-        else if (appLoaderProgress < 88) step = 0.7 + Math.random() * 1.1;
-        else if (appLoaderProgress < 96) step = 0.25 + Math.random() * 0.45;
-        if (step > 0) setAppLoaderProgress(Math.min(96, appLoaderProgress + step));
-      }, 90);
     }
-
     function hideAppLoader() {
       const ov = document.getElementById('appLoaderOverlay');
-      if (!ov) return;
-      if (appLoaderTimer) { clearInterval(appLoaderTimer); appLoaderTimer = null; }
-      if (ov.classList.contains('hidden')) return;
-
-      setAppLoaderProgress(100);
-      const subEl = document.getElementById('appLoaderSubtitle');
-      if (subEl) subEl.textContent = 'Database siap digunakan.';
-
-      if (appLoaderHideTimeout) clearTimeout(appLoaderHideTimeout);
-      appLoaderHideTimeout = setTimeout(() => {
-        ov.classList.remove('opacity-100');
-        ov.classList.add('opacity-0');
-        const pill = document.getElementById('appLoaderPill');
-        if (pill) { pill.classList.remove('translate-y-0'); pill.classList.add('translate-y-2'); }
-        appLoaderHideTimeout = setTimeout(() => {
-          ov.classList.add('hidden');
-          appLoaderProgress = 1;
-          appLoaderHideTimeout = null;
-        }, 280);
-      }, 380);
+      if (ov) ov.classList.add('hidden');
     }
 
     function closeInfoPopup() {
@@ -382,54 +352,28 @@
       });
     }
 
-    function sendCancelBeacon(tempId) {
-      const targetId = String(tempId || regState.tempUserId || safeGetStorage(STORAGE_KEYS.PENDING_REG) || '').trim();
-      if (!targetId || !targetId.startsWith('REG-')) return;
-      if (regState.tempUserId === targetId) regState.tempUserId = '';
-      safeSetStorage(STORAGE_KEYS.PENDING_REG, null);
-      const url = getGasUrl();
-      if (!url) return;
-      const body = JSON.stringify({
-        action: 'register_cancel',
-        token: safeGetStorage(STORAGE_KEYS.TOKEN),
-        payload: { temp_user_id: targetId }
-      });
-      try {
-        if (navigator.sendBeacon) {
-          const ok = navigator.sendBeacon(url, new Blob([body], { type: 'text/plain;charset=utf-8' }));
-          if (ok) return;
-        }
-      } catch (e) {}
-      try {
-        fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, keepalive: true }).catch(() => {});
-      } catch (e) {}
-    }
-
-    function cancelTempRegistrationBeacon() {
-      const targetId = regState.tempUserId || safeGetStorage(STORAGE_KEYS.PENDING_REG);
-      if (targetId) sendCancelBeacon(targetId);
-      regState.tempUserId = '';
+    async function cancelTempRegistration(useBeacon = false) {
+      const tempId = String(regState.tempUserId || safeGetStorage(STORAGE_KEYS.PENDING_REG_ID) || '').trim();
+      setPendingRegTracking('');
       regState.nama = '';
       regState.email = '';
-    }
 
-    async function cancelTempRegistration() {
-      const targetId = regState.tempUserId || safeGetStorage(STORAGE_KEYS.PENDING_REG);
-      regState.tempUserId = '';
-      regState.nama = '';
-      regState.email = '';
-      safeSetStorage(STORAGE_KEYS.PENDING_REG, null);
-      showRegStep('regStepIntro');
-      if (targetId && targetId.startsWith('REG-')) {
-        try {
-          await apiCall('register_cancel', { temp_user_id: targetId });
-        } catch (e) {
-          sendCancelBeacon(targetId);
+      if (!useBeacon) {
+        showRegStep('regStepIntro');
+      }
+
+      if (tempId && tempId.startsWith('REG-') && !sentCancelIds.has(tempId)) {
+        if (useBeacon) {
+          sendCancelBeacon(tempId);
+        } else {
+          sentCancelIds.add(tempId);
+          try { await apiCall('register_cancel', { temp_user_id: tempId }); } catch (e) {}
         }
       }
     }
 
     function closeSelfPopup() {
+      cancelTempRegistration(true);
       if (isEmbedded) {
         window.parent.postMessage({ type: 'SILSILAH_AUTH_CLOSE' }, '*');
       } else {
@@ -437,18 +381,26 @@
       }
     }
 
+    // Pastikan jika tab popup / browser ditutup paksa, otp_sementara & baris REG-... otomatis terhapus
+    window.addEventListener('pagehide', () => {
+      if (regState.tempUserId) cancelTempRegistration(true);
+    });
+    window.addEventListener('beforeunload', () => {
+      if (regState.tempUserId) cancelTempRegistration(true);
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       if (window.lucide) lucide.createIcons();
 
-      document.getElementById('btnCloseInfoPopup').addEventListener('click', closeInfoPopup);
-      // Bersihkan sisa registrasi sementara jika tab sebelumnya tertutup paksa
-      const leftoverRegId = safeGetStorage(STORAGE_KEYS.PENDING_REG);
-      if (leftoverRegId && leftoverRegId.startsWith('REG-')) {
-        sendCancelBeacon(leftoverRegId);
+      // Bersihkan sisa pendaftaran sebelumnya yang mungkin terhenti tiba-tiba
+      const orphanRegId = safeGetStorage(STORAGE_KEYS.PENDING_REG_ID);
+      if (orphanRegId && orphanRegId.startsWith('REG-')) {
+        safeSetStorage(STORAGE_KEYS.PENDING_REG_ID, null);
+        sendCancelBeacon(orphanRegId);
       }
 
+      document.getElementById('btnCloseInfoPopup').addEventListener('click', closeInfoPopup);
       document.getElementById('btnCloseAuthPopup').addEventListener('click', () => {
-        cancelTempRegistrationBeacon();
         closeSelfPopup();
       });
 
@@ -460,6 +412,9 @@
       // LOGIN DENGAN ANIMASI LOADING MENARIK
       document.getElementById('formLogin').addEventListener('submit', async (e) => {
         e.preventDefault();
+        // Jika sempat klik daftar lalu malah langsung login, bersihkan baris sementara
+        if (regState.tempUserId) cancelTempRegistration(true);
+
         const btn = document.getElementById('btnSubmitLogin');
         btn.disabled = true;
         btn.textContent = 'Memeriksa akun...';
@@ -499,8 +454,7 @@
         btn.textContent = 'Menyiapkan pendaftaran...';
         try {
           const res = await apiCall('register_init', {});
-          regState.tempUserId = res.temp_user_id;
-          safeSetStorage(STORAGE_KEYS.PENDING_REG, res.temp_user_id);
+          setPendingRegTracking(res.temp_user_id);
           showRegStep('regStepForm');
           document.getElementById('regNama').focus();
         } catch (err) {
@@ -521,9 +475,9 @@
         }
       });
 
-      document.getElementById('btnCancelReg1').addEventListener('click', cancelTempRegistration);
-      document.getElementById('btnCancelReg2').addEventListener('click', cancelTempRegistration);
-      document.getElementById('btnCancelReg3').addEventListener('click', cancelTempRegistration);
+      document.getElementById('btnCancelReg1').addEventListener('click', () => cancelTempRegistration(false));
+      document.getElementById('btnCancelReg2').addEventListener('click', () => cancelTempRegistration(false));
+      document.getElementById('btnCancelReg3').addEventListener('click', () => cancelTempRegistration(false));
 
       // STEP 2: KIRIM NAMA & EMAIL -> KIRIM OTP KE EMAIL
       document.getElementById('formRegData').addEventListener('submit', async (e) => {
@@ -540,8 +494,7 @@
             nama_tampilan: nama,
             email_user: email
           });
-          regState.tempUserId = res.temp_user_id;
-          safeSetStorage(STORAGE_KEYS.PENDING_REG, res.temp_user_id);
+          setPendingRegTracking(res.temp_user_id);
           regState.nama = nama;
           regState.email = email;
           document.getElementById('otpTargetEmail').textContent = email;
@@ -665,8 +618,7 @@
             confirm_password: p2
           });
           const registeredName = res.nama_tampilan || regState.nama;
-          regState.tempUserId = '';
-          safeSetStorage(STORAGE_KEYS.PENDING_REG, null);
+          setPendingRegTracking('');
           showRegStep('regStepIntro');
           document.getElementById('loginIdentifier').value = registeredName;
           document.getElementById('loginPassword').value = '';
@@ -687,17 +639,9 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           if (!document.getElementById('infoPopupOverlay').classList.contains('hidden')) closeInfoPopup();
-          else {
-            cancelTempRegistrationBeacon();
-            closeSelfPopup();
-          }
+          else closeSelfPopup();
         }
       });
-
-      // Otomatis hapus baris otp_sementara saat tab/popup ditutup atau reload
-      window.addEventListener('pagehide', cancelTempRegistrationBeacon);
-      window.addEventListener('beforeunload', cancelTempRegistrationBeacon);
-      window.addEventListener('unload', cancelTempRegistrationBeacon);
     });
   </script>
 </body>
