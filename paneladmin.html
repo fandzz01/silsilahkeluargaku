@@ -31,6 +31,11 @@
     .pill-radio input:checked + span { background-color: #0F4C3A; color: #FFFFFF; border-color: #0F4C3A; }
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
@@ -61,6 +66,10 @@
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btnInfoGuide" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 bg-white text-slate-700 hover:bg-stone-100 transition" title="Informasi &amp; Panduan">
+          <i data-lucide="info" class="w-4 h-4 text-emeraldDeep"></i>
+          <span class="hidden md:inline">Info</span>
+        </button>
         <span id="roleBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-700 border border-stone-200">Terkunci</span>
         <button id="btnLogout" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
           <i data-lucide="log-out" class="w-4 h-4"></i> Logout
@@ -78,16 +87,20 @@
           <i data-lucide="lock" class="w-6 h-6"></i>
         </div>
         <h2 class="font-display text-xl font-bold text-slate-900">Panel Admin Terkunci</h2>
-        <p class="text-xs text-slate-500">Halaman ini hanya terbuka untuk <strong>Super Admin</strong> dan <strong>Admin</strong>. Masuk menggunakan User ID / No. WhatsApp dan Pass ID Anda.</p>
+        <p class="text-xs text-slate-500">Halaman ini hanya terbuka untuk <strong>Super Admin</strong> dan <strong>Admin</strong>. Masuk menggunakan Email atau User ID dan Password Anda.</p>
+      </div>
+      <div id="anggotaBlockedBanner" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+        <p class="font-bold">Akses Terbatas (Role Anggota)</p>
+        <p>Anda sedang login sebagai <strong>Anggota</strong>. Untuk menjadi Admin, silakan informasikan secara langsung kepada Admin / Super Admin.</p>
       </div>
       <form id="formAdminLogin" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">User ID atau No. WhatsApp *</label>
-          <input name="identifier" required placeholder="Contoh: adm-001 atau 085726207090" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email atau User ID *</label>
+          <input name="identifier" required placeholder="Contoh: adm-001 atau admin@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Pass ID / Kode OTP *</label>
-          <input name="pass_id" type="password" required placeholder="Masukkan Pass ID..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password / Pass ID *</label>
+          <input name="pass_id" type="password" required placeholder="Masukkan Password / Pass ID..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
         </div>
         <button id="btnSubmitLogin" type="submit" class="w-full py-2.5 rounded-xl bg-emeraldDeep text-white text-sm font-bold hover:bg-emerald-900 transition shadow-sm">Masuk ke Panel Admin</button>
       </form>
@@ -166,11 +179,11 @@
       <div id="apane-users" class="admin-pane hidden space-y-4">
         <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="font-display font-bold text-slate-900">Daftar Admin (<code class="text-xs bg-stone-100 px-1 rounded">users</code>)</h3>
-            <p class="text-xs text-slate-500">Hanya Super Admin yang dapat menambah admin baru, mengubah Pass ID, OTP, atau menonaktifkan akun. Login hanya untuk Super_Admin dan Admin.</p>
+            <h3 class="font-display font-bold text-slate-900">Manajemen Pengguna &amp; Admin (<code class="text-xs bg-stone-100 px-1 rounded">users</code>)</h3>
+            <p class="text-xs text-slate-500">Kelola akun <strong>Anggota</strong>, <strong>Admin</strong>, dan <strong>Super_Admin</strong>. Super Admin dapat menaikkan role Anggota menjadi Admin di sini.</p>
           </div>
           <button id="btnAddUser" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 shadow-sm">
-            <i data-lucide="shield-plus" class="w-4 h-4"></i> Tambah Admin
+            <i data-lucide="shield-plus" class="w-4 h-4"></i> Tambah Akun
           </button>
         </div>
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
@@ -179,10 +192,11 @@
               <tr>
                 <th class="px-4 py-3">User ID</th>
                 <th class="px-4 py-3">Nama Tampilan</th>
-                <th class="px-4 py-3">No. WA</th>
+                <th class="px-4 py-3">Email User</th>
                 <th class="px-4 py-3">Role</th>
                 <th class="px-4 py-3">Auth OTP</th>
                 <th class="px-4 py-3">Pass ID</th>
+                <th class="px-4 py-3">OTP Sementara</th>
                 <th class="px-4 py-3">Status</th>
                 <th class="px-4 py-3 text-right">Aksi</th>
               </tr>
@@ -335,6 +349,26 @@
   </div>
 
   <!-- TOAST -->
+  <!-- MODERN POPUP INFORMASI -->
+  <div id="infoPopupOverlay" class="hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-stone-200 animate-pop">
+      <div id="infoPopupAccent" class="h-2 bg-gradient-to-r from-emeraldDeep via-emerald-600 to-teal-500"></div>
+      <div class="p-6 text-center space-y-3.5">
+        <div id="infoPopupIconWrap" class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-emerald-100 text-emeraldDeep shadow-sm">
+          <i data-lucide="info" class="w-7 h-7"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h3 id="infoPopupTitle" class="font-display text-lg font-extrabold text-slate-900">Informasi</h3>
+          <p id="infoPopupMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+        <div id="infoPopupDetail" class="hidden text-left text-xs text-slate-600 bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-1.5 max-h-60 overflow-y-auto custom-scroll"></div>
+        <div class="pt-1">
+          <button id="btnCloseInfoPopup" type="button" class="w-full py-2.5 px-5 rounded-xl bg-emeraldDeep text-white text-sm font-bold hover:bg-emerald-900 transition shadow-sm">Mengerti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
   <script>
@@ -369,12 +403,124 @@
       const s = String(r || 'public').trim().toLowerCase().replace(/\s+/g, '_');
       if (s === 'super_admin' || s === 'superadmin') return 'super_admin';
       if (s === 'admin') return 'admin';
+      if (s === 'anggota' || s === 'member') return 'anggota';
       return 'public';
     }
     function isAdmin() { const rk = normalizeRoleKey(state.session.role_key || state.session.role); return rk === 'admin' || rk === 'super_admin'; }
     function isSuperAdmin() { return normalizeRoleKey(state.session.role_key || state.session.role) === 'super_admin'; }
+    function isAnggota() { return normalizeRoleKey(state.session.role_key || state.session.role) === 'anggota'; }
+
+    function showInfoPopup(title, message, type = 'info', htmlDetail = '') {
+      const overlay = document.getElementById('infoPopupOverlay');
+      const accent = document.getElementById('infoPopupAccent');
+      const iconWrap = document.getElementById('infoPopupIconWrap');
+      const detailEl = document.getElementById('infoPopupDetail');
+      const themes = {
+        success: { accent: 'h-2 bg-gradient-to-r from-emeraldDeep via-emerald-500 to-teal-400', iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-emerald-100 text-emeraldDeep shadow-sm', icon: 'check-circle-2' },
+        error: { accent: 'h-2 bg-gradient-to-r from-rose-600 via-rose-500 to-orange-400', iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-rose-100 text-rose-600 shadow-sm', icon: 'alert-circle' },
+        warning: { accent: 'h-2 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400', iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-amber-100 text-amber-700 shadow-sm', icon: 'alert-triangle' },
+        info: { accent: 'h-2 bg-gradient-to-r from-emeraldDeep via-sky-600 to-indigo-500', iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-sky-100 text-sky-700 shadow-sm', icon: 'info' }
+      };
+      const t = themes[type] || themes.info;
+      accent.className = t.accent;
+      iconWrap.className = t.iconWrap;
+      iconWrap.innerHTML = `<i data-lucide="${t.icon}" class="w-7 h-7"></i>`;
+      document.getElementById('infoPopupTitle').textContent = title || 'Informasi';
+      document.getElementById('infoPopupMessage').textContent = message || '';
+      if (htmlDetail) { detailEl.innerHTML = htmlDetail; detailEl.classList.remove('hidden'); }
+      else { detailEl.innerHTML = ''; detailEl.classList.add('hidden'); }
+      overlay.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeInfoPopup() { document.getElementById('infoPopupOverlay').classList.add('hidden'); }
+
+    function openGuidePopup() {
+      showInfoPopup(
+        'Panduan Panel Admin',
+        'Panel pengelolaan terpadu khusus Admin dan Super Admin Silsilah Keluarga.',
+        'info',
+        `<div class="space-y-2">
+          <p><strong class="text-emeraldDeep">Admin:</strong> Dapat menambah, mengedit, dan menghapus data anggota keluarga.</p>
+          <p><strong class="text-emeraldDeep">Super Admin:</strong> Akses penuh termasuk menaikkan role Anggota menjadi Admin, mengelola <code>app_config</code>, koneksi Database/API, dan memulihkan data terhapus.</p>
+          <p><strong class="text-amber-800">Anggota Biasa:</strong> Tidak dapat membuka Panel Admin; hanya dapat menambah anggota baru di halaman utama.</p>
+        </div>`
+      );
+    }
+
+    function initCircularPhotoCropper({ fileInputId, wrapId, canvasId, zoomId, resetBtnId, clearBtnId }) {
+      const fileInput = document.getElementById(fileInputId);
+      const wrap = document.getElementById(wrapId);
+      const canvas = document.getElementById(canvasId);
+      const zoomEl = document.getElementById(zoomId);
+      const resetBtn = document.getElementById(resetBtnId);
+      const clearBtn = document.getElementById(clearBtnId);
+      if (!fileInput || !wrap || !canvas || !zoomEl) return { hasImage: () => false, getCroppedBase64: () => '' };
+      const ctx = canvas.getContext('2d');
+      let img = null, scale = 1, baseScale = 1, offsetX = 0, offsetY = 0, dragging = false, lastX = 0, lastY = 0, fileName = 'foto_profil.jpg';
+      function clamp() {
+        if (!img) return;
+        const maxX = Math.max(0, (img.width * baseScale * scale - canvas.width) / 2);
+        const maxY = Math.max(0, (img.height * baseScale * scale - canvas.height) / 2);
+        offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
+        offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!img) return;
+        clamp();
+        const drawW = img.width * baseScale * scale, drawH = img.height * baseScale * scale;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, (canvas.width - drawW) / 2 + offsetX, (canvas.height - drawH) / 2 + offsetY, drawW, drawH);
+        ctx.restore();
+      }
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files[0];
+        if (!f) return;
+        fileName = (f.name || 'foto_profil').replace(/\.[^.]+$/, '') + '.jpg';
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const loaded = new Image();
+          loaded.onload = () => {
+            img = loaded;
+            baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+            scale = 1; offsetX = 0; offsetY = 0; zoomEl.value = '1';
+            wrap.classList.remove('hidden');
+            draw();
+          };
+          loaded.src = ev.target.result;
+        };
+        reader.readAsDataURL(f);
+      });
+      zoomEl.addEventListener('input', () => { scale = parseFloat(zoomEl.value) || 1; draw(); });
+      canvas.addEventListener('pointerdown', (e) => { if (!img) return; dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', (e) => { if (!dragging || !img) return; offsetX += (e.clientX - lastX); offsetY += (e.clientY - lastY); lastX = e.clientX; lastY = e.clientY; draw(); });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+      if (resetBtn) resetBtn.addEventListener('click', () => { scale = 1; offsetX = 0; offsetY = 0; zoomEl.value = '1'; draw(); });
+      if (clearBtn) clearBtn.addEventListener('click', () => { img = null; fileInput.value = ''; wrap.classList.add('hidden'); ctx.clearRect(0, 0, canvas.width, canvas.height); });
+      return {
+        hasImage: () => Boolean(img),
+        getFileName: () => fileName,
+        getCroppedBase64: () => {
+          if (!img) return '';
+          const out = document.createElement('canvas');
+          out.width = 400; out.height = 400;
+          const octx = out.getContext('2d');
+          const ratio = out.width / canvas.width;
+          const drawW = img.width * baseScale * scale * ratio, drawH = img.height * baseScale * scale * ratio;
+          octx.fillStyle = '#FFFFFF';
+          octx.fillRect(0, 0, out.width, out.height);
+          octx.drawImage(img, (out.width - drawW) / 2 + offsetX * ratio, (out.height - drawH) / 2 + offsetY * ratio, drawW, drawH);
+          return out.toDataURL('image/jpeg', 0.88);
+        }
+      };
+    }
 
     function showToast(msg, type = 'success') {
+      if (type === 'error') { showInfoPopup('Terjadi Kesalahan', msg, 'error'); return; }
       const wrap = document.getElementById('toastContainer');
       const colors = { success: 'bg-emeraldDeep text-white border-emerald-700', error: 'bg-rose-700 text-white border-rose-800', info: 'bg-slate-800 text-white border-slate-700' };
       const el = document.createElement('div');
@@ -401,10 +547,13 @@
       if (action === 'login') {
         const id = String(payload.identifier || '').trim().toLowerCase();
         const pass = String(payload.pass_id || '').trim();
-        if ((id === 'adm-001' || id === '085726207090' || id === 'admin') && (pass === 'adm340410' || pass === '000001')) {
-          return { token: 'DEMO-SUPER', session: { user_id: 'adm-001', nama_tampilan: 'admin', no_wa: '085726207090', role: 'Super_Admin', role_key: 'super_admin', anggota_id: 'ANG-000' } };
+        if ((id === 'adm-001' || id === 'admin@silsilah.local' || id === 'admin') && (pass === 'adm340410' || pass === '000001')) {
+          return { token: 'DEMO-SUPER', session: { user_id: 'adm-001', nama_tampilan: 'admin', email_user: 'admin@silsilah.local', role: 'Super_Admin', role_key: 'super_admin' } };
         }
-        throw new Error('Login hanya untuk Super Admin & Admin. (Demo: adm-001 / adm340410)');
+        throw new Error('Login Panel Admin khusus Super Admin & Admin. (Demo: adm-001 / adm340410)');
+      }
+      if (action === 'upload_media_file') {
+        return { file_url: payload.base64, preview_url: payload.base64, thumbnail_url: payload.base64 };
       }
       if (action === 'save_anggota') {
         if (payload.id) {
@@ -470,12 +619,12 @@
           state.isDemo = false;
           const data = await apiCall('bootstrap', {});
           const serverRk = normalizeRoleKey(data.session?.role_key || data.session?.role);
-          if (serverRk === 'admin' || serverRk === 'super_admin') {
+          if (serverRk === 'anggota' || serverRk === 'admin' || serverRk === 'super_admin') {
             state.session = data.session;
             safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
           } else {
             state.token = '';
-            state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', role: 'Public', role_key: 'public' };
+            state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' };
             safeSetStorage(STORAGE_KEYS.TOKEN, null);
             safeSetStorage(STORAGE_KEYS.SESSION, null);
           }
@@ -506,7 +655,7 @@
         { id: 'NKH-001', suami_id: 'ANG-001', istri_id: 'ANG-002', status: 'Cerai Mati' }
       ];
       state.users = [
-        { user_id: 'adm-001', nama_tampilan: 'admin', no_wa: '085726207090', auth_otp: '000001', role: 'Super_Admin', anggota_id: 'ANG-000', pass_id: 'adm340410', is_active: true }
+        { user_id: 'adm-001', nama_tampilan: 'admin', email_user: 'admin@silsilah.local', auth_otp: '000001', role: 'Super_Admin', pass_id: 'adm340410', is_active: true, last_login_at: '', created_at: '', otp_sementara: '' }
       ];
       state.config_list = [
         { config_key: 'nama_keluarga', config_value: state.config.nama_keluarga, deskripsi: 'Nama utama yang ditampilkan di header aplikasi', updated_at: '' },
@@ -532,10 +681,11 @@
       const superAdm = isSuperAdmin();
 
       document.getElementById('loginGate').classList.toggle('hidden', loggedAdmin);
+      document.getElementById('anggotaBlockedBanner').classList.toggle('hidden', !isAnggota());
       document.getElementById('adminWorkspace').classList.toggle('hidden', !loggedAdmin);
       document.getElementById('btnLogout').classList.toggle('hidden', !loggedAdmin);
       document.getElementById('navPanelSelf').classList.toggle('hidden', !loggedAdmin);
-      document.getElementById('roleBadge').textContent = loggedAdmin ? ('Role: ' + state.session.role) : 'Terkunci';
+      document.getElementById('roleBadge').textContent = loggedAdmin ? ('Role: ' + state.session.role) : (isAnggota() ? 'Role: Anggota (Terkunci)' : 'Terkunci');
 
       if (!loggedAdmin) {
         if (window.lucide) lucide.createIcons();
@@ -589,20 +739,25 @@
     function renderUsersTable() {
       const tbody = document.getElementById('adminUsersBody');
       tbody.innerHTML = state.users.length
-        ? state.users.map(u => `
-          <tr class="hover:bg-stone-50">
-            <td class="px-4 py-3 font-mono font-semibold text-slate-800">${esc(u.user_id)}</td>
-            <td class="px-4 py-3 font-semibold text-slate-900">${esc(u.nama_tampilan)}</td>
-            <td class="px-4 py-3">${esc(u.no_wa || '—')}</td>
-            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${normalizeRoleKey(u.role) === 'super_admin' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emeraldDeep'}">${esc(u.role)}</span></td>
-            <td class="px-4 py-3 font-mono text-xs">${esc(u.auth_otp || '—')}</td>
-            <td class="px-4 py-3 font-mono text-xs">${esc(u.pass_id || '—')}</td>
-            <td class="px-4 py-3">${String(u.is_active).toLowerCase() !== 'false' ? '<span class="text-emerald-700 font-semibold">Aktif</span>' : '<span class="text-rose-600 font-semibold">Nonaktif</span>'}</td>
-            <td class="px-4 py-3 text-right">
-              <button type="button" data-edit-user="${esc(u.user_id)}" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">Edit</button>
-            </td>
-          </tr>`).join('')
-        : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">Belum ada data users.</td></tr>';
+        ? state.users.map(u => {
+            const rk = normalizeRoleKey(u.role);
+            const roleCls = rk === 'super_admin' ? 'bg-amber-100 text-amber-800' : (rk === 'admin' ? 'bg-emerald-100 text-emeraldDeep' : 'bg-sky-100 text-sky-800');
+            return `
+              <tr class="hover:bg-stone-50">
+                <td class="px-4 py-3 font-mono font-semibold text-slate-800">${esc(u.user_id)}</td>
+                <td class="px-4 py-3 font-semibold text-slate-900">${esc(u.nama_tampilan || '—')}</td>
+                <td class="px-4 py-3 text-xs">${esc(u.email_user || '—')}</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${roleCls}">${esc(u.role || 'Anggota')}</span></td>
+                <td class="px-4 py-3 font-mono text-xs">${esc(u.auth_otp || '—')}</td>
+                <td class="px-4 py-3 font-mono text-xs">${esc(u.pass_id || '—')}</td>
+                <td class="px-4 py-3 font-mono text-xs text-amber-700">${esc(u.otp_sementara || '—')}</td>
+                <td class="px-4 py-3">${String(u.is_active).toLowerCase() === 'true' ? '<span class="text-emerald-700 font-semibold">Aktif</span>' : '<span class="text-rose-600 font-semibold">Nonaktif</span>'}</td>
+                <td class="px-4 py-3 text-right">
+                  <button type="button" data-edit-user="${esc(u.user_id)}" class="px-2.5 py-1 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100">Edit</button>
+                </td>
+              </tr>`;
+          }).join('')
+        : '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400">Belum ada data users.</td></tr>';
     }
 
     function renderConfigTable() {
@@ -666,6 +821,7 @@
     function openAnggotaModal(memberId = '') {
       const m = memberId ? (state.anggota.find(a => a.id === memberId) || {}) : {};
       const isWafat = String(m.status_hidup || 'Hidup').toLowerCase() === 'wafat';
+      const isLupaTgl = Boolean(memberId && !m.tanggal_lahir);
       const sorted = [...state.anggota].sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
       const ayahOpts = '<option value="">— Pilih Ayah —</option>' + sorted.filter(a => a.jenis_kelamin !== 'P').map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
       const ibuOpts = '<option value="">— Pilih Ibu —</option>' + sorted.filter(a => a.jenis_kelamin !== 'L').map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
@@ -674,6 +830,7 @@
       openModal(memberId ? 'Edit Data Anggota' : 'Tambah Anggota &amp; Hubungkan Keluarga', `
         <form id="formAnggotaAdmin" class="space-y-4 text-sm">
           <input type="hidden" name="id" value="${esc(m.id || '')}" />
+          <input type="hidden" name="visibilitas_kontak" value="KELUARGA" />
           <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-3">
             <h4 class="text-xs font-bold uppercase tracking-wider text-emeraldDeep">1. Identitas Utama</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -693,7 +850,7 @@
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Generasi * <span class="font-normal text-slate-400">(otomatis saat pilih ortu/pasangan)</span></label>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Generasi * <span class="font-normal text-slate-400">(otomatis)</span></label>
                 <input id="admInputGen" name="generasi" type="number" min="1" max="20" required value="${esc(m.generasi || 1)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" />
               </div>
               <div>
@@ -724,30 +881,77 @@
             </div>
           </div>` : ''}
 
-          <details class="rounded-xl border border-stone-200 bg-white p-4" ${memberId ? 'open' : ''}>
-            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-600 select-none">3. Detail Kelahiran, Kontak, Foto &amp; Biografi (Opsional)</summary>
+          <details class="rounded-xl border border-stone-200 bg-white p-4" open>
+            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-600 select-none">3. Detail Kelahiran, Kontak, Foto Profil &amp; Biografi</summary>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
               <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Lahir</label><input name="tempat_lahir" value="${esc(m.tempat_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir</label><input name="tanggal_lahir" type="date" value="${esc(m.tanggal_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Perkiraan Tahun Lahir</label><input name="perkiraan_tahun_lahir" type="number" value="${esc(m.perkiraan_tahun_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-semibold text-slate-600">Tanggal Lahir</label>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 cursor-pointer select-none">
+                    <input id="admChkLupaTglLahir" name="lupa_tanggal_lahir" type="checkbox" ${isLupaTgl ? 'checked' : ''} class="rounded border-stone-300 accent-emerald-800" />
+                    Lupa tanggal lahir
+                  </label>
+                </div>
+                <input id="admInputTglLahir" name="tanggal_lahir" type="date" value="${esc(m.tanggal_lahir || '')}" ${isLupaTgl ? 'disabled' : ''} class="w-full px-3 py-2 rounded-lg border border-stone-300 disabled:bg-stone-100 disabled:text-slate-400" />
+              </div>
+              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Perkiraan Tahun Lahir</label><input id="admInputPerkTahun" name="perkiraan_tahun_lahir" type="number" value="${esc(m.perkiraan_tahun_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
               <div><label class="block text-xs font-semibold text-slate-600 mb-1">Anak Ke-</label><input name="anak_ke" type="number" min="1" value="${esc(m.anak_ke || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
               <div><label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP / WA</label><input name="nomor_hp" value="${esc(m.nomor_hp || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
-              <div><label class="block text-xs font-semibold text-slate-600 mb-1">Visibilitas Kontak</label><select name="visibilitas_kontak" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white"><option value="PUBLIK" ${m.visibilitas_kontak === 'PUBLIK' ? 'selected' : ''}>PUBLIK</option><option value="KELUARGA" ${(m.visibilitas_kontak || 'KELUARGA') === 'KELUARGA' ? 'selected' : ''}>KELUARGA</option><option value="ADMIN" ${m.visibilitas_kontak === 'ADMIN' ? 'selected' : ''}>ADMIN</option></select></div>
+              <div class="flex flex-col justify-end">
+                <span class="text-[11px] font-semibold text-slate-500 mb-1">Privasi Kontak</span>
+                <div class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emeraldDeep flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Otomatis: KELUARGA
+                </div>
+              </div>
               <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Domisili</label><input name="alamat_domisili" value="${esc(m.alamat_domisili || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
-              <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">URL Foto Profil</label><input name="foto_url" type="url" value="${esc(m.foto_url || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" /></div>
+              <div class="sm:col-span-2 p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2.5">
+                <label class="block text-xs font-bold text-slate-700">Foto Profil (Upload &amp; Potong Bulat)</label>
+                <input id="admPhotoFile" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emeraldDeep file:text-white file:font-semibold bg-white border border-stone-300 rounded-lg p-1" />
+                <div id="admCropWrap" class="hidden flex flex-col items-center gap-2 pt-2">
+                  <canvas id="admCropCanvas" width="200" height="200" class="rounded-full ring-4 ring-emeraldDeep/25 shadow-md cursor-move touch-none bg-white"></canvas>
+                  <p class="text-[11px] text-slate-500">Geser foto untuk memposisikan wajah &amp; atur zoom agar pas.</p>
+                  <div class="w-full max-w-xs flex items-center gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Zoom</span>
+                    <input id="admCropZoom" type="range" min="1" max="3" step="0.02" value="1" class="flex-1 accent-emerald-800" />
+                    <button type="button" id="admCropReset" class="px-2 py-1 rounded-md border border-stone-300 bg-white text-[11px] font-semibold">Reset</button>
+                    <button type="button" id="admCropClear" class="px-2 py-1 rounded-md border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold">Hapus</button>
+                  </div>
+                </div>
+                <input name="foto_url" type="url" value="${esc(m.foto_url || '')}" placeholder="Atau tempel URL foto (opsional): https://..." class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs" />
+              </div>
               <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label><textarea name="catatan" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300">${esc(m.catatan || '')}</textarea></div>
             </div>
           </details>
 
           <div class="flex justify-end gap-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Anggota</button>
+            <button id="btnSubmitAdmAnggota" type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Anggota</button>
           </div>
         </form>`);
 
       const form = document.getElementById('formAnggotaAdmin');
       form.querySelectorAll('input[name="status_hidup"]').forEach(r => {
         r.addEventListener('change', () => document.getElementById('admWafatWrap').classList.toggle('hidden', r.value !== 'Wafat' || !r.checked));
+      });
+
+      const chkLupa = document.getElementById('admChkLupaTglLahir');
+      const inputTgl = document.getElementById('admInputTglLahir');
+      const inputPerk = document.getElementById('admInputPerkTahun');
+      if (chkLupa && inputTgl) {
+        chkLupa.addEventListener('change', () => {
+          if (chkLupa.checked) { inputTgl.value = ''; inputTgl.disabled = true; if (inputPerk) inputPerk.focus(); }
+          else { inputTgl.disabled = false; }
+        });
+      }
+
+      const cropper = initCircularPhotoCropper({
+        fileInputId: 'admPhotoFile',
+        wrapId: 'admCropWrap',
+        canvasId: 'admCropCanvas',
+        zoomId: 'admCropZoom',
+        resetBtnId: 'admCropReset',
+        clearBtnId: 'admCropClear'
       });
 
       const ayahEl = document.getElementById('admQAyah');
@@ -759,52 +963,55 @@
       if (ayahEl) {
         ayahEl.addEventListener('change', () => {
           const p = state.anggota.find(x => x.id === ayahEl.value);
-          if (p) {
-            if (p.generasi) genEl.value = Number(p.generasi) + 1;
-            const sp = findSpouseOf(p.id);
-            if (sp && ibuEl && !ibuEl.value) ibuEl.value = sp;
-          }
+          if (p) { if (p.generasi) genEl.value = Number(p.generasi) + 1; const sp = findSpouseOf(p.id); if (sp && ibuEl && !ibuEl.value) ibuEl.value = sp; }
         });
       }
       if (ibuEl) {
         ibuEl.addEventListener('change', () => {
           const p = state.anggota.find(x => x.id === ibuEl.value);
-          if (p) {
-            if (p.generasi) genEl.value = Number(p.generasi) + 1;
-            const sp = findSpouseOf(p.id);
-            if (sp && ayahEl && !ayahEl.value) ayahEl.value = sp;
-          }
+          if (p) { if (p.generasi) genEl.value = Number(p.generasi) + 1; const sp = findSpouseOf(p.id); if (sp && ayahEl && !ayahEl.value) ayahEl.value = sp; }
         });
       }
       if (pasEl) {
-        pasEl.addEventListener('change', () => {
-          const p = state.anggota.find(x => x.id === pasEl.value);
-          if (p && p.generasi) genEl.value = Number(p.generasi);
-        });
+        pasEl.addEventListener('change', () => { const p = state.anggota.find(x => x.id === pasEl.value); if (p && p.generasi) genEl.value = Number(p.generasi); });
       }
       if (anakEl) {
-        anakEl.addEventListener('change', () => {
-          const c = state.anggota.find(x => x.id === anakEl.value);
-          if (c && c.generasi) genEl.value = Math.max(1, Number(c.generasi) - 1);
-        });
+        anakEl.addEventListener('change', () => { const c = state.anggota.find(x => x.id === anakEl.value); if (c && c.generasi) genEl.value = Math.max(1, Number(c.generasi) - 1); });
       }
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const btn = document.getElementById('btnSubmitAdmAnggota');
+        btn.disabled = true; btn.textContent = 'Menyimpan...';
         try {
-          await apiCall('save_anggota', Object.fromEntries(new FormData(form).entries()));
+          const obj = Object.fromEntries(new FormData(form).entries());
+          obj.visibilitas_kontak = 'KELUARGA';
+          obj.lupa_tanggal_lahir = Boolean(chkLupa && chkLupa.checked);
+          if (obj.lupa_tanggal_lahir) obj.tanggal_lahir = '';
+          if (cropper.hasImage()) {
+            const up = await apiCall('upload_media_file', {
+              file_name: 'foto_' + (obj.nama_lengkap || 'anggota').replace(/[^a-zA-Z0-9]/g, '_') + '.jpg',
+              mime_type: 'image/jpeg',
+              base64: cropper.getCroppedBase64()
+            });
+            obj.foto_url = up.file_url;
+          }
+          await apiCall('save_anggota', obj);
           closeModal();
-          showToast('Data anggota & relasi tersimpan.');
+          showInfoPopup('Berhasil Disimpan', `Data anggota "${obj.nama_lengkap}" berhasil disimpan.`, 'success');
           if (!state.isDemo) await loadAdminData(); else renderUI();
-        } catch (err) { showToast(err.message, 'error'); }
+        } catch (err) {
+          showInfoPopup('Gagal Menyimpan', err.message, 'error');
+          btn.disabled = false; btn.textContent = 'Simpan Anggota';
+        }
       });
     }
 
     function openUserModal(userId = '') {
       const u = userId ? (state.users.find(x => x.user_id === userId) || {}) : {};
-      const memberOpts = '<option value="ANG-000">ANG-000 (Umum / Admin)</option>' + state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.id)} — ${esc(a.nama_lengkap)}</option>`).join('');
+      const rk = normalizeRoleKey(u.role || 'Anggota');
 
-      openModal(userId ? 'Edit Akun Admin' : 'Tambah Akun Admin Baru', `
+      openModal(userId ? 'Edit Akun Pengguna / Admin' : 'Tambah Akun Baru', `
         <form id="formUserAdmin" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">User ID (Kosongkan untuk otomatis)</label>
@@ -814,28 +1021,25 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Tampilan *</label>
             <input name="nama_tampilan" required value="${esc(u.nama_tampilan || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
           </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Email User *</label>
+            <input name="email_user" type="email" required placeholder="nama@gmail.com" value="${esc(u.email_user || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp *</label>
-            <input name="no_wa" required placeholder="08xxxxxxxxxx" value="${esc(u.no_wa || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Role *</label>
+            <select name="role" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+              <option value="Anggota" ${rk === 'anggota' ? 'selected' : ''}>Anggota (Hanya Tambah Anggota)</option>
+              <option value="Admin" ${rk === 'admin' ? 'selected' : ''}>Admin (Tambah, Edit &amp; Hapus Anggota)</option>
+              <option value="Super_Admin" ${rk === 'super_admin' ? 'selected' : ''}>Super_Admin (Akses Penuh)</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Auth OTP (6 digit)</label>
             <input name="auth_otp" placeholder="Contoh: 000002" value="${esc(u.auth_otp || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Role *</label>
-            <select name="role" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="Admin" ${normalizeRoleKey(u.role) !== 'super_admin' ? 'selected' : ''}>Admin (Kelola Anggota)</option>
-              <option value="Super_Admin" ${normalizeRoleKey(u.role) === 'super_admin' ? 'selected' : ''}>Super_Admin (Akses Penuh)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Pass ID *</label>
-            <input name="pass_id" ${userId ? '' : 'required'} placeholder="${userId ? 'Kosongkan jika tidak diubah' : 'Masukkan Pass ID...'}" value="${esc(u.pass_id || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tautkan Anggota ID</label>
-            <select name="anggota_id" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Password / Pass ID *</label>
+            <input name="pass_id" ${userId ? '' : 'required'} placeholder="${userId ? 'Kosongkan jika tidak diubah' : 'Masukkan Password...'}" value="${esc(u.pass_id || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Status Aktif</label>
@@ -846,12 +1050,11 @@
           </div>
           <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Admin</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Akun</button>
           </div>
         </form>`);
 
       const form = document.getElementById('formUserAdmin');
-      if (u.anggota_id) form.anggota_id.value = u.anggota_id;
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const obj = Object.fromEntries(new FormData(form).entries());
@@ -859,9 +1062,9 @@
         try {
           await apiCall('save_user', obj);
           closeModal();
-          showToast('Akun admin berhasil disimpan.');
+          showInfoPopup('Akun Disimpan', `Data akun "${obj.nama_tampilan}" (${obj.role}) berhasil disimpan.`, 'success');
           if (!state.isDemo) await loadAdminData(); else renderUI();
-        } catch (err) { showToast(err.message, 'error'); }
+        } catch (err) { showInfoPopup('Gagal Menyimpan', err.message, 'error'); }
       });
     }
 
@@ -1010,6 +1213,10 @@
 
       document.getElementById('btnRefreshTrash').addEventListener('click', refreshAuditAndTrash);
       document.getElementById('btnRefreshAudit').addEventListener('click', refreshAuditAndTrash);
+      document.getElementById('btnInfoGuide').addEventListener('click', openGuidePopup);
+      document.getElementById('btnCloseInfoPopup').addEventListener('click', closeInfoPopup);
+      document.getElementById('infoPopupOverlay').addEventListener('click', (e) => { if (e.target.id === 'infoPopupOverlay') closeInfoPopup(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeInfoPopup(); closeModal(); } });
       document.getElementById('btnCloseModal').addEventListener('click', closeModal);
       document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target.id === 'modalOverlay') closeModal(); });
 
