@@ -52,6 +52,11 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .pill-radio input:checked + span { background-color: #0F4C3A; color: #FFFFFF; border-color: #0F4C3A; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
@@ -99,9 +104,13 @@
           <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="connectionStatusText">Mode Demo</span>
         </span>
+        <button id="btnInfoGuide" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 bg-white text-slate-700 hover:bg-stone-100 transition" title="Informasi &amp; Panduan">
+          <i data-lucide="info" class="w-4 h-4 text-emeraldDeep"></i>
+          <span class="hidden md:inline">Info</span>
+        </button>
         <button id="btnAuthAction" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emeraldDeep text-white hover:bg-emerald-900 transition shadow-sm">
-          <i data-lucide="key-round" class="w-4 h-4"></i>
-          <span id="authBtnLabel">Login Admin</span>
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span id="authBtnLabel">Masuk / Daftar</span>
         </button>
         <button id="btnMobileMenu" type="button" class="lg:hidden p-2 rounded-lg border border-stone-200 text-slate-700 hover:bg-stone-100" aria-label="Menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
@@ -264,7 +273,7 @@
           </select>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="btnTreeAddRoot" type="button" class="editor-only hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900 mr-1">
+          <button id="btnTreeAddRoot" type="button" class="member-add-only hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900 mr-1">
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Anggota
           </button>
           <button id="btnZoomOut" type="button" class="p-2 rounded-lg border border-stone-200 hover:bg-stone-100 text-slate-700" title="Perkecil"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
@@ -319,7 +328,7 @@
             <button id="btnViewCards" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white shadow-sm text-emeraldDeep">Kartu</button>
             <button id="btnViewTable" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-600">Tabel</button>
           </div>
-          <button id="btnAddAnggota" type="button" class="editor-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 transition shadow-sm">
+          <button id="btnAddAnggota" type="button" class="member-add-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 transition shadow-sm">
             <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Anggota
           </button>
         </div>
@@ -430,6 +439,31 @@
     </div>
   </div>
 
+  <!-- ===================== FLOATING LOGIN.HTML POPUP OVERLAY ===================== -->
+  <div id="loginFrameOverlay" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <iframe id="loginFrame" src="about:blank" class="w-full h-full max-w-5xl max-h-[92vh] border-0 bg-transparent rounded-3xl" title="Masuk &amp; Daftar Akun"></iframe>
+  </div>
+
+  <!-- ===================== MODERN POPUP INFORMASI ===================== -->
+  <div id="infoPopupOverlay" class="hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-stone-200 animate-pop">
+      <div id="infoPopupAccent" class="h-2 bg-gradient-to-r from-emeraldDeep via-emerald-600 to-teal-500"></div>
+      <div class="p-6 text-center space-y-3.5">
+        <div id="infoPopupIconWrap" class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-emerald-100 text-emeraldDeep shadow-sm">
+          <i data-lucide="info" class="w-7 h-7"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h3 id="infoPopupTitle" class="font-display text-lg font-extrabold text-slate-900">Informasi</h3>
+          <p id="infoPopupMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+        <div id="infoPopupDetail" class="hidden text-left text-xs text-slate-600 bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-1.5 max-h-60 overflow-y-auto custom-scroll"></div>
+        <div class="pt-1">
+          <button id="btnCloseInfoPopup" type="button" class="w-full py-2.5 px-5 rounded-xl bg-emeraldDeep text-white text-sm font-bold hover:bg-emerald-900 transition shadow-sm">Mengerti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== TOAST CONTAINER ===================== -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
@@ -449,7 +483,7 @@
       gasUrl: '',
       isDemo: false,
       token: '',
-      session: { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', no_wa: '', role: 'Public', role_key: 'public', anggota_id: '' },
+      session: { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' },
       config: {
         nama_keluarga: 'Keluarga Besar Sastrodihardjo',
         tagline: 'Arsip Digital & Pohon Kekerabatan Lintas Generasi',
@@ -543,7 +577,245 @@
       return String(str === null || str === undefined ? '' : str)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    /* ==========================================================================
+     * MODERN POPUP INFORMASI & FLOATING LOGIN.HTML
+     * ========================================================================== */
+    function showInfoPopup(title, message, type = 'info', htmlDetail = '') {
+      const overlay = document.getElementById('infoPopupOverlay');
+      const accent = document.getElementById('infoPopupAccent');
+      const iconWrap = document.getElementById('infoPopupIconWrap');
+      const detailEl = document.getElementById('infoPopupDetail');
+      const themes = {
+        success: {
+          accent: 'h-2 bg-gradient-to-r from-emeraldDeep via-emerald-500 to-teal-400',
+          iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-emerald-100 text-emeraldDeep shadow-sm',
+          icon: 'check-circle-2'
+        },
+        error: {
+          accent: 'h-2 bg-gradient-to-r from-rose-600 via-rose-500 to-orange-400',
+          iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-rose-100 text-rose-600 shadow-sm',
+          icon: 'alert-circle'
+        },
+        warning: {
+          accent: 'h-2 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400',
+          iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-amber-100 text-amber-700 shadow-sm',
+          icon: 'alert-triangle'
+        },
+        info: {
+          accent: 'h-2 bg-gradient-to-r from-emeraldDeep via-sky-600 to-indigo-500',
+          iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-sky-100 text-sky-700 shadow-sm',
+          icon: 'info'
+        }
+      };
+      const t = themes[type] || themes.info;
+      accent.className = t.accent;
+      iconWrap.className = t.iconWrap;
+      iconWrap.innerHTML = `<i data-lucide="${t.icon}" class="w-7 h-7"></i>`;
+      document.getElementById('infoPopupTitle').textContent = title || 'Informasi';
+      document.getElementById('infoPopupMessage').textContent = message || '';
+      if (htmlDetail) {
+        detailEl.innerHTML = htmlDetail;
+        detailEl.classList.remove('hidden');
+      } else {
+        detailEl.innerHTML = '';
+        detailEl.classList.add('hidden');
+      }
+      overlay.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeInfoPopup() { document.getElementById('infoPopupOverlay').classList.add('hidden'); }
+
+    function openGuidePopup() {
+      showInfoPopup(
+        'Informasi & Panduan Silsilah Keluarga',
+        'Sistem arsip digital silsilah keluarga lintas generasi dengan pendaftaran mandiri berbasis OTP Email.',
+        'info',
+        `<div class="space-y-2.5">
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            <p class="font-bold text-emeraldDeep">1. Daftar Akun Mandiri (Gratis OTP Email)</p>
+            <p class="text-slate-600 mt-0.5">Klik <strong>Masuk / Daftar</strong> di kanan atas, lalu pilih <strong>Daftar</strong>. Masukkan Nama &amp; Email, verifikasi kode OTP 6 digit dari email, lalu buat password.</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200">
+            <p class="font-bold text-emeraldDeep">2. Hak Akses Role Anggota</p>
+            <p class="text-slate-600 mt-0.5">Akun baru otomatis berstatus <strong>Anggota</strong> dan dapat langsung melakukan <strong>Tambah Anggota</strong> baru, menautkan keluarga, serta mengunggah foto profil &amp; dokumentasi.</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+            <p class="font-bold text-amber-900">3. Ingin Menjadi Admin?</p>
+            <p class="text-amber-800 mt-0.5">Untuk akses Edit/Hapus atau membuka Panel Admin, silakan informasikan secara langsung kepada <strong>Admin / Super Admin</strong> keluarga.</p>
+          </div>
+        </div>`
+      );
+    }
+
+    function openLoginFrame() {
+      const frame = document.getElementById('loginFrame');
+      frame.src = 'login.html?popup=1&t=' + Date.now();
+      document.getElementById('loginFrameOverlay').classList.remove('hidden');
+    }
+    function closeLoginFrame() {
+      document.getElementById('loginFrameOverlay').classList.add('hidden');
+      document.getElementById('loginFrame').src = 'about:blank';
+    }
+
+    window.addEventListener('message', (event) => {
+      const data = event.data || {};
+      if (data.type === 'SILSILAH_AUTH_CLOSE') {
+        closeLoginFrame();
+      } else if (data.type === 'SILSILAH_AUTH_SUCCESS' && data.token && data.session) {
+        state.token = data.token;
+        state.session = data.session;
+        safeSetStorage(STORAGE_KEYS.TOKEN, data.token);
+        safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
+        closeLoginFrame();
+        const rk = normalizeRoleKey(data.session.role_key || data.session.role);
+        const extra = rk === 'anggota'
+          ? '<p class="text-xs text-slate-600">Anda masuk sebagai <strong>Anggota</strong> dan dapat langsung menambah data anggota keluarga baru. Untuk akses Admin, hubungi Admin secara langsung.</p>'
+          : '<p class="text-xs text-slate-600">Anda memiliki akses <strong>' + esc(data.session.role) + '</strong>. Menu Panel Admin kini tersedia di navigasi atas.</p>';
+        showInfoPopup(
+          'Login Berhasil',
+          `Selamat datang, ${data.session.nama_tampilan || data.session.user_id}!`,
+          'success',
+          extra
+        );
+        loadAppData();
+      }
+    });
+
+    /* ==========================================================================
+     * INTERACTIVE CIRCULAR PHOTO CROPPER (DRAG + ZOOM + EXPORT 400x400 JPEG)
+     * ========================================================================== */
+    function initCircularPhotoCropper({ fileInputId, wrapId, canvasId, zoomId, resetBtnId, clearBtnId }) {
+      const fileInput = document.getElementById(fileInputId);
+      const wrap = document.getElementById(wrapId);
+      const canvas = document.getElementById(canvasId);
+      const zoomEl = document.getElementById(zoomId);
+      const resetBtn = document.getElementById(resetBtnId);
+      const clearBtn = document.getElementById(clearBtnId);
+      if (!fileInput || !wrap || !canvas || !zoomEl) return { hasImage: () => false, getCroppedBase64: () => '' };
+
+      const ctx = canvas.getContext('2d');
+      let img = null;
+      let scale = 1;
+      let baseScale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let fileName = 'foto_profil.jpg';
+
+      function clampOffset() {
+        if (!img) return;
+        const drawW = img.width * baseScale * scale;
+        const drawH = img.height * baseScale * scale;
+        const maxX = Math.max(0, (drawW - canvas.width) / 2);
+        const maxY = Math.max(0, (drawH - canvas.height) / 2);
+        offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
+        offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!img) return;
+        clampOffset();
+        const drawW = img.width * baseScale * scale;
+        const drawH = img.height * baseScale * scale;
+        const x = (canvas.width - drawW) / 2 + offsetX;
+        const y = (canvas.height - drawH) / 2 + offsetY;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, x, y, drawW, drawH);
+        ctx.restore();
+      }
+
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files[0];
+        if (!f) return;
+        fileName = (f.name || 'foto_profil').replace(/\.[^.]+$/, '') + '.jpg';
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const loaded = new Image();
+          loaded.onload = () => {
+            img = loaded;
+            baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+            scale = 1;
+            offsetX = 0;
+            offsetY = 0;
+            zoomEl.value = '1';
+            wrap.classList.remove('hidden');
+            draw();
+          };
+          loaded.src = ev.target.result;
+        };
+        reader.readAsDataURL(f);
+      });
+
+      zoomEl.addEventListener('input', () => {
+        scale = parseFloat(zoomEl.value) || 1;
+        draw();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!img) return;
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging || !img) return;
+        offsetX += (e.clientX - lastX);
+        offsetY += (e.clientY - lastY);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        draw();
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          scale = 1; offsetX = 0; offsetY = 0; zoomEl.value = '1'; draw();
+        });
+      }
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          img = null;
+          fileInput.value = '';
+          wrap.classList.add('hidden');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+      }
+
+      return {
+        hasImage: () => Boolean(img),
+        getFileName: () => fileName,
+        getCroppedBase64: () => {
+          if (!img) return '';
+          const out = document.createElement('canvas');
+          out.width = 400;
+          out.height = 400;
+          const octx = out.getContext('2d');
+          const ratio = out.width / canvas.width;
+          const drawW = img.width * baseScale * scale * ratio;
+          const drawH = img.height * baseScale * scale * ratio;
+          const x = (out.width - drawW) / 2 + offsetX * ratio;
+          const y = (out.height - drawH) / 2 + offsetY * ratio;
+          octx.fillStyle = '#FFFFFF';
+          octx.fillRect(0, 0, out.width, out.height);
+          octx.drawImage(img, x, y, drawW, drawH);
+          return out.toDataURL('image/jpeg', 0.88);
+        }
+      };
+    }
+
     function showToast(msg, type = 'success') {
+      if (type === 'error') {
+        showInfoPopup('Terjadi Kesalahan', msg, 'error');
+        return;
+      }
       const wrap = document.getElementById('toastContainer');
       const colors = { success: 'bg-emeraldDeep text-white border-emerald-700', error: 'bg-rose-700 text-white border-rose-800', info: 'bg-slate-800 text-white border-slate-700' };
       const el = document.createElement('div');
@@ -556,8 +828,14 @@
       const s = String(r || 'public').trim().toLowerCase().replace(/\s+/g, '_');
       if (s === 'super_admin' || s === 'superadmin') return 'super_admin';
       if (s === 'admin') return 'admin';
+      if (s === 'anggota' || s === 'member') return 'anggota';
       return 'public';
     }
+    function isLoggedIn() {
+      const rk = normalizeRoleKey(state.session.role_key || state.session.role);
+      return rk === 'anggota' || rk === 'admin' || rk === 'super_admin';
+    }
+    function canAddAnggota() { return isLoggedIn(); }
     function isAdmin() { const rk = normalizeRoleKey(state.session.role_key || state.session.role); return rk === 'admin' || rk === 'super_admin'; }
     function canEdit() { return isAdmin(); }
 
@@ -570,9 +848,9 @@
     }
     function getContactDisplay(m) {
       const vis = String(m.visibilitas_kontak || 'KELUARGA').toUpperCase();
-      let allowed = vis === 'PUBLIK' || isAdmin();
+      let allowed = vis === 'PUBLIK' || (vis === 'KELUARGA' && isLoggedIn()) || isAdmin();
       if (m._kontak_tersembunyi) allowed = false;
-      if (!allowed) return { hidden: true, label: vis === 'ADMIN' ? 'Khusus Admin' : 'Dilindungi (Login Admin)', hp: '', alamat: '' };
+      if (!allowed) return { hidden: true, label: vis === 'ADMIN' ? 'Khusus Admin' : 'Dilindungi (Login Anggota)', hp: '', alamat: '' };
       return { hidden: false, label: vis, hp: m.nomor_hp || '', alamat: m.alamat_domisili || '' };
     }
     function getBirthDisplay(m) {
@@ -683,12 +961,12 @@
           state.isDemo = false;
           const data = await apiCall('bootstrap', {});
           const serverRk = normalizeRoleKey(data.session?.role_key || data.session?.role);
-          if (serverRk === 'admin' || serverRk === 'super_admin') {
+          if (serverRk === 'anggota' || serverRk === 'admin' || serverRk === 'super_admin') {
             state.session = data.session;
             safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
           } else {
             state.token = '';
-            state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', no_wa: '', role: 'Public', role_key: 'public', anggota_id: '' };
+            state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' };
             safeSetStorage(STORAGE_KEYS.TOKEN, null);
             safeSetStorage(STORAGE_KEYS.SESSION, null);
           }
@@ -719,10 +997,10 @@
 
     function performLogout() {
       state.token = '';
-      state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', no_wa: '', role: 'Public', role_key: 'public', anggota_id: '' };
+      state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' };
       safeSetStorage(STORAGE_KEYS.TOKEN, null);
       safeSetStorage(STORAGE_KEYS.SESSION, null);
-      showToast('Anda telah keluar (Logout).', 'info');
+      showInfoPopup('Berhasil Keluar', 'Anda telah keluar (Logout) dari sesi akun.', 'info');
       loadAppData();
     }
 
@@ -760,15 +1038,18 @@
         bannerTxt.innerHTML = 'Terhubung ke <strong>Database Silsilah Keluarga</strong> secara real-time.';
       }
 
+      const logged = isLoggedIn();
       const loggedAdmin = isAdmin();
       const roleDisplay = state.session.role || 'Public';
-      roleBadge.textContent = loggedAdmin ? ('Role: ' + roleDisplay + (state.session.nama_tampilan ? ' (' + state.session.nama_tampilan + ')' : '')) : 'Pengunjung';
-      authBtnLabel.textContent = loggedAdmin ? roleDisplay : 'Login Admin';
-      quickLogout.classList.toggle('hidden', !loggedAdmin);
+      roleBadge.textContent = logged ? ('Role: ' + roleDisplay + (state.session.nama_tampilan ? ' (' + state.session.nama_tampilan + ')' : '')) : 'Pengunjung';
+      authBtnLabel.textContent = logged ? (state.session.nama_tampilan || roleDisplay) : 'Masuk / Daftar';
+      quickLogout.classList.toggle('hidden', !logged);
 
-      // Panel Admin & kontrol edit HANYA tampil saat Super_Admin / Admin sudah login
+      // Panel Admin & kontrol edit/hapus HANYA tampil saat Super_Admin / Admin sudah login
       document.querySelectorAll('.admin-only-nav').forEach(el => el.classList.toggle('hidden', !loggedAdmin));
       document.querySelectorAll('.editor-only').forEach(el => el.classList.toggle('hidden', !canEdit()));
+      // Tombol Tambah Anggota tampil untuk Anggota, Admin, dan Super_Admin
+      document.querySelectorAll('.member-add-only').forEach(el => el.classList.toggle('hidden', !canAddAnggota()));
 
       populateFilterSelects();
       renderDashboard();
@@ -1349,7 +1630,7 @@
           </div>
         </div>
 
-        ${canEdit() ? `
+        ${canAddAnggota() ? `
         <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
           <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldDeep">Aksi Cepat Tambah &amp; Hubungkan Keluarga</p>
           <div class="grid grid-cols-2 gap-2">
@@ -1400,7 +1681,9 @@
              <button type="button" data-edit-member="${esc(m.id)}" class="px-3.5 py-2 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">Edit Data</button>
            </div>
            <button type="button" data-del-member="${esc(m.id)}" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Hapus Anggota</button>`
-        : `<span class="text-xs text-slate-500">Semua anggota dapat menambahkan/mengedit foto profil.</span>`;
+        : (isLoggedIn()
+            ? `<span class="text-xs text-slate-600">Role <strong>Anggota</strong> dapat menambah anggota baru &amp; foto profil. Hubungi Admin untuk edit/hapus data.</span>`
+            : `<span class="text-xs text-slate-500">Masuk / Daftar sebagai Anggota untuk menambah data keluarga baru.</span>`);
 
       document.getElementById('detailDrawerOverlay').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
@@ -1419,61 +1702,34 @@
     function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
 
     function openAuthModal() {
-      if (isAdmin()) {
-        openModal('Sesi Admin Aktif', `
-          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm space-y-1.5">
-            <p><strong>Nama:</strong> ${esc(state.session.nama_tampilan)}</p>
-            <p><strong>User ID:</strong> ${esc(state.session.user_id)}</p>
-            <p><strong>Role:</strong> <span class="px-2 py-0.5 rounded bg-emerald-100 text-emeraldDeep font-bold text-xs">${esc(state.session.role)}</span></p>
-            <p class="text-xs text-slate-500 pt-1">Sesi Anda tetap aktif saat membuka halaman Dokumentasi maupun Panel Admin sampai Anda menekan Logout.</p>
-          </div>
-          <div class="flex flex-wrap justify-between gap-2 pt-2">
-            <a href="paneladmin.html" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Buka Panel Admin →</a>
-            <button type="button" id="btnLogoutConfirm" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Logout</button>
-          </div>`);
-        document.getElementById('btnLogoutConfirm').addEventListener('click', () => { closeModal(); performLogout(); });
+      if (!isLoggedIn()) {
+        openLoginFrame();
         return;
       }
-
-      openModal('Login Khusus Super Admin &amp; Admin', `
-        <form id="formLoginLive" class="space-y-4">
-          <p class="text-xs text-slate-500 bg-stone-50 p-3 rounded-xl border border-stone-200">Hanya akun <strong>Super_Admin</strong> dan <strong>Admin</strong> yang dapat masuk untuk mengelola data silsilah dan membuka Panel Admin.</p>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">User ID atau No. WhatsApp *</label>
-            <input name="identifier" required placeholder="Contoh: adm-001 atau 085726207090" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Pass ID / Kode OTP *</label>
-            <input name="pass_id" type="password" required placeholder="Masukkan Pass ID..." class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm" />
-          </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Masuk</button>
-          </div>
-        </form>`);
-
-      document.getElementById('formLoginLive').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        try {
-          const res = await apiCall('login', { identifier: fd.get('identifier'), pass_id: fd.get('pass_id') });
-          const rk = normalizeRoleKey(res.session?.role_key || res.session?.role);
-          if (rk !== 'admin' && rk !== 'super_admin') {
-            throw new Error('Login hanya diperbolehkan untuk Super Admin dan Admin.');
-          }
-          state.token = res.token;
-          state.session = res.session;
-          safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
-          safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
-          closeModal();
-          showToast('Berhasil masuk sebagai ' + res.session.role);
-          loadAppData();
-        } catch (err) { showToast(err.message, 'error'); }
-      });
+      const adminUser = isAdmin();
+      openModal('Informasi Akun Aktif', `
+        <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm space-y-1.5">
+          <p><strong>Nama:</strong> ${esc(state.session.nama_tampilan)}</p>
+          <p><strong>User ID:</strong> <span class="font-mono text-xs">${esc(state.session.user_id)}</span></p>
+          ${state.session.email_user ? `<p><strong>Email:</strong> ${esc(state.session.email_user)}</p>` : ''}
+          <p><strong>Role:</strong> <span class="px-2 py-0.5 rounded bg-emerald-100 text-emeraldDeep font-bold text-xs">${esc(state.session.role)}</span></p>
+          ${adminUser
+            ? `<p class="text-xs text-slate-500 pt-1">Sesi Anda tetap aktif saat membuka halaman Dokumentasi maupun Panel Admin sampai Anda menekan Logout.</p>`
+            : `<div class="mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                 <strong>Akses Role Anggota:</strong> Anda dapat menambahkan data anggota keluarga baru dan mengunggah foto/dokumentasi. Jika ingin menjadi <strong>Admin</strong>, silakan informasikan kepada Admin / Super Admin secara langsung.
+               </div>`}
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 pt-2">
+          ${adminUser
+            ? `<a href="paneladmin.html" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Buka Panel Admin →</a>`
+            : `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-semibold">Tutup</button>`}
+          <button type="button" id="btnLogoutConfirm" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Logout</button>
+        </div>`);
+      document.getElementById('btnLogoutConfirm').addEventListener('click', () => { closeModal(); performLogout(); });
     }
 
     /**
-     * Modal Upload / Edit Foto Profil — BISA DIAKSES SEMUA ANGGOTA (Hapus khusus Admin/Super_Admin)
+     * Modal Upload / Edit Foto Profil dengan Pemotong Foto Bulat Interaktif
      */
     function openMemberPhotoModal(memberId) {
       const m = getMemberById(memberId);
@@ -1483,17 +1739,28 @@
           <div class="flex items-center gap-4 bg-stone-50 p-3.5 rounded-xl border border-stone-200">
             <div id="photoPreviewBox">${renderRoundAvatar(m, 'w-16 h-16')}</div>
             <div class="text-xs text-slate-600">
-              <p class="font-semibold text-slate-800">Semua anggota dapat menambahkan atau mengganti foto profil.</p>
-              <p class="text-slate-500 mt-0.5">Foto akan otomatis tampil berbentuk bulat di Pohon Silsilah dan Direktori.</p>
+              <p class="font-semibold text-slate-800">Upload &amp; Sesuaikan Posisi Foto Bulat</p>
+              <p class="text-slate-500 mt-0.5">Pilih foto dari HP/komputer, lalu geser &amp; perbesar agar posisi wajah pas di lingkaran.</p>
             </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Foto dari HP / Komputer (JPG/PNG)</label>
-            <input id="inputPhotoFile" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emeraldDeep file:font-semibold hover:file:bg-emerald-100 border border-stone-300 rounded-lg p-1.5" />
+
+          <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-3">
+            <label class="block text-xs font-bold text-emeraldDeep">1. Upload &amp; Potong Foto (JPG/PNG)</label>
+            <input id="inputPhotoFile" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emeraldDeep file:text-white file:font-semibold hover:file:bg-emerald-900 border border-stone-300 bg-white rounded-lg p-1.5" />
+            <div id="photoCropWrap" class="hidden flex flex-col items-center gap-2.5 pt-2">
+              <canvas id="photoCropCanvas" width="220" height="220" class="rounded-full ring-4 ring-emeraldDeep/25 shadow-md cursor-move touch-none bg-white"></canvas>
+              <p class="text-[11px] text-slate-500">Geser foto di dalam lingkaran untuk mengatur posisi wajah.</p>
+              <div class="w-full max-w-xs flex items-center gap-2">
+                <span class="text-[11px] font-semibold text-slate-500">Zoom</span>
+                <input id="photoCropZoom" type="range" min="1" max="3" step="0.02" value="1" class="flex-1 accent-emerald-800" />
+                <button type="button" id="photoCropReset" class="px-2 py-1 rounded-md border border-stone-300 bg-white text-[11px] font-semibold hover:bg-stone-50">Reset</button>
+                <button type="button" id="photoCropClear" class="px-2 py-1 rounded-md border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold hover:bg-rose-100">Batal</button>
+              </div>
+            </div>
           </div>
-          <div class="text-center text-xs text-slate-400">— atau tempel link foto —</div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">URL Foto (https://...)</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Atau Tempel URL Foto (https://...)</label>
             <input id="inputPhotoUrl" name="foto_url" type="url" value="${esc(m.foto_url || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stone-300" />
           </div>
           <div class="flex justify-end gap-2 pt-2">
@@ -1502,16 +1769,15 @@
           </div>
         </form>`);
 
-      const fileInput = document.getElementById('inputPhotoFile');
-      const urlInput = document.getElementById('inputPhotoUrl');
-      const preview = document.getElementById('photoPreviewBox');
-
-      fileInput.addEventListener('change', async () => {
-        const f = fileInput.files[0];
-        if (!f) return;
-        const b64 = await fileToBase64(f);
-        preview.innerHTML = `<div class="w-16 h-16 rounded-full ring-2 ring-emeraldDeep overflow-hidden"><img src="${b64}" alt="" class="w-full h-full object-cover" /></div>`;
+      const cropper = initCircularPhotoCropper({
+        fileInputId: 'inputPhotoFile',
+        wrapId: 'photoCropWrap',
+        canvasId: 'photoCropCanvas',
+        zoomId: 'photoCropZoom',
+        resetBtnId: 'photoCropReset',
+        clearBtnId: 'photoCropClear'
       });
+      const urlInput = document.getElementById('inputPhotoUrl');
 
       document.getElementById('formMemberPhoto').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1520,20 +1786,23 @@
         btn.textContent = 'Menyimpan...';
         try {
           let finalUrl = urlInput.value.trim();
-          const f = fileInput.files[0];
-          if (f) {
-            const b64 = await fileToBase64(f);
-            const up = await apiCall('upload_media_file', { file_name: 'foto_' + m.id + '_' + f.name, mime_type: f.type || 'image/jpeg', base64: b64 });
+          if (cropper.hasImage()) {
+            const b64 = cropper.getCroppedBase64();
+            const up = await apiCall('upload_media_file', {
+              file_name: 'foto_' + m.id + '_' + cropper.getFileName(),
+              mime_type: 'image/jpeg',
+              base64: b64
+            });
             finalUrl = up.file_url;
           }
-          if (!finalUrl) throw new Error('Pilih file foto atau masukkan URL foto terlebih dahulu.');
+          if (!finalUrl) throw new Error('Pilih file foto untuk dipotong atau masukkan URL foto terlebih dahulu.');
           await apiCall('update_member_photo', { anggota_id: m.id, foto_url: finalUrl });
           closeModal();
-          showToast('Foto profil berhasil diperbarui.');
+          showInfoPopup('Foto Profil Diperbarui', `Foto profil ${m.nama_lengkap} berhasil disimpan.`, 'success');
           if (!state.isDemo) await loadAppData(); else renderAll();
           openMemberDetail(m.id);
         } catch (err) {
-          showToast(err.message, 'error');
+          showInfoPopup('Gagal Menyimpan Foto', err.message, 'error');
           btn.disabled = false;
           btn.textContent = 'Simpan Foto';
         }
@@ -1541,7 +1810,11 @@
     }
 
     /**
-     * Form Pengisian Anggota Super Mudah dengan Auto-Tautkan Ayah/Ibu/Pasangan/Anak/Saudara
+     * Form Pengisian Anggota Super Mudah:
+     * - Auto-tautkan Ayah/Ibu/Pasangan/Anak
+     * - Ceklist "Lupa tanggal lahir"
+     * - Visibilitas kontak otomatis KELUARGA (tanpa dropdown)
+     * - Upload & potong foto profil bulat interaktif
      */
     function openAnggotaModal(memberId = '', preset = {}) {
       const m = memberId ? getMemberById(memberId) : {};
@@ -1553,11 +1826,13 @@
       const defaultGen = m.generasi || preset.generasi || 1;
       const defaultJk = m.jenis_kelamin || preset.jenis_kelamin || 'L';
       const isWafat = String(m.status_hidup || 'Hidup').toLowerCase() === 'wafat';
+      const isLupaTgl = Boolean(memberId && !m.tanggal_lahir);
       const modalTitle = memberId ? 'Edit Data Anggota' : (preset.title || 'Tambah Anggota & Hubungkan Keluarga');
 
       openModal(modalTitle, `
         <form id="formAnggota" class="space-y-4 text-sm">
           <input type="hidden" name="id" value="${esc(m.id || '')}" />
+          <input type="hidden" name="visibilitas_kontak" value="KELUARGA" />
 
           <!-- BAGIAN 1: DATA UTAMA -->
           <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-3.5">
@@ -1641,21 +1916,27 @@
             </div>
           </div>` : ''}
 
-          <!-- BAGIAN 3: DETAIL OPSIONAL -->
-          <details class="rounded-xl border border-stone-200 bg-white p-4" ${memberId ? 'open' : ''}>
-            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-600 select-none">3. Detail Kelahiran, Kontak, Foto &amp; Biografi (Opsional)</summary>
+          <!-- BAGIAN 3: DETAIL KELAHIRAN, KONTAK, UPLOAD & CROP FOTO -->
+          <details class="rounded-xl border border-stone-200 bg-white p-4" open>
+            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-600 select-none">3. Detail Kelahiran, Kontak, Foto Profil &amp; Biografi</summary>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3.5">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Lahir</label>
-                <input name="tempat_lahir" value="${esc(m.tempat_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+                <input name="tempat_lahir" value="${esc(m.tempat_lahir || '')}" placeholder="Contoh: Yogyakarta" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir</label>
-                <input name="tanggal_lahir" type="date" value="${esc(m.tanggal_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-semibold text-slate-600">Tanggal Lahir</label>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 cursor-pointer select-none">
+                    <input id="chkLupaTglLahir" name="lupa_tanggal_lahir" type="checkbox" ${isLupaTgl ? 'checked' : ''} class="rounded border-stone-300 accent-emerald-800" />
+                    Lupa tanggal lahir
+                  </label>
+                </div>
+                <input id="inputTglLahir" name="tanggal_lahir" type="date" value="${esc(m.tanggal_lahir || '')}" ${isLupaTgl ? 'disabled' : ''} class="w-full px-3 py-2 rounded-lg border border-stone-300 disabled:bg-stone-100 disabled:text-slate-400" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Perkiraan Tahun Lahir</label>
-                <input name="perkiraan_tahun_lahir" type="number" placeholder="Contoh: 1965" value="${esc(m.perkiraan_tahun_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+                <input id="inputPerkiraanTahun" name="perkiraan_tahun_lahir" type="number" placeholder="Contoh: 1965" value="${esc(m.perkiraan_tahun_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Anak Ke-</label>
@@ -1663,24 +1944,36 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP / WhatsApp</label>
-                <input name="nomor_hp" value="${esc(m.nomor_hp || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+                <input name="nomor_hp" value="${esc(m.nomor_hp || '')}" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Visibilitas Kontak</label>
-                <select name="visibilitas_kontak" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-                  <option value="PUBLIK" ${m.visibilitas_kontak === 'PUBLIK' ? 'selected' : ''}>PUBLIK</option>
-                  <option value="KELUARGA" ${(m.visibilitas_kontak || 'KELUARGA') === 'KELUARGA' ? 'selected' : ''}>KELUARGA</option>
-                  <option value="ADMIN" ${m.visibilitas_kontak === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
-                </select>
+              <div class="flex flex-col justify-end">
+                <span class="text-[11px] font-semibold text-slate-500 mb-1">Privasi Kontak</span>
+                <div class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emeraldDeep flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Otomatis: KELUARGA
+                </div>
               </div>
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Domisili</label>
                 <input name="alamat_domisili" value="${esc(m.alamat_domisili || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
               </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">URL Foto Profil (https://...)</label>
-                <input name="foto_url" type="url" value="${esc(m.foto_url || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+
+              <!-- Upload & Crop Foto Profil Bulat -->
+              <div class="sm:col-span-2 p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-2.5">
+                <label class="block text-xs font-bold text-slate-700">Foto Profil (Upload &amp; Potong Bulat)</label>
+                <input id="angPhotoFile" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emeraldDeep file:text-white file:font-semibold bg-white border border-stone-300 rounded-lg p-1" />
+                <div id="angCropWrap" class="hidden flex flex-col items-center gap-2 pt-2">
+                  <canvas id="angCropCanvas" width="200" height="200" class="rounded-full ring-4 ring-emeraldDeep/25 shadow-md cursor-move touch-none bg-white"></canvas>
+                  <p class="text-[11px] text-slate-500">Geser foto untuk memposisikan wajah &amp; atur zoom agar pas.</p>
+                  <div class="w-full max-w-xs flex items-center gap-2">
+                    <span class="text-[11px] font-semibold text-slate-500">Zoom</span>
+                    <input id="angCropZoom" type="range" min="1" max="3" step="0.02" value="1" class="flex-1 accent-emerald-800" />
+                    <button type="button" id="angCropReset" class="px-2 py-1 rounded-md border border-stone-300 bg-white text-[11px] font-semibold">Reset</button>
+                    <button type="button" id="angCropClear" class="px-2 py-1 rounded-md border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold">Hapus</button>
+                  </div>
+                </div>
+                <input name="foto_url" type="url" value="${esc(m.foto_url || '')}" placeholder="Atau tempel URL foto (opsional): https://..." class="w-full px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs" />
               </div>
+
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Biografi</label>
                 <textarea name="catatan" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300">${esc(m.catatan || '')}</textarea>
@@ -1690,7 +1983,7 @@
 
           <div class="flex justify-end gap-2 pt-1">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-slate-700 font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Anggota</button>
+            <button id="btnSubmitAnggota" type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Anggota</button>
           </div>
         </form>`);
 
@@ -1699,6 +1992,32 @@
         r.addEventListener('change', () => {
           document.getElementById('wafatFieldsWrap').classList.toggle('hidden', r.value !== 'Wafat' || !r.checked);
         });
+      });
+
+      // Ceklist Lupa Tanggal Lahir
+      const chkLupa = document.getElementById('chkLupaTglLahir');
+      const inputTgl = document.getElementById('inputTglLahir');
+      const inputPerk = document.getElementById('inputPerkiraanTahun');
+      if (chkLupa && inputTgl) {
+        chkLupa.addEventListener('change', () => {
+          if (chkLupa.checked) {
+            inputTgl.value = '';
+            inputTgl.disabled = true;
+            if (inputPerk) inputPerk.focus();
+          } else {
+            inputTgl.disabled = false;
+          }
+        });
+      }
+
+      // Interactive Circular Photo Cropper
+      const cropper = initCircularPhotoCropper({
+        fileInputId: 'angPhotoFile',
+        wrapId: 'angCropWrap',
+        canvasId: 'angCropCanvas',
+        zoomId: 'angCropZoom',
+        resetBtnId: 'angCropReset',
+        clearBtnId: 'angCropClear'
       });
 
       const ayahEl = document.getElementById('quickAyah');
@@ -1749,14 +2068,35 @@
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const obj = Object.fromEntries(new FormData(e.target).entries());
+        const btn = document.getElementById('btnSubmitAnggota');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
         try {
+          const obj = Object.fromEntries(new FormData(e.target).entries());
+          obj.visibilitas_kontak = 'KELUARGA';
+          obj.lupa_tanggal_lahir = Boolean(chkLupa && chkLupa.checked);
+          if (obj.lupa_tanggal_lahir) obj.tanggal_lahir = '';
+
+          if (cropper.hasImage()) {
+            const b64 = cropper.getCroppedBase64();
+            const up = await apiCall('upload_media_file', {
+              file_name: 'foto_' + (obj.nama_lengkap || 'anggota').replace(/[^a-zA-Z0-9]/g, '_') + '.jpg',
+              mime_type: 'image/jpeg',
+              base64: b64
+            });
+            obj.foto_url = up.file_url;
+          }
+
           await apiCall('save_anggota', obj);
           closeModal();
           closeDrawer();
-          showToast('Data anggota & relasi keluarga berhasil disimpan.');
+          showInfoPopup('Data Tersimpan', `Data anggota "${obj.nama_lengkap}" & relasi keluarga berhasil disimpan.`, 'success');
           if (!state.isDemo) await loadAppData(); else renderAll();
-        } catch (err) { showToast(err.message, 'error'); }
+        } catch (err) {
+          showInfoPopup('Gagal Menyimpan', err.message, 'error');
+          btn.disabled = false;
+          btn.textContent = 'Simpan Anggota';
+        }
       });
     }
 
@@ -1915,6 +2255,13 @@
       document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       document.querySelectorAll('[data-jump-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab)));
       document.getElementById('btnMobileMenu').addEventListener('click', () => document.getElementById('mobileNav').classList.toggle('hidden'));
+      document.getElementById('btnInfoGuide').addEventListener('click', openGuidePopup);
+      document.getElementById('btnCloseInfoPopup').addEventListener('click', closeInfoPopup);
+      document.getElementById('infoPopupOverlay').addEventListener('click', (e) => { if (e.target.id === 'infoPopupOverlay') closeInfoPopup(); });
+      document.getElementById('loginFrameOverlay').addEventListener('click', (e) => { if (e.target.id === 'loginFrameOverlay') closeLoginFrame(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeInfoPopup(); closeLoginFrame(); closeModal(); closeDrawer(); }
+      });
       document.getElementById('btnAuthAction').addEventListener('click', openAuthModal);
       document.getElementById('btnQuickLogout').addEventListener('click', performLogout);
 
