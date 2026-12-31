@@ -38,15 +38,30 @@
     .animate-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     @keyframes spinReverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
-    @keyframes shimmerBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
-    @keyframes pulseSoft { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.85; } }
-    .loader-ring-outer { animation: spinSlow 2.2s linear infinite; }
-    .loader-ring-inner { animation: spinReverse 1.5s linear infinite; }
-    .loader-emblem { animation: pulseSoft 1.8s ease-in-out infinite; }
-    .loader-bar-fill { animation: shimmerBar 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    @keyframes barShine { 0% { transform: translateX(-120%); } 100% { transform: translateX(220%); } }
+    @keyframes slideUpSoft {
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .loader-ring-outer { animation: spinSlow 2s linear infinite; }
+    .loader-ring-inner { animation: spinReverse 1.4s linear infinite; }
+    .db-progress-card { animation: slideUpSoft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .db-bar-shine::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+      animation: barShine 1.3s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- NON-BLOCKING TOP PROGRESS LINE (1% - 100%) -->
+  <div id="topProgressWrap" class="hidden fixed top-0 left-0 right-0 z-[90] h-1 bg-emerald-100/60 pointer-events-none overflow-hidden">
+    <div id="topProgressBar" class="relative h-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500 transition-[width] duration-150 ease-out db-bar-shine" style="width: 1%;"></div>
+  </div>
 
   <!-- TOP NAVIGATION -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
@@ -156,7 +171,7 @@
   </div>
 
   <!-- ===================== GENERIC MODAL ===================== -->
-  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden animate-pop">
       <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
         <h3 id="modalTitle" class="font-display font-bold text-base sm:text-lg text-slate-900">Form</h3>
@@ -191,32 +206,30 @@
     </div>
   </div>
 
-  <!-- ===================== NON-BLOCKING PROGRESS LOADER (1% - 100%) ===================== -->
-  <div id="appLoaderOverlay" class="hidden pointer-events-none fixed inset-0 z-[80] transition-opacity duration-300 opacity-0">
-    <!-- Top Slim Animated Progress Bar -->
-    <div class="fixed top-0 left-0 right-0 h-1.5 bg-emerald-950/10 overflow-hidden">
-      <div id="appLoaderTopBar" class="h-full rounded-r-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500 transition-[width] duration-150 ease-out shadow-[0_0_12px_rgba(16,185,129,0.65)]" style="width: 1%;"></div>
-    </div>
-    <!-- Floating Glassmorphic Progress Pill (Tidak Menutupi Halaman) -->
-    <div id="appLoaderPill" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-[calc(100vw-2rem)] max-w-xs sm:w-80 bg-white/95 backdrop-blur-md border border-stone-200/90 shadow-2xl rounded-2xl px-4 py-3.5 transition-all duration-300 translate-y-2">
+  <!-- ===================== NON-BLOCKING ANIMATED DATABASE LOADER (1% - 100%) ===================== -->
+  <div id="dbProgressWidget" class="hidden fixed bottom-4 left-4 right-4 sm:right-auto sm:w-80 z-[85] pointer-events-none transition-all duration-300">
+    <div class="db-progress-card pointer-events-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-emerald-200/80 p-3.5 space-y-2.5">
       <div class="flex items-center gap-3">
-        <div class="relative w-10 h-10 shrink-0 flex items-center justify-center">
+        <div id="dbLoaderSpinner" class="relative w-10 h-10 shrink-0 flex items-center justify-center">
           <div class="loader-ring-outer absolute inset-0 rounded-full border-2 border-emerald-100 border-t-emeraldDeep border-r-amber-500"></div>
-          <div class="loader-ring-inner absolute inset-1.5 rounded-full border-2 border-amber-100 border-b-amber-600 border-l-emerald-600"></div>
-          <div class="w-5 h-5 rounded-lg bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shadow-sm">
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
+          <div class="loader-ring-inner absolute inset-1.5 rounded-full border-2 border-amber-100 border-b-amber-600 border-l-emerald-500"></div>
+          <div class="w-5 h-5 rounded-lg bg-emeraldDeep text-white flex items-center justify-center shadow-xs">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           </div>
+        </div>
+        <div id="dbLoaderDoneIcon" class="hidden w-10 h-10 shrink-0 rounded-full bg-emerald-100 text-emeraldDeep flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center justify-between gap-2">
-            <h3 id="appLoaderTitle" class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate">Memuat Database...</h3>
-            <span id="appLoaderPercent" class="font-display font-extrabold text-xs text-emeraldDeep tabular-nums shrink-0 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">1%</span>
+            <h3 id="dbLoaderTitle" class="font-display font-bold text-xs text-slate-900 truncate">Memuat Dokumentasi</h3>
+            <span id="dbLoaderPercent" class="font-mono text-xs font-extrabold text-emeraldDeep tabular-nums shrink-0">1%</span>
           </div>
-          <p id="appLoaderSubtitle" class="text-[11px] text-slate-500 truncate mt-0.5">Menyinkronkan data silsilah keluarga...</p>
+          <p id="dbLoaderSubtitle" class="text-[11px] text-slate-500 truncate mt-0.5">Menghubungkan ke server database...</p>
         </div>
       </div>
-      <div class="mt-2.5 w-full h-1.5 bg-stone-200/90 rounded-full overflow-hidden">
-        <div id="appLoaderPillBar" class="h-full rounded-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500 transition-[width] duration-150 ease-out" style="width: 1%;"></div>
+      <div class="w-full h-2 bg-stone-200/90 rounded-full overflow-hidden">
+        <div id="dbLoaderBarFill" class="relative h-full rounded-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500 transition-[width] duration-150 ease-out db-bar-shine" style="width: 1%;"></div>
       </div>
     </div>
   </div>
@@ -231,7 +244,7 @@
       GAS_URL: 'silsilah_gas_url_v2',
       TOKEN: 'silsilah_token_v2',
       SESSION: 'silsilah_session_v2',
-      PENDING_REG: 'silsilah_pending_reg_v2'
+      PENDING_REG_ID: 'silsilah_pending_reg_id_v2'
     };
 
     const state = {
@@ -241,8 +254,138 @@
       session: { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' },
       config: { nama_keluarga: 'Silsilah Keluarga' },
       anggota: [],
-      arsip_media: []
+      arsip_media: [],
+      pendingRegId: ''
     };
+
+    /* ==========================================================================
+     * NON-BLOCKING ANIMATED DATABASE PROGRESS (1% - 100%)
+     * ========================================================================== */
+    const dbProgressState = {
+      current: 1,
+      timer: null,
+      hideTimer: null,
+      active: false,
+      customSub: ''
+    };
+
+    function setDbProgressValue(pct, subtitleText = '') {
+      const val = Math.max(1, Math.min(100, Math.round(pct)));
+      dbProgressState.current = val;
+      const pctEl = document.getElementById('dbLoaderPercent');
+      const barEl = document.getElementById('dbLoaderBarFill');
+      const topBarEl = document.getElementById('topProgressBar');
+      const subEl = document.getElementById('dbLoaderSubtitle');
+      if (pctEl) pctEl.textContent = val + '%';
+      if (barEl) barEl.style.width = val + '%';
+      if (topBarEl) topBarEl.style.width = val + '%';
+      if (subEl) {
+        if (subtitleText) {
+          subEl.textContent = subtitleText;
+        } else if (!dbProgressState.customSub) {
+          if (val < 25) subEl.textContent = 'Menghubungkan ke server database...';
+          else if (val < 65) subEl.textContent = 'Mengambil arsip foto & video keluarga...';
+          else if (val < 95) subEl.textContent = 'Menyiapkan galeri dokumentasi...';
+          else subEl.textContent = 'Galeri siap digunakan!';
+        }
+      }
+    }
+
+    function showAppLoader(title = 'Memuat Dokumentasi', subtitle = '') {
+      const widget = document.getElementById('dbProgressWidget');
+      const topWrap = document.getElementById('topProgressWrap');
+      const spinner = document.getElementById('dbLoaderSpinner');
+      const doneIcon = document.getElementById('dbLoaderDoneIcon');
+      const titleEl = document.getElementById('dbLoaderTitle');
+      if (!widget) return;
+
+      if (dbProgressState.hideTimer) { clearTimeout(dbProgressState.hideTimer); dbProgressState.hideTimer = null; }
+      if (dbProgressState.timer) { clearInterval(dbProgressState.timer); dbProgressState.timer = null; }
+
+      dbProgressState.active = true;
+      dbProgressState.customSub = subtitle || '';
+      if (titleEl) titleEl.textContent = title;
+      if (spinner) spinner.classList.remove('hidden');
+      if (doneIcon) doneIcon.classList.add('hidden');
+      widget.classList.remove('hidden', 'opacity-0', 'translate-y-3');
+      if (topWrap) topWrap.classList.remove('hidden', 'opacity-0');
+
+      setDbProgressValue(1, subtitle || 'Menghubungkan ke server database...');
+
+      dbProgressState.timer = setInterval(() => {
+        if (!dbProgressState.active) return;
+        let next = dbProgressState.current;
+        if (next < 38) next += Math.floor(Math.random() * 6) + 4;
+        else if (next < 72) next += Math.floor(Math.random() * 4) + 2;
+        else if (next < 92) next += 1;
+        if (next > 92) next = 92;
+        if (next > dbProgressState.current) setDbProgressValue(next);
+      }, 110);
+    }
+
+    function hideAppLoader() {
+      const widget = document.getElementById('dbProgressWidget');
+      const topWrap = document.getElementById('topProgressWrap');
+      const spinner = document.getElementById('dbLoaderSpinner');
+      const doneIcon = document.getElementById('dbLoaderDoneIcon');
+      if (!widget) return;
+
+      dbProgressState.active = false;
+      if (dbProgressState.timer) { clearInterval(dbProgressState.timer); dbProgressState.timer = null; }
+
+      const finishStep = () => {
+        if (dbProgressState.current < 100) {
+          const step = Math.max(4, Math.ceil((100 - dbProgressState.current) / 3));
+          setDbProgressValue(Math.min(100, dbProgressState.current + step));
+          setTimeout(finishStep, 45);
+        } else {
+          setDbProgressValue(100, 'Galeri dokumentasi siap!');
+          if (spinner) spinner.classList.add('hidden');
+          if (doneIcon) doneIcon.classList.remove('hidden');
+          dbProgressState.hideTimer = setTimeout(() => {
+            widget.classList.add('opacity-0', 'translate-y-3');
+            if (topWrap) topWrap.classList.add('opacity-0');
+            setTimeout(() => {
+              if (!dbProgressState.active) {
+                widget.classList.add('hidden');
+                if (topWrap) topWrap.classList.add('hidden');
+              }
+            }, 320);
+          }, 520);
+        }
+      };
+      finishStep();
+    }
+
+    /* ==========================================================================
+     * PEMBERSIHAN OTOMATIS OTP_SEMENTARA JIKA POPUP / TAB DITUTUP
+     * ========================================================================== */
+    const sentCancelRegIds = new Set();
+    function cancelPendingRegistrationBeacon(overrideId = '') {
+      const tempId = String(overrideId || state.pendingRegId || safeGetStorage(STORAGE_KEYS.PENDING_REG_ID) || '').trim();
+      state.pendingRegId = '';
+      safeSetStorage(STORAGE_KEYS.PENDING_REG_ID, null);
+      if (!tempId || !tempId.startsWith('REG-') || sentCancelRegIds.has(tempId)) return;
+      sentCancelRegIds.add(tempId);
+
+      const url = (safeGetStorage(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL).trim();
+      if (!url) return;
+      const body = JSON.stringify({ action: 'register_cancel', token: '', payload: { temp_user_id: tempId } });
+      try {
+        if (navigator.sendBeacon) {
+          const blob = new Blob([body], { type: 'text/plain;charset=utf-8' });
+          if (navigator.sendBeacon(url, blob)) return;
+        }
+      } catch (e) {}
+      try {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body,
+          keepalive: true
+        }).catch(() => {});
+      } catch (e) {}
+    }
 
     function safeGetStorage(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
     function safeSetStorage(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -316,78 +459,6 @@
       document.getElementById('infoPopupOverlay').classList.add('hidden');
     }
 
-    let appLoaderTimer = null;
-    let appLoaderHideTimeout = null;
-    let appLoaderProgress = 1;
-
-    function setAppLoaderProgress(pct) {
-      const clamped = Math.max(1, Math.min(100, Math.round(pct)));
-      appLoaderProgress = clamped;
-      const pctEl = document.getElementById('appLoaderPercent');
-      const topBar = document.getElementById('appLoaderTopBar');
-      const pillBar = document.getElementById('appLoaderPillBar');
-      if (pctEl) pctEl.textContent = clamped + '%';
-      if (topBar) topBar.style.width = clamped + '%';
-      if (pillBar) pillBar.style.width = clamped + '%';
-    }
-
-    function showAppLoader(title = 'Memuat Data...', subtitle = 'Menyinkronkan database Silsilah Keluarga...') {
-      const ov = document.getElementById('appLoaderOverlay');
-      if (!ov) return;
-      if (appLoaderHideTimeout) { clearTimeout(appLoaderHideTimeout); appLoaderHideTimeout = null; }
-      const wasHidden = ov.classList.contains('hidden');
-      const titleEl = document.getElementById('appLoaderTitle');
-      const subEl = document.getElementById('appLoaderSubtitle');
-      if (titleEl) titleEl.textContent = title;
-      if (subEl) subEl.textContent = subtitle;
-
-      ov.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        ov.classList.remove('opacity-0');
-        ov.classList.add('opacity-100');
-        const pill = document.getElementById('appLoaderPill');
-        if (pill) { pill.classList.remove('translate-y-2'); pill.classList.add('translate-y-0'); }
-      });
-
-      if (wasHidden || appLoaderProgress >= 100) {
-        setAppLoaderProgress(1);
-      }
-
-      if (appLoaderTimer) clearInterval(appLoaderTimer);
-      appLoaderTimer = setInterval(() => {
-        let step = 0;
-        if (appLoaderProgress < 35) step = 3 + Math.random() * 3;
-        else if (appLoaderProgress < 68) step = 1.6 + Math.random() * 2.2;
-        else if (appLoaderProgress < 88) step = 0.7 + Math.random() * 1.1;
-        else if (appLoaderProgress < 96) step = 0.25 + Math.random() * 0.45;
-        if (step > 0) setAppLoaderProgress(Math.min(96, appLoaderProgress + step));
-      }, 90);
-    }
-
-    function hideAppLoader() {
-      const ov = document.getElementById('appLoaderOverlay');
-      if (!ov) return;
-      if (appLoaderTimer) { clearInterval(appLoaderTimer); appLoaderTimer = null; }
-      if (ov.classList.contains('hidden')) return;
-
-      setAppLoaderProgress(100);
-      const subEl = document.getElementById('appLoaderSubtitle');
-      if (subEl) subEl.textContent = 'Database siap digunakan.';
-
-      if (appLoaderHideTimeout) clearTimeout(appLoaderHideTimeout);
-      appLoaderHideTimeout = setTimeout(() => {
-        ov.classList.remove('opacity-100');
-        ov.classList.add('opacity-0');
-        const pill = document.getElementById('appLoaderPill');
-        if (pill) { pill.classList.remove('translate-y-0'); pill.classList.add('translate-y-2'); }
-        appLoaderHideTimeout = setTimeout(() => {
-          ov.classList.add('hidden');
-          appLoaderProgress = 1;
-          appLoaderHideTimeout = null;
-        }, 280);
-      }, 380);
-    }
-
     function openGuidePopup() {
       showInfoPopup(
         'Panduan Galeri Dokumentasi',
@@ -436,42 +507,32 @@
       frame.src = 'login.html?popup=1&t=' + Date.now();
       document.getElementById('loginFrameOverlay').classList.remove('hidden');
     }
-    function cancelPendingRegBeacon() {
-      const pendingId = safeGetStorage(STORAGE_KEYS.PENDING_REG);
-      if (!pendingId || !pendingId.startsWith('REG-')) return;
-      safeSetStorage(STORAGE_KEYS.PENDING_REG, null);
-      const url = (safeGetStorage(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL).trim();
-      if (!url) return;
-      const body = JSON.stringify({ action: 'register_cancel', token: safeGetStorage(STORAGE_KEYS.TOKEN), payload: { temp_user_id: pendingId } });
-      try {
-        if (navigator.sendBeacon) {
-          const ok = navigator.sendBeacon(url, new Blob([body], { type: 'text/plain;charset=utf-8' }));
-          if (ok) return;
-        }
-      } catch (e) {}
-      try {
-        fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, keepalive: true }).catch(() => {});
-      } catch (e) {}
-    }
-
     function closeLoginFrame() {
-      cancelPendingRegBeacon();
+      cancelPendingRegistrationBeacon();
       document.getElementById('loginFrameOverlay').classList.add('hidden');
       document.getElementById('loginFrame').src = 'about:blank';
     }
 
     window.addEventListener('message', (event) => {
       const data = event.data || {};
-      if (data.type === 'SILSILAH_AUTH_CLOSE') {
+      if (data.type === 'SILSILAH_REG_ACTIVE' && data.tempUserId) {
+        state.pendingRegId = String(data.tempUserId);
+        safeSetStorage(STORAGE_KEYS.PENDING_REG_ID, state.pendingRegId);
+      } else if (data.type === 'SILSILAH_REG_CLEAR') {
+        state.pendingRegId = '';
+        safeSetStorage(STORAGE_KEYS.PENDING_REG_ID, null);
+      } else if (data.type === 'SILSILAH_AUTH_CLOSE') {
         closeLoginFrame();
       } else if (data.type === 'SILSILAH_AUTH_SUCCESS' && data.token && data.session) {
+        state.pendingRegId = '';
+        safeSetStorage(STORAGE_KEYS.PENDING_REG_ID, null);
         state.token = data.token;
         state.session = data.session;
         safeSetStorage(STORAGE_KEYS.TOKEN, data.token);
         safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
         closeLoginFrame();
         const nama = data.session.nama_tampilan || data.session.user_id;
-        showAppLoader(`Selamat Datang, ${nama}!`, `Memuat galeri dokumentasi untuk ${data.session.role}...`);
+        showAppLoader(`Selamat Datang, ${nama}!`, `Memuat galeri dokumentasi (${data.session.role})...`);
         loadData(true).then(() => {
           showInfoPopup('Berhasil Masuk', `Selamat datang, ${nama}! Anda masuk sebagai ${data.session.role}.`, 'success');
         });
@@ -549,7 +610,7 @@
       if (savedSession) { try { state.session = JSON.parse(savedSession); } catch (e) {} }
 
       if (!keepCustomLoader) {
-        showAppLoader('Memuat Dokumentasi...', 'Mengambil arsip foto & video keluarga...');
+        showAppLoader('Memuat Dokumentasi');
       }
 
       try {
@@ -654,7 +715,7 @@
                   ? `<img src="${esc(thumb)}" alt="${esc(item.judul)}" class="thumb-img w-full h-full object-cover" onerror="this.style.display='none'" />`
                   : `<div class="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-1.5 bg-slate-100"><i data-lucide="${isVideo ? 'video' : 'file-text'}" class="w-10 h-10"></i><span class="text-xs font-medium">${esc(item.tipe_media)}</span></div>`}
                 ${isVideo ? `<div class="absolute inset-0 bg-black/30 flex items-center justify-center"><div class="w-12 h-12 rounded-full bg-white/90 text-emeraldDeep flex items-center justify-center shadow-lg group-hover:scale-110 transition"><i data-lucide="play" class="w-6 h-6 ml-0.5"></i></div></div>` : ''}
-                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/65 text-white backdrop-blur-sm">${esc(item.tipe_media || 'Media')}</span>
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[11px] font-bold bg-black/65 text-white backdrop-blur-xs">${esc(item.tipe_media || 'Media')}</span>
                 ${item.tahun_dokumen ? `<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/90 text-slate-800">${esc(item.tahun_dokumen)}</span>` : ''}
               </button>
               <div class="p-4 space-y-1.5">
@@ -873,6 +934,9 @@
       document.getElementById('btnCloseModal').addEventListener('click', closeModal);
       document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target.id === 'modalOverlay') closeModal(); });
 
+      window.addEventListener('pagehide', () => cancelPendingRegistrationBeacon());
+      window.addEventListener('beforeunload', () => cancelPendingRegistrationBeacon());
+
       ['filterSearch', 'filterTipe', 'filterAnggota'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderGallery);
         document.getElementById(id).addEventListener('change', renderGallery);
@@ -911,9 +975,11 @@
       });
     }
 
-    window.addEventListener('pagehide', cancelPendingRegBeacon);
-    window.addEventListener('beforeunload', cancelPendingRegBeacon);
-    window.addEventListener('DOMContentLoaded', () => { cancelPendingRegBeacon(); initEvents(); loadData(); });
+    window.addEventListener('DOMContentLoaded', () => {
+      cancelPendingRegistrationBeacon();
+      initEvents();
+      loadData();
+    });
   </script>
 </body>
 </html>
