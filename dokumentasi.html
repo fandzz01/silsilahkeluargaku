@@ -31,6 +31,11 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .thumb-card:hover .thumb-img { transform: scale(1.04); }
     .thumb-img { transition: transform 0.25s ease; }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
@@ -55,16 +60,20 @@
         <a href="dokumentasi.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium bg-emeraldDeep text-white shadow-sm flex items-center gap-1.5">
           <i data-lucide="images" class="w-4 h-4"></i> Dokumentasi
         </a>
-        <a id="navPanelAdmin" href="paneladmin.html" class="admin-only-nav hidden whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-white/80 flex items-center gap-1.5 transition">
+        <a id="navPanelAdmin" href="paneladmin.html" class="admin-only-nav hidden whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-emeraldDeep bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 flex items-center gap-1.5 transition">
           <i data-lucide="shield-check" class="w-4 h-4"></i> Panel Admin
         </a>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btnInfoGuide" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 bg-white text-slate-700 hover:bg-stone-100 transition" title="Informasi &amp; Panduan">
+          <i data-lucide="info" class="w-4 h-4 text-emeraldDeep"></i>
+          <span class="hidden md:inline">Info</span>
+        </button>
         <span id="roleBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-slate-700 border border-stone-200">Pengunjung</span>
-        <button id="btnAuthHeader" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emeraldDeep text-white hover:bg-emerald-900 transition">
-          <i data-lucide="key-round" class="w-4 h-4"></i>
-          <span id="authBtnLabel">Login Admin</span>
+        <button id="btnAuthHeader" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emeraldDeep text-white hover:bg-emerald-900 transition shadow-sm">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span id="authBtnLabel">Masuk / Daftar</span>
         </button>
         <button id="btnLogoutHeader" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
           <i data-lucide="log-out" class="w-4 h-4"></i> Logout
@@ -122,7 +131,7 @@
 
   <!-- ===================== LIGHTBOX POPUP (FOTO & VIDEO TANPA TAB BARU) ===================== -->
   <div id="lightboxOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-slate-900 text-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[94vh] flex flex-col overflow-hidden border border-slate-700">
+    <div class="bg-slate-900 text-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[94vh] flex flex-col overflow-hidden border border-slate-700 animate-pop">
       <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <h3 id="lbTitle" class="font-display font-bold text-base sm:text-lg truncate">Judul Media</h3>
@@ -140,7 +149,7 @@
 
   <!-- ===================== GENERIC MODAL ===================== -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden animate-pop">
       <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
         <h3 id="modalTitle" class="font-display font-bold text-base sm:text-lg text-slate-900">Form</h3>
         <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -149,7 +158,32 @@
     </div>
   </div>
 
-  <!-- TOAST -->
+  <!-- ===================== FLOATING LOGIN.HTML POPUP OVERLAY ===================== -->
+  <div id="loginFrameOverlay" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <iframe id="loginFrame" src="about:blank" class="w-full h-full max-w-5xl max-h-[92vh] border-0 bg-transparent rounded-3xl" title="Masuk &amp; Daftar Akun"></iframe>
+  </div>
+
+  <!-- ===================== MODERN POPUP INFORMASI ===================== -->
+  <div id="infoPopupOverlay" class="hidden fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-stone-200 animate-pop">
+      <div id="infoPopupAccent" class="h-2 bg-gradient-to-r from-emeraldDeep via-emerald-600 to-teal-500"></div>
+      <div class="p-6 text-center space-y-3.5">
+        <div id="infoPopupIconWrap" class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-emerald-100 text-emeraldDeep shadow-sm">
+          <i id="infoPopupIcon" data-lucide="info" class="w-7 h-7"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h3 id="infoPopupTitle" class="font-display text-lg font-extrabold text-slate-900">Informasi</h3>
+          <p id="infoPopupMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+        <div id="infoPopupDetail" class="hidden text-left text-xs text-slate-600 bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-1.5 max-h-60 overflow-y-auto custom-scroll"></div>
+        <div class="pt-1">
+          <button id="btnCloseInfoPopup" type="button" class="w-full py-2.5 px-5 rounded-xl bg-emeraldDeep text-white text-sm font-bold hover:bg-emerald-900 transition shadow-sm">Mengerti</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST (RINGAN) -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
   <script>
@@ -165,7 +199,7 @@
       gasUrl: '',
       isDemo: false,
       token: '',
-      session: { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', role: 'Public', role_key: 'public' },
+      session: { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' },
       config: { nama_keluarga: 'Silsilah Keluarga' },
       anggota: [],
       arsip_media: []
@@ -178,13 +212,89 @@
       const s = String(r || 'public').trim().toLowerCase().replace(/\s+/g, '_');
       if (s === 'super_admin' || s === 'superadmin') return 'super_admin';
       if (s === 'admin') return 'admin';
+      if (s === 'anggota' || s === 'member') return 'anggota';
       return 'public';
+    }
+    function isLoggedIn() {
+      const rk = normalizeRoleKey(state.session.role_key || state.session.role);
+      return rk === 'anggota' || rk === 'admin' || rk === 'super_admin';
     }
     function isAdminOrSuper() {
       const rk = normalizeRoleKey(state.session.role_key || state.session.role);
       return rk === 'admin' || rk === 'super_admin';
     }
+
+    /* ==========================================================================
+     * MODERN POPUP INFORMASI
+     * ========================================================================== */
+    function showInfoPopup(title, message, type = 'info', htmlDetail = '') {
+      const overlay = document.getElementById('infoPopupOverlay');
+      const accent = document.getElementById('infoPopupAccent');
+      const iconWrap = document.getElementById('infoPopupIconWrap');
+      const detailEl = document.getElementById('infoPopupDetail');
+
+      const themes = {
+        success: {
+          accent: 'h-2 bg-gradient-to-r from-emeraldDeep via-emerald-500 to-teal-400',
+          iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-emerald-100 text-emeraldDeep shadow-sm',
+          icon: 'check-circle-2'
+        },
+        error: {
+          accent: 'h-2 bg-gradient-to-r from-rose-600 via-rose-500 to-orange-400',
+          iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-rose-100 text-rose-600 shadow-sm',
+          icon: 'alert-circle'
+        },
+        warning: {
+          accent: 'h-2 bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400',
+          iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-amber-100 text-amber-700 shadow-sm',
+          icon: 'alert-triangle'
+        },
+        info: {
+          accent: 'h-2 bg-gradient-to-r from-emeraldDeep via-sky-600 to-indigo-500',
+          iconWrap: 'w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-sky-100 text-sky-700 shadow-sm',
+          icon: 'info'
+        }
+      };
+      const t = themes[type] || themes.info;
+      accent.className = t.accent;
+      iconWrap.className = t.iconWrap;
+      iconWrap.innerHTML = `<i data-lucide="${t.icon}" class="w-7 h-7"></i>`;
+      document.getElementById('infoPopupTitle').textContent = title || 'Informasi';
+      document.getElementById('infoPopupMessage').textContent = message || '';
+
+      if (htmlDetail) {
+        detailEl.innerHTML = htmlDetail;
+        detailEl.classList.remove('hidden');
+      } else {
+        detailEl.innerHTML = '';
+        detailEl.classList.add('hidden');
+      }
+      overlay.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeInfoPopup() {
+      document.getElementById('infoPopupOverlay').classList.add('hidden');
+    }
+
+    function openGuidePopup() {
+      showInfoPopup(
+        'Panduan Galeri Dokumentasi',
+        'Arsip foto, video, dan dokumen kenangan keluarga yang dapat dilihat langsung melalui popup tanpa membuka tab baru.',
+        'info',
+        `<div class="space-y-2">
+          <p><strong class="text-emeraldDeep">1. Upload &amp; Edit Nama File:</strong> Semua anggota keluarga dapat mengunggah foto/video (maks 15 MB) atau menempel link Google Drive / YouTube serta mengedit judul file.</p>
+          <p><strong class="text-emeraldDeep">2. Hapus Dokumentasi:</strong> Hanya dapat dilakukan oleh <strong>Admin</strong> dan <strong>Super Admin</strong>.</p>
+          <p><strong class="text-emeraldDeep">3. Sesi Login Lintas Halaman:</strong> Akun yang sudah login di halaman Silsilah otomatis tetap aktif saat membuka Dokumentasi hingga tombol Logout ditekan.</p>
+        </div>`
+      );
+    }
+
     function showToast(msg, type = 'success') {
+      if (type === 'error') {
+        showInfoPopup('Terjadi Kesalahan', msg, 'error');
+        return;
+      }
       const wrap = document.getElementById('toastContainer');
       const colors = { success: 'bg-emeraldDeep text-white border-emerald-700', error: 'bg-rose-700 text-white border-rose-800', info: 'bg-slate-800 text-white border-slate-700' };
       const el = document.createElement('div');
@@ -193,6 +303,7 @@
       wrap.appendChild(el);
       setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 250); }, 3500);
     }
+
     function getMemberName(id) {
       const m = state.anggota.find(a => a.id === id);
       return m ? m.nama_lengkap : (id || 'Keluarga');
@@ -205,6 +316,38 @@
         reader.readAsDataURL(file);
       });
     }
+
+    /* ==========================================================================
+     * FLOATING LOGIN.HTML POPUP
+     * ========================================================================== */
+    function openLoginFrame() {
+      const frame = document.getElementById('loginFrame');
+      frame.src = 'login.html?popup=1&t=' + Date.now();
+      document.getElementById('loginFrameOverlay').classList.remove('hidden');
+    }
+    function closeLoginFrame() {
+      document.getElementById('loginFrameOverlay').classList.add('hidden');
+      document.getElementById('loginFrame').src = 'about:blank';
+    }
+
+    window.addEventListener('message', (event) => {
+      const data = event.data || {};
+      if (data.type === 'SILSILAH_AUTH_CLOSE') {
+        closeLoginFrame();
+      } else if (data.type === 'SILSILAH_AUTH_SUCCESS' && data.token && data.session) {
+        state.token = data.token;
+        state.session = data.session;
+        safeSetStorage(STORAGE_KEYS.TOKEN, data.token);
+        safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
+        closeLoginFrame();
+        showInfoPopup(
+          'Berhasil Masuk',
+          `Selamat datang, ${data.session.nama_tampilan || data.session.user_id}! Anda masuk sebagai ${data.session.role}.`,
+          'success'
+        );
+        loadData();
+      }
+    });
 
     /* ==========================================================================
      * DETEKSI THUMBNAIL & PREVIEW URL (DRIVE, YOUTUBE, FOTO/VIDEO LANGSUNG)
@@ -250,14 +393,6 @@
     }
 
     function handleDemoAction(action, payload) {
-      if (action === 'login') {
-        const id = String(payload.identifier || '').trim().toLowerCase();
-        const pass = String(payload.pass_id || '').trim();
-        if ((id === 'adm-001' || id === '085726207090' || id === 'admin') && (pass === 'adm340410' || pass === '000001')) {
-          return { token: 'DEMO-SUPER', session: { user_id: 'adm-001', nama_tampilan: 'admin', role: 'Super_Admin', role_key: 'super_admin' } };
-        }
-        throw new Error('Login khusus Admin & Super Admin. (Demo: adm-001 / adm340410)');
-      }
       if (action === 'upload_media_file') {
         return { file_url: payload.base64, preview_url: payload.base64, thumbnail_url: payload.base64 };
       }
@@ -289,12 +424,12 @@
           state.isDemo = false;
           const data = await apiCall('bootstrap', {});
           const serverRk = normalizeRoleKey(data.session?.role_key || data.session?.role);
-          if (serverRk === 'admin' || serverRk === 'super_admin') {
+          if (serverRk === 'anggota' || serverRk === 'admin' || serverRk === 'super_admin') {
             state.session = data.session;
             safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
           } else {
             state.token = '';
-            state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', role: 'Public', role_key: 'public' };
+            state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' };
             safeSetStorage(STORAGE_KEYS.TOKEN, null);
             safeSetStorage(STORAGE_KEYS.SESSION, null);
           }
@@ -328,10 +463,13 @@
     function renderAll() {
       document.getElementById('headerTitle').textContent = 'Dokumentasi — ' + (state.config.nama_keluarga || 'Silsilah Keluarga');
 
+      const logged = isLoggedIn();
       const isLoggedAdmin = isAdminOrSuper();
-      document.getElementById('roleBadge').textContent = isLoggedAdmin ? ('Role: ' + state.session.role) : 'Pengunjung';
-      document.getElementById('btnAuthHeader').classList.toggle('hidden', isLoggedAdmin);
-      document.getElementById('btnLogoutHeader').classList.toggle('hidden', !isLoggedAdmin);
+      document.getElementById('roleBadge').textContent = logged
+        ? `${state.session.role} (${state.session.nama_tampilan || state.session.user_id})`
+        : 'Pengunjung';
+      document.getElementById('btnAuthHeader').classList.toggle('hidden', logged);
+      document.getElementById('btnLogoutHeader').classList.toggle('hidden', !logged);
 
       // Menu Panel Admin hanya tampil jika Admin / Super_Admin sudah login
       document.querySelectorAll('.admin-only-nav').forEach(el => el.classList.toggle('hidden', !isLoggedAdmin));
@@ -445,7 +583,7 @@
     }
 
     /* ==========================================================================
-     * MODALS (UPLOAD, EDIT NAMA FILE, LOGIN KHUSUS ADMIN, KONFIRMASI)
+     * MODALS (UPLOAD, EDIT NAMA FILE, KONFIRMASI)
      * ========================================================================== */
     function openModal(title, html) {
       document.getElementById('modalTitle').textContent = title;
@@ -531,10 +669,10 @@
           if (!obj.file_url) throw new Error('Pilih file untuk diunggah atau tempel URL media.');
           await apiCall('save_media', obj);
           closeModal();
-          showToast('Dokumentasi berhasil ditambahkan!');
+          showInfoPopup('Upload Berhasil', 'Dokumentasi baru berhasil disimpan ke galeri keluarga.', 'success');
           if (!state.isDemo) await loadData(); else renderAll();
         } catch (err) {
-          showToast(err.message, 'error');
+          showInfoPopup('Gagal Menyimpan', err.message, 'error');
           btn.disabled = false;
           btn.textContent = 'Simpan Dokumentasi';
         }
@@ -570,62 +708,29 @@
         try {
           await apiCall('save_media', Object.fromEntries(new FormData(e.target).entries()));
           closeModal();
-          showToast('Nama file berhasil diperbarui.');
+          showInfoPopup('Berhasil Diperbarui', 'Nama file dan detail dokumentasi telah disimpan.', 'success');
           if (!state.isDemo) await loadData(); else renderAll();
-        } catch (err) { showToast(err.message, 'error'); }
-      });
-    }
-
-    function openLoginModal() {
-      openModal('Login Khusus Super Admin &amp; Admin', `
-        <form id="formLoginDoc" class="space-y-4">
-          <p class="text-xs text-slate-500 bg-stone-50 p-3 rounded-xl border border-stone-200">Login hanya diperuntukkan bagi <strong>Super Admin</strong> dan <strong>Admin</strong>. Anggota keluarga tetap bisa melihat, mengunggah, dan mengubah nama dokumentasi tanpa login.</p>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">User ID atau No. WhatsApp *</label>
-            <input name="identifier" required placeholder="Contoh: adm-001 atau 085726207090" class="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Pass ID / OTP *</label>
-            <input name="pass_id" type="password" required placeholder="Masukkan Pass ID..." class="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm" />
-          </div>
-          <div class="flex justify-end gap-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Masuk</button>
-          </div>
-        </form>`);
-      document.getElementById('formLoginDoc').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        try {
-          const res = await apiCall('login', { identifier: fd.get('identifier'), pass_id: fd.get('pass_id') });
-          const rk = normalizeRoleKey(res.session?.role_key || res.session?.role);
-          if (rk !== 'admin' && rk !== 'super_admin') {
-            throw new Error('Login hanya diperbolehkan untuk Super Admin dan Admin.');
-          }
-          state.token = res.token;
-          state.session = res.session;
-          safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
-          safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
-          closeModal();
-          showToast('Berhasil masuk sebagai ' + res.session.role);
-          loadData();
-        } catch (err) { showToast(err.message, 'error'); }
+        } catch (err) { showInfoPopup('Gagal Menyimpan', err.message, 'error'); }
       });
     }
 
     function performLogout() {
       state.token = '';
-      state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', role: 'Public', role_key: 'public' };
+      state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' };
       safeSetStorage(STORAGE_KEYS.TOKEN, null);
       safeSetStorage(STORAGE_KEYS.SESSION, null);
-      showToast('Anda telah keluar (Logout).', 'info');
+      showInfoPopup('Berhasil Keluar', 'Anda telah keluar (Logout) dari akun.', 'info');
       loadData();
     }
 
     function initEvents() {
       document.getElementById('btnOpenUpload').addEventListener('click', openUploadModal);
-      document.getElementById('btnAuthHeader').addEventListener('click', openLoginModal);
+      document.getElementById('btnAuthHeader').addEventListener('click', openLoginFrame);
       document.getElementById('btnLogoutHeader').addEventListener('click', performLogout);
+      document.getElementById('btnInfoGuide').addEventListener('click', openGuidePopup);
+      document.getElementById('btnCloseInfoPopup').addEventListener('click', closeInfoPopup);
+      document.getElementById('infoPopupOverlay').addEventListener('click', (e) => { if (e.target.id === 'infoPopupOverlay') closeInfoPopup(); });
+      document.getElementById('loginFrameOverlay').addEventListener('click', (e) => { if (e.target.id === 'loginFrameOverlay') closeLoginFrame(); });
       document.getElementById('btnCloseLightbox').addEventListener('click', closeLightbox);
       document.getElementById('lightboxOverlay').addEventListener('click', (e) => { if (e.target.id === 'lightboxOverlay') closeLightbox(); });
       document.getElementById('btnCloseModal').addEventListener('click', closeModal);
@@ -657,15 +762,15 @@
             closeModal();
             try {
               await apiCall('delete_media', { id });
-              showToast('Dokumentasi berhasil dihapus.');
+              showInfoPopup('Dokumentasi Dihapus', 'File telah dipindahkan ke kotak sampah.', 'success');
               if (!state.isDemo) await loadData(); else renderAll();
-            } catch (err) { showToast(err.message, 'error'); }
+            } catch (err) { showInfoPopup('Gagal Menghapus', err.message, 'error'); }
           });
         }
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { closeLightbox(); closeModal(); }
+        if (e.key === 'Escape') { closeInfoPopup(); closeLoginFrame(); closeLightbox(); closeModal(); }
       });
     }
 
