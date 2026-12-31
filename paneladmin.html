@@ -36,6 +36,14 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .animate-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes spinReverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+    @keyframes shimmerBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+    @keyframes pulseSoft { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.85; } }
+    .loader-ring-outer { animation: spinSlow 2.2s linear infinite; }
+    .loader-ring-inner { animation: spinReverse 1.5s linear infinite; }
+    .loader-emblem { animation: pulseSoft 1.8s ease-in-out infinite; }
+    .loader-bar-fill { animation: shimmerBar 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
@@ -80,8 +88,8 @@
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
-    <!-- ===================== GATE LOGIN (PANEL HANYA TERBUKA JIKA SUPER_ADMIN / ADMIN LOGIN) ===================== -->
-    <section id="loginGate" class="max-w-md mx-auto my-8 bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-lg space-y-5">
+    <!-- ===================== GATE LOGIN (TERSEMBUNYI SAAT CEK SESI AGAR TIDAK MUNCUL SAAT SUDAH LOGIN) ===================== -->
+    <section id="loginGate" class="hidden max-w-md mx-auto my-8 bg-white rounded-2xl p-6 sm:p-8 border border-stone-200 shadow-lg space-y-5">
       <div class="text-center space-y-2">
         <div class="w-12 h-12 rounded-2xl bg-emeraldDeep text-white flex items-center justify-center mx-auto shadow-sm">
           <i data-lucide="lock" class="w-6 h-6"></i>
@@ -369,6 +377,26 @@
     </div>
   </div>
 
+  <!-- ===================== ANIMATED LOADING OVERLAY ===================== -->
+  <div id="appLoaderOverlay" class="hidden fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-md flex items-center justify-center p-4 transition-opacity duration-300">
+    <div class="animate-pop bg-white/95 rounded-3xl shadow-2xl border border-stone-200/80 p-7 sm:p-8 w-full max-w-sm text-center space-y-5">
+      <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+        <div class="loader-ring-outer absolute inset-0 rounded-full border-[3px] border-emerald-100 border-t-emeraldDeep border-r-amber-500"></div>
+        <div class="loader-ring-inner absolute inset-2.5 rounded-full border-[3px] border-amber-100 border-b-amber-600 border-l-emerald-600"></div>
+        <div class="loader-emblem w-12 h-12 rounded-2xl bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <h3 id="appLoaderTitle" class="font-display font-extrabold text-lg text-slate-900">Memuat Silsilah Keluarga</h3>
+        <p id="appLoaderSubtitle" class="text-xs text-slate-500 leading-relaxed">Menghubungkan sesi &amp; menyinkronkan database...</p>
+      </div>
+      <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+        <div class="loader-bar-fill w-2/5 h-full rounded-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
   <script>
@@ -409,6 +437,18 @@
     function isAdmin() { const rk = normalizeRoleKey(state.session.role_key || state.session.role); return rk === 'admin' || rk === 'super_admin'; }
     function isSuperAdmin() { return normalizeRoleKey(state.session.role_key || state.session.role) === 'super_admin'; }
     function isAnggota() { return normalizeRoleKey(state.session.role_key || state.session.role) === 'anggota'; }
+
+    function showAppLoader(title = 'Memuat Data...', subtitle = 'Mohon tunggu sebentar, sedang menyinkronkan database...') {
+      const ov = document.getElementById('appLoaderOverlay');
+      if (!ov) return;
+      document.getElementById('appLoaderTitle').textContent = title;
+      document.getElementById('appLoaderSubtitle').textContent = subtitle;
+      ov.classList.remove('hidden');
+    }
+    function hideAppLoader() {
+      const ov = document.getElementById('appLoaderOverlay');
+      if (ov) ov.classList.add('hidden');
+    }
 
     function showInfoPopup(title, message, type = 'info', htmlDetail = '') {
       const overlay = document.getElementById('infoPopupOverlay');
@@ -606,7 +646,7 @@
       return { ok: true };
     }
 
-    async function loadAdminData() {
+    async function loadAdminData(loaderTitle, loaderSubtitle) {
       state.gasUrl = (safeGetStorage(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL).trim();
       state.token = safeGetStorage(STORAGE_KEYS.TOKEN);
       const savedSession = safeGetStorage(STORAGE_KEYS.SESSION);
@@ -614,35 +654,47 @@
 
       document.getElementById('inputGasUrl').value = state.gasUrl;
 
-      if (state.gasUrl) {
-        try {
-          state.isDemo = false;
-          const data = await apiCall('bootstrap', {});
-          const serverRk = normalizeRoleKey(data.session?.role_key || data.session?.role);
-          if (serverRk === 'anggota' || serverRk === 'admin' || serverRk === 'super_admin') {
-            state.session = data.session;
-            safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
-          } else {
-            state.token = '';
-            state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' };
-            safeSetStorage(STORAGE_KEYS.TOKEN, null);
-            safeSetStorage(STORAGE_KEYS.SESSION, null);
+      const hasCachedAdmin = Boolean(state.token && isAdmin());
+      showAppLoader(
+        loaderTitle || (hasCachedAdmin ? 'Membuka Panel Admin...' : 'Memeriksa Sesi Login...'),
+        loaderSubtitle || (hasCachedAdmin
+          ? `Selamat datang kembali, ${state.session.nama_tampilan || 'Admin'}. Memuat database & hak akses...`
+          : 'Menghubungkan ke database Silsilah Keluarga...')
+      );
+
+      try {
+        if (state.gasUrl) {
+          try {
+            state.isDemo = false;
+            const data = await apiCall('bootstrap', {});
+            const serverRk = normalizeRoleKey(data.session?.role_key || data.session?.role);
+            if (serverRk === 'anggota' || serverRk === 'admin' || serverRk === 'super_admin') {
+              state.session = data.session;
+              safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
+            } else {
+              state.token = '';
+              state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', email_user: '', role: 'Public', role_key: 'public' };
+              safeSetStorage(STORAGE_KEYS.TOKEN, null);
+              safeSetStorage(STORAGE_KEYS.SESSION, null);
+            }
+            state.config = { ...state.config, ...(data.config || {}) };
+            state.config_list = data.config_list || Object.keys(state.config).map(k => ({ config_key: k, config_value: state.config[k], deskripsi: '', updated_at: '' }));
+            state.anggota = data.anggota || [];
+            state.pernikahan = data.pernikahan || [];
+            state.users = data.users || [];
+          } catch (err) {
+            state.isDemo = true;
+            loadDemoFallback();
           }
-          state.config = { ...state.config, ...(data.config || {}) };
-          state.config_list = data.config_list || Object.keys(state.config).map(k => ({ config_key: k, config_value: state.config[k], deskripsi: '', updated_at: '' }));
-          state.anggota = data.anggota || [];
-          state.pernikahan = data.pernikahan || [];
-          state.users = data.users || [];
-        } catch (err) {
+        } else {
           state.isDemo = true;
           loadDemoFallback();
         }
-      } else {
-        state.isDemo = true;
-        loadDemoFallback();
+        renderUI();
+        if (isSuperAdmin() && !state.isDemo) refreshAuditAndTrash();
+      } finally {
+        hideAppLoader();
       }
-      renderUI();
-      if (isSuperAdmin() && !state.isDemo) refreshAuditAndTrash();
     }
 
     function loadDemoFallback() {
@@ -1122,19 +1174,25 @@
         const fd = new FormData(e.target);
         const btn = document.getElementById('btnSubmitLogin');
         btn.disabled = true; btn.textContent = 'Memeriksa...';
+        showAppLoader('Memverifikasi Akun Admin...', 'Memeriksa Username & Password pada database...');
         try {
           const res = await apiCall('login', { identifier: fd.get('identifier'), pass_id: fd.get('pass_id') });
           const rk = normalizeRoleKey(res.session.role_key || res.session.role);
           if (rk !== 'admin' && rk !== 'super_admin') {
+            hideAppLoader();
             throw new Error('Akses ditolak. Login hanya untuk Super Admin dan Admin.');
           }
           state.token = res.token;
           state.session = res.session;
           safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
           safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
+          await loadAdminData(
+            `Selamat Datang, ${res.session.nama_tampilan}!`,
+            `Login berhasil (${res.session.role}). Menyiapkan Panel Admin...`
+          );
           showToast('Berhasil masuk sebagai ' + res.session.role);
-          await loadAdminData();
         } catch (err) {
+          hideAppLoader();
           showToast(err.message, 'error');
         } finally {
           btn.disabled = false; btn.textContent = 'Masuk ke Panel Admin';
