@@ -43,6 +43,7 @@
     .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .pill-radio input:checked + span { background-color: #0F4C3A; color: #FFFFFF; border-color: #0F4C3A; }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
@@ -75,20 +76,20 @@
         <button data-tab="relasi" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition">
           <i data-lucide="heart-handshake" class="w-4 h-4"></i> Relasi
         </button>
-        <button data-tab="arsip" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition">
-          <i data-lucide="archive" class="w-4 h-4"></i> Arsip
-        </button>
-        <button data-tab="admin" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 flex items-center gap-1.5 transition">
-          <i data-lucide="shield-check" class="w-4 h-4"></i> Pengaturan
-        </button>
+        <a href="dokumentasi.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-white/70 flex items-center gap-1.5 transition">
+          <i data-lucide="images" class="w-4 h-4"></i> Dokumentasi
+        </a>
+        <a href="paneladmin.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-white/70 flex items-center gap-1.5 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i> Panel Admin
+        </a>
       </nav>
 
       <!-- Right Status & Auth Controls -->
       <div class="flex items-center gap-2 shrink-0">
-        <button id="btnConnectionStatus" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition" title="Status koneksi Google Apps Script">
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        <span id="connectionPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800">
+          <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="connectionStatusText">Mode Demo</span>
-        </button>
+        </span>
         <button id="btnAuthAction" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emeraldDeep text-white hover:bg-emerald-900 transition shadow-sm">
           <i data-lucide="key-round" class="w-4 h-4"></i>
           <span id="authBtnLabel">Masuk</span>
@@ -102,24 +103,24 @@
     <!-- Mobile Navigation Drawer -->
     <div id="mobileNav" class="hidden lg:hidden border-t border-stone-200 bg-white px-4 py-3 space-y-1">
       <button data-tab="dashboard" class="nav-btn active w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ringkasan</button>
-      <button data-tab="tree" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="network" class="w-4 h-4"></i> Silsilah</button>
+      <button data-tab="tree" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="network" class="w-4 h-4"></i> Pohon Silsilah</button>
       <button data-tab="anggota" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> Direktori Anggota</button>
       <button data-tab="relasi" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="heart-handshake" class="w-4 h-4"></i> Pernikahan &amp; Relasi</button>
-      <button data-tab="arsip" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="archive" class="w-4 h-4"></i> Arsip</button>
-      <button data-tab="admin" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Pengaturan &amp; Admin</button>
+      <a href="dokumentasi.html" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-stone-100 flex items-center gap-2"><i data-lucide="images" class="w-4 h-4"></i> Dokumentasi Foto &amp; Video</a>
+      <a href="paneladmin.html" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-stone-100 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Panel Admin</a>
     </div>
   </header>
 
-  <!-- DEMO MODE / SESSION BANNER -->
-  <div id="modeBanner" class="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900">
+  <!-- SESSION STATUS BANNER -->
+  <div id="modeBanner" class="bg-emerald-50 border-b border-emerald-200 px-4 py-2 text-xs text-emerald-900">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
-        <span id="modeBannerText">Menampilkan <strong>Data Demo Lokal</strong>. Hubungkan URL Web App Google Apps Script di menu <strong>Pengaturan</strong> untuk sinkronisasi live dengan Spreadsheet.</span>
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 shrink-0"></i>
+        <span id="modeBannerText">Memuat data silsilah keluarga...</span>
       </div>
       <div class="flex items-center gap-2">
-        <span id="sessionRoleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-amber-300 font-semibold text-amber-900">Role: Publik</span>
-        <button id="btnBannerConnect" type="button" class="underline font-semibold hover:text-amber-700">Hubungkan API</button>
+        <span id="sessionRoleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-emerald-300 font-semibold text-emerald-900">Role: Public</span>
+        <button id="btnQuickLogout" type="button" class="hidden px-2 py-0.5 rounded-md bg-rose-600 text-white font-semibold hover:bg-rose-700">Logout</button>
       </div>
     </div>
   </div>
@@ -129,14 +130,13 @@
 
     <!-- ===================== VIEW 1: DASHBOARD ===================== -->
     <section id="view-dashboard" class="tab-view space-y-6">
-      <!-- Quick Hero & Search -->
       <div class="bg-gradient-to-br from-emeraldDeep via-emerald-900 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-md">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div class="space-y-2 max-w-2xl">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-emerald-100 text-xs font-medium">
-              <i data-lucide="database" class="w-3.5 h-3.5"></i> Terintegrasi Google Sheets · 7 Tabel Relasional
+              <i data-lucide="database" class="w-3.5 h-3.5"></i> Arsip Keluarga Terpadu · Lintas Generasi
             </span>
-            <h2 id="heroFamilyName" class="font-display text-2xl sm:text-3xl font-bold tracking-tight">Keluarga Besar Sastrodihardjo</h2>
+            <h2 id="heroFamilyName" class="font-display text-2xl sm:text-3xl font-bold tracking-tight">Keluarga Besar Silsilah</h2>
             <p id="heroTagline" class="text-emerald-100/90 text-sm sm:text-base">Menjaga jejak silsilah, hubungan kekerabatan, dan arsip bersejarah keluarga lintas generasi secara aman.</p>
           </div>
           <div class="w-full md:w-80 space-y-2">
@@ -183,24 +183,22 @@
           <p id="kpiPernikahan" class="mt-2 font-display text-2xl font-bold text-slate-900">0</p>
           <p id="kpiRelasiSub" class="text-xs text-slate-500 mt-0.5">0 relasi orangtua-anak</p>
         </div>
-        <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm col-span-2 lg:col-span-1">
+        <a href="dokumentasi.html" class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm hover:border-emeraldDeep transition col-span-2 lg:col-span-1 block">
           <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Arsip Media</span>
-            <i data-lucide="folder-archive" class="w-4 h-4 text-indigo-600"></i>
+            <span>Dokumentasi</span>
+            <i data-lucide="images" class="w-4 h-4 text-indigo-600"></i>
           </div>
           <p id="kpiMedia" class="mt-2 font-display text-2xl font-bold text-slate-900">0</p>
-          <p class="text-xs text-slate-500 mt-0.5">Foto &amp; dokumen</p>
-        </div>
+          <p class="text-xs text-emeraldDeep font-medium mt-0.5">Buka Galeri Foto &amp; Video →</p>
+        </a>
       </div>
 
       <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h3 class="font-display font-bold text-slate-900">Distribusi Anggota per Generasi</h3>
-              <p class="text-xs text-slate-500">Perbandingan jumlah anggota aktif di setiap tingkat generasi</p>
-            </div>
+          <div class="mb-4">
+            <h3 class="font-display font-bold text-slate-900">Distribusi Anggota per Generasi</h3>
+            <p class="text-xs text-slate-500">Perbandingan jumlah anggota aktif di setiap tingkat generasi</p>
           </div>
           <div class="relative h-64">
             <canvas id="chartGenerasi"></canvas>
@@ -231,9 +229,9 @@
         <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <h3 class="font-display font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="sparkles" class="w-4 h-4 text-emeraldDeep"></i> Arsip Media Terbaru
+              <i data-lucide="sparkles" class="w-4 h-4 text-emeraldDeep"></i> Dokumentasi Terbaru
             </h3>
-            <button type="button" data-jump-tab="arsip" class="text-xs font-semibold text-emeraldDeep hover:underline">Semua Arsip →</button>
+            <a href="dokumentasi.html" class="text-xs font-semibold text-emeraldDeep hover:underline">Buka Galeri →</a>
           </div>
           <div id="listRecentMedia" class="space-y-2.5"></div>
         </div>
@@ -264,17 +262,15 @@
         </div>
       </div>
 
-      <!-- Legend -->
       <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 px-1">
         <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-500"></span> Laki-laki</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Perempuan</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded border border-stone-400 bg-stone-200"></span> Alm. / Almarhumah</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-6 h-0.5 bg-amber-600"></span> Pernikahan</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-6 h-0.5 bg-emeraldDeep"></span> Garis Keturunan</span>
-        <span class="text-slate-400 ml-auto">Klik kartu anggota untuk membuka detail lengkap · Geser kanvas untuk navigasi</span>
+        <span class="text-slate-400 ml-auto">Klik kartu anggota untuk detail &amp; upload foto · Geser kanvas untuk navigasi</span>
       </div>
 
-      <!-- Interactive Tree Canvas -->
       <div id="treeViewport" class="tree-viewport relative w-full h-[580px] rounded-2xl border border-stone-200 bg-white overflow-hidden shadow-inner">
         <div id="treeCanvas" class="origin-top-left relative" style="transform: translate(24px, 24px) scale(1);">
           <svg id="treeSvgLines" class="absolute inset-0 pointer-events-none overflow-visible"></svg>
@@ -318,10 +314,8 @@
 
       <div id="anggotaCountInfo" class="text-xs text-slate-500 px-1">Menampilkan 0 anggota</div>
 
-      <!-- Cards Container -->
       <div id="anggotaCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-      <!-- Table Container -->
       <div id="anggotaTableWrap" class="hidden bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
         <table class="w-full text-left text-sm">
           <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-slate-500">
@@ -342,15 +336,12 @@
 
     <!-- ===================== VIEW 4: RELASI & KEKERABATAN ===================== -->
     <section id="view-relasi" class="tab-view hidden space-y-6">
-      <!-- Kinship Finder Card -->
       <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm">
-        <div class="flex items-start justify-between gap-4 mb-4">
-          <div>
-            <h3 class="font-display font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="compass" class="w-5 h-5 text-emeraldDeep"></i> Kalkulator Hubungan Kekerabatan
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Pilih dua anggota keluarga untuk menelusuri jalur kekerabatan terdekat secara otomatis.</p>
-          </div>
+        <div class="mb-4">
+          <h3 class="font-display font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="compass" class="w-5 h-5 text-emeraldDeep"></i> Kalkulator Hubungan Kekerabatan
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Pilih dua anggota keluarga untuk menelusuri jalur kekerabatan terdekat secara otomatis.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-7 gap-3 items-end">
           <div class="md:col-span-3">
@@ -368,14 +359,12 @@
         <div id="kinshipResult" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950"></div>
       </div>
 
-      <!-- Marriages & Parent-Child Tables -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Pernikahan -->
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
           <div class="p-4 border-b border-stone-200 flex items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-bold text-slate-900">Data Pernikahan</h3>
-              <p class="text-xs text-slate-500">Tabel <code class="bg-stone-100 px-1 rounded">pernikahan</code></p>
+              <p class="text-xs text-slate-500">Pasangan resmi keluarga</p>
             </div>
             <button id="btnAddPernikahan" type="button" class="editor-only hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
@@ -384,154 +373,17 @@
           <div id="listPernikahan" class="divide-y divide-stone-100 max-h-[440px] overflow-y-auto custom-scroll"></div>
         </div>
 
-        <!-- Orangtua-Anak -->
         <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
           <div class="p-4 border-b border-stone-200 flex items-center justify-between gap-2">
             <div>
               <h3 class="font-display font-bold text-slate-900">Relasi Orangtua &amp; Anak</h3>
-              <p class="text-xs text-slate-500">Tabel <code class="bg-stone-100 px-1 rounded">orangtua_anak</code> (anti-siklus otomatis)</p>
+              <p class="text-xs text-slate-500">Garis keturunan (anti-siklus otomatis)</p>
             </div>
             <button id="btnAddRelasi" type="button" class="editor-only hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
             </button>
           </div>
           <div id="listRelasi" class="divide-y divide-stone-100 max-h-[440px] overflow-y-auto custom-scroll"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== VIEW 5: ARSIP MEDIA ===================== -->
-    <section id="view-arsip" class="tab-view hidden space-y-4">
-      <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5 flex-1">
-          <div class="relative flex-1 min-w-[200px]">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="filterMediaSearch" type="text" placeholder="Cari judul, deskripsi, atau tahun dokumen..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
-          </div>
-          <select id="filterMediaTipe" class="px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
-            <option value="">Semua Tipe</option>
-            <option value="Foto">Foto</option>
-            <option value="Dokumen">Dokumen</option>
-            <option value="Akta">Akta</option>
-            <option value="Surat">Surat</option>
-            <option value="Video">Video</option>
-            <option value="Lainnya">Lainnya</option>
-          </select>
-        </div>
-        <button id="btnAddMedia" type="button" class="editor-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 transition shadow-sm">
-          <i data-lucide="upload" class="w-4 h-4"></i> Tambah Arsip
-        </button>
-      </div>
-      <div id="mediaGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- ===================== VIEW 6: PENGATURAN & ADMIN ===================== -->
-    <section id="view-admin" class="tab-view hidden space-y-6">
-      <!-- GAS API Connection Card -->
-      <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <h3 class="font-display font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="plug-zap" class="w-5 h-5 text-emeraldDeep"></i> Koneksi Backend Google Apps Script
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Masukkan URL Web App (<code class="bg-stone-100 px-1 rounded">https://script.google.com/macros/s/.../exec</code>) hasil deploy <code class="bg-stone-100 px-1 rounded">Code.gs</code> untuk terhubung ke Spreadsheet <code class="bg-stone-100 px-1 rounded">12QqP6YqIPSLC7tJhNbEdQAYgvONMvhpMkI8W0TwdPGg</code>.</p>
-          </div>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input id="inputGasUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
-          <button id="btnSaveGasUrl" type="button" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900 transition">Simpan &amp; Muat Data</button>
-          <button id="btnUseDemo" type="button" class="px-4 py-2 rounded-lg border border-stone-300 text-slate-700 text-sm font-semibold hover:bg-stone-100 transition">Pakai Mode Demo</button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-slate-700 hover:bg-stone-100">
-            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Ekspor CSV Anggota
-          </button>
-          <button id="btnExportJson" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-slate-700 hover:bg-stone-100">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> Ekspor Backup JSON
-          </button>
-        </div>
-      </div>
-
-      <!-- Admin-only Tabs -->
-      <div id="adminOnlyNotice" class="bg-stone-100 border border-stone-200 rounded-2xl p-6 text-center space-y-2">
-        <i data-lucide="lock" class="w-8 h-8 text-slate-400 mx-auto"></i>
-        <h4 class="font-display font-bold text-slate-800">Panel Manajemen Khusus Admin</h4>
-        <p class="text-xs text-slate-500 max-w-md mx-auto">Masuk dengan role <strong>Admin</strong> untuk mengelola daftar pengguna (<code class="bg-white px-1 rounded">users</code>), konfigurasi (<code class="bg-white px-1 rounded">app_config</code>), log audit (<code class="bg-white px-1 rounded">audit_log</code>), dan pemulihan data terhapus.</p>
-      </div>
-
-      <div id="adminPanelContent" class="hidden space-y-6">
-        <!-- App Config -->
-        <div class="bg-white rounded-2xl p-5 border border-stone-200 shadow-sm space-y-4">
-          <h3 class="font-display font-bold text-slate-900">Konfigurasi Aplikasi (<code class="text-xs bg-stone-100 px-1.5 py-0.5 rounded">app_config</code>)</h3>
-          <form id="formAppConfig" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Keluarga</label>
-              <input name="nama_keluarga" type="text" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Tagline / Subjudul</label>
-              <input name="tagline" type="text" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Akses Publik Tanpa Login</label>
-              <select name="allow_public_view" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
-                <option value="true">Izinkan (Kontak tetap terfilter)</option>
-                <option value="false">Wajib Login</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Default Visibilitas Kontak</label>
-              <select name="visibilitas_default" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white">
-                <option value="PUBLIK">PUBLIK</option>
-                <option value="KELUARGA">KELUARGA</option>
-                <option value="ADMIN">ADMIN</option>
-              </select>
-            </div>
-            <div class="md:col-span-2 flex justify-end">
-              <button type="submit" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Simpan Konfigurasi</button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Users Management & Trash -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-stone-200 flex items-center justify-between">
-              <h3 class="font-display font-bold text-slate-900">Manajemen Pengguna (<code class="text-xs bg-stone-100 px-1 rounded">users</code>)</h3>
-              <button id="btnAddUser" type="button" class="px-3 py-1.5 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">+ Pengguna</button>
-            </div>
-            <div id="listUsers" class="divide-y divide-stone-100 max-h-80 overflow-y-auto custom-scroll"></div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-stone-200 flex items-center justify-between">
-              <h3 class="font-display font-bold text-slate-900">Data Terhapus (Soft-Delete)</h3>
-              <button id="btnRefreshTrash" type="button" class="text-xs font-semibold text-emeraldDeep hover:underline">Muat Ulang</button>
-            </div>
-            <div id="listTrash" class="divide-y divide-stone-100 max-h-80 overflow-y-auto custom-scroll"></div>
-          </div>
-        </div>
-
-        <!-- Audit Log -->
-        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
-          <div class="p-4 border-b border-stone-200 flex items-center justify-between">
-            <h3 class="font-display font-bold text-slate-900">Log Audit Aktivitas (<code class="text-xs bg-stone-100 px-1 rounded">audit_log</code>)</h3>
-            <button id="btnRefreshAudit" type="button" class="text-xs font-semibold text-emeraldDeep hover:underline">Segarkan Log</button>
-          </div>
-          <div class="overflow-x-auto max-h-96 custom-scroll">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-stone-50 border-b border-stone-200 text-slate-500 uppercase">
-                <tr>
-                  <th class="px-4 py-2.5">Waktu</th>
-                  <th class="px-4 py-2.5">User</th>
-                  <th class="px-4 py-2.5">Aksi</th>
-                  <th class="px-4 py-2.5">Tabel</th>
-                  <th class="px-4 py-2.5">Ringkasan</th>
-                </tr>
-              </thead>
-              <tbody id="auditLogBody" class="divide-y divide-stone-100"></tbody>
-            </table>
-          </div>
         </div>
       </div>
     </section>
@@ -550,13 +402,13 @@
         <button id="btnCloseDrawer" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="detailDrawerBody" class="flex-1 overflow-y-auto p-5 space-y-5 custom-scroll"></div>
-      <div id="detailDrawerFooter" class="p-4 border-t border-stone-200 bg-stone-50 flex items-center justify-between gap-2"></div>
+      <div id="detailDrawerFooter" class="p-4 border-t border-stone-200 bg-stone-50 flex flex-wrap items-center justify-between gap-2"></div>
     </div>
   </div>
 
   <!-- ===================== GENERIC MODAL CONTAINER ===================== -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between">
         <h3 id="modalTitle" class="font-display font-bold text-base sm:text-lg text-slate-900">Form</h3>
         <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -570,9 +422,9 @@
 
   <script>
     /* ==========================================================================
-     * KONFIGURASI UTAMA (ISI URL /exec GOOGLE APPS SCRIPT ANDA DI SINI)
+     * KONFIGURASI UTAMA (URL /exec GOOGLE APPS SCRIPT)
      * ========================================================================== */
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzpVbqy0EKGN9MhxRhzK0pX9iZPmf4pqHiTd0ziEBfMJkLJ8r9mNehA89ivYBdJIAc/exec'; // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzpVbqy0EKGN9MhxRhzK0pX9iZPmf4pqHiTd0ziEBfMJkLJ8r9mNehA89ivYBdJIAc/exec';
 
     const STORAGE_KEYS = {
       GAS_URL: 'silsilah_gas_url_v2',
@@ -580,14 +432,11 @@
       SESSION: 'silsilah_session_v2'
     };
 
-    /* ==========================================================================
-     * STATE APLIKASI
-     * ========================================================================== */
     const state = {
       gasUrl: '',
-      isDemo: true,
+      isDemo: false,
       token: '',
-      session: { user_id: 'PUBLIC', email: '', nama_tampilan: 'Pengunjung', role: 'public', anggota_id: '' },
+      session: { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', no_wa: '', role: 'Public', role_key: 'public', anggota_id: '' },
       config: {
         nama_keluarga: 'Keluarga Besar Sastrodihardjo',
         tagline: 'Arsip Digital & Pohon Kekerabatan Lintas Generasi',
@@ -598,9 +447,6 @@
       pernikahan: [],
       orangtua_anak: [],
       arsip_media: [],
-      users: [],
-      audit_log: [],
-      deleted_records: [],
       activeTab: 'dashboard',
       anggotaViewMode: 'cards',
       treeZoom: 1,
@@ -609,110 +455,81 @@
     };
 
     /* ==========================================================================
-     * DATA DEMO LOKAL (BERJALAN OTOMATIS SAAT BELUM TERHUBUNG KE GAS)
+     * DATA DEMO FALLBACK (HANYA JIKA API BELUM BISA DIJANGKAU)
      * ========================================================================== */
     function buildDemoDataset() {
       const now = new Date().toISOString();
       return {
         anggota: [
-          { id: 'ANG-001', nama_lengkap: 'R. Sastrodihardjo', nama_panggilan: 'Eyang Kakung', jenis_kelamin: 'L', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1938-05-14', perkiraan_tahun_lahir: '1938', status_hidup: 'Wafat', tanggal_wafat: '2014-08-22', tempat_makam: 'TPU Kotagede, Yogyakarta', anak_ke: 1, generasi: 1, nomor_hp: '', alamat_domisili: 'Kotagede, Yogyakarta', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Pendiri keluarga besar, pensiunan guru.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-002', nama_lengkap: 'R.A. Siti Aminah', nama_panggilan: 'Eyang Putri', jenis_kelamin: 'P', tempat_lahir: 'Solo', tanggal_lahir: '1942-11-03', perkiraan_tahun_lahir: '1942', status_hidup: 'Wafat', tanggal_wafat: '2019-02-10', tempat_makam: 'TPU Kotagede, Yogyakarta', anak_ke: 2, generasi: 1, nomor_hp: '', alamat_domisili: 'Kotagede, Yogyakarta', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Pengrajin batik tulis tradisional.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-003', nama_lengkap: 'Hendra Wijaya Sastro', nama_panggilan: 'Pakde Hendra', jenis_kelamin: 'L', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1965-03-19', perkiraan_tahun_lahir: '1965', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 2, nomor_hp: '0812-3456-7801', alamat_domisili: 'Sleman, DI Yogyakarta', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: 'Koordinator arisan keluarga tahunan.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-004', nama_lengkap: 'Ratna Kusumawati', nama_panggilan: 'Bude Ratna', jenis_kelamin: 'P', tempat_lahir: 'Magelang', tanggal_lahir: '1968-07-25', perkiraan_tahun_lahir: '1968', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 3, generasi: 2, nomor_hp: '0812-3456-7802', alamat_domisili: 'Sleman, DI Yogyakarta', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-005', nama_lengkap: 'Dewi Lestari Sastro', nama_panggilan: 'Tante Dewi', jenis_kelamin: 'P', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1970-09-12', perkiraan_tahun_lahir: '1970', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 2, generasi: 2, nomor_hp: '0813-9001-2205', alamat_domisili: 'Bandung, Jawa Barat', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Dosen arsitektur.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-006', nama_lengkap: 'Budi Santoso', nama_panggilan: 'Om Budi', jenis_kelamin: 'L', tempat_lahir: 'Bandung', tanggal_lahir: '1969-01-30', perkiraan_tahun_lahir: '1969', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 2, nomor_hp: '0813-9001-2206', alamat_domisili: 'Bandung, Jawa Barat', visibilitas_kontak: 'ADMIN', foto_url: '', catatan: 'Kontak hanya tampil untuk Admin.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-007', nama_lengkap: 'Dimas Pratama Wijaya', nama_panggilan: 'Dimas', jenis_kelamin: 'L', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1993-04-08', perkiraan_tahun_lahir: '1993', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 3, nomor_hp: '0856-4321-0007', alamat_domisili: 'Jakarta Selatan', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Pengelola arsip digital silsilah.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-008', nama_lengkap: 'Nadia Putri Rahayu', nama_panggilan: 'Nadia', jenis_kelamin: 'P', tempat_lahir: 'Semarang', tanggal_lahir: '1995-08-17', perkiraan_tahun_lahir: '1995', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 2, generasi: 3, nomor_hp: '0856-4321-0008', alamat_domisili: 'Jakarta Selatan', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-009', nama_lengkap: 'Salsabila Azzahra', nama_panggilan: 'Salsa', jenis_kelamin: 'P', tempat_lahir: 'Sleman', tanggal_lahir: '1998-12-01', perkiraan_tahun_lahir: '1998', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 2, generasi: 3, nomor_hp: '0857-2200-0009', alamat_domisili: 'Yogyakarta', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-010', nama_lengkap: 'Bagas Mahendra', nama_panggilan: 'Bagas', jenis_kelamin: 'L', tempat_lahir: 'Bandung', tanggal_lahir: '1997-06-21', perkiraan_tahun_lahir: '1997', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 3, nomor_hp: '0819-7788-0010', alamat_domisili: 'Bandung, Jawa Barat', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'ANG-011', nama_lengkap: 'Arkananta Pratama', nama_panggilan: 'Arka', jenis_kelamin: 'L', tempat_lahir: 'Jakarta', tanggal_lahir: '2022-10-11', perkiraan_tahun_lahir: '2022', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 4, nomor_hp: '', alamat_domisili: 'Jakarta Selatan', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: 'Cicit pertama Eyang Sastrodihardjo.', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' }
+          { id: 'ANG-001', nama_lengkap: 'R. Sastrodihardjo', nama_panggilan: 'Eyang Kakung', jenis_kelamin: 'L', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1938-05-14', perkiraan_tahun_lahir: '1938', status_hidup: 'Wafat', tanggal_wafat: '2014-08-22', tempat_makam: 'TPU Kotagede, Yogyakarta', anak_ke: 1, generasi: 1, nomor_hp: '', alamat_domisili: 'Kotagede, Yogyakarta', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Pendiri keluarga besar, pensiunan guru.', is_deleted: false, created_at: now, updated_at: now },
+          { id: 'ANG-002', nama_lengkap: 'R.A. Siti Aminah', nama_panggilan: 'Eyang Putri', jenis_kelamin: 'P', tempat_lahir: 'Solo', tanggal_lahir: '1942-11-03', perkiraan_tahun_lahir: '1942', status_hidup: 'Wafat', tanggal_wafat: '2019-02-10', tempat_makam: 'TPU Kotagede, Yogyakarta', anak_ke: 2, generasi: 1, nomor_hp: '', alamat_domisili: 'Kotagede, Yogyakarta', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Pengrajin batik tulis tradisional.', is_deleted: false, created_at: now, updated_at: now },
+          { id: 'ANG-003', nama_lengkap: 'Hendra Wijaya Sastro', nama_panggilan: 'Pakde Hendra', jenis_kelamin: 'L', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1965-03-19', perkiraan_tahun_lahir: '1965', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 2, nomor_hp: '0812-3456-7801', alamat_domisili: 'Sleman, DI Yogyakarta', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: 'Koordinator arisan keluarga tahunan.', is_deleted: false, created_at: now, updated_at: now },
+          { id: 'ANG-004', nama_lengkap: 'Ratna Kusumawati', nama_panggilan: 'Bude Ratna', jenis_kelamin: 'P', tempat_lahir: 'Magelang', tanggal_lahir: '1968-07-25', perkiraan_tahun_lahir: '1968', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 3, generasi: 2, nomor_hp: '0812-3456-7802', alamat_domisili: 'Sleman, DI Yogyakarta', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now },
+          { id: 'ANG-005', nama_lengkap: 'Dewi Lestari Sastro', nama_panggilan: 'Tante Dewi', jenis_kelamin: 'P', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1970-09-12', perkiraan_tahun_lahir: '1970', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 2, generasi: 2, nomor_hp: '0813-9001-2205', alamat_domisili: 'Bandung, Jawa Barat', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Dosen arsitektur.', is_deleted: false, created_at: now, updated_at: now },
+          { id: 'ANG-006', nama_lengkap: 'Budi Santoso', nama_panggilan: 'Om Budi', jenis_kelamin: 'L', tempat_lahir: 'Bandung', tanggal_lahir: '1969-01-30', perkiraan_tahun_lahir: '1969', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 2, nomor_hp: '0813-9001-2206', alamat_domisili: 'Bandung, Jawa Barat', visibilitas_kontak: 'ADMIN', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now },
+          { id: 'ANG-007', nama_lengkap: 'Dimas Pratama Wijaya', nama_panggilan: 'Dimas', jenis_kelamin: 'L', tempat_lahir: 'Yogyakarta', tanggal_lahir: '1993-04-08', perkiraan_tahun_lahir: '1993', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 1, generasi: 3, nomor_hp: '0856-4321-0007', alamat_domisili: 'Jakarta Selatan', visibilitas_kontak: 'PUBLIK', foto_url: '', catatan: 'Pengelola arsip digital silsilah.', is_deleted: false, created_at: now, updated_at: now },
+          { id: 'ANG-008', nama_lengkap: 'Nadia Putri Rahayu', nama_panggilan: 'Nadia', jenis_kelamin: 'P', tempat_lahir: 'Semarang', tanggal_lahir: '1995-08-17', perkiraan_tahun_lahir: '1995', status_hidup: 'Hidup', tanggal_wafat: '', tempat_makam: '', anak_ke: 2, generasi: 3, nomor_hp: '0856-4321-0008', alamat_domisili: 'Jakarta Selatan', visibilitas_kontak: 'KELUARGA', foto_url: '', catatan: '', is_deleted: false, created_at: now, updated_at: now }
         ],
         pernikahan: [
-          { id: 'NKH-001', suami_id: 'ANG-001', istri_id: 'ANG-002', tanggal_menikah: '1963-06-15', status: 'Cerai Mati', tanggal_berakhir: '2014-08-22', catatan: 'Menikah di Yogyakarta', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'NKH-002', suami_id: 'ANG-003', istri_id: 'ANG-004', tanggal_menikah: '1991-11-20', status: 'Menikah', tanggal_berakhir: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'NKH-003', suami_id: 'ANG-006', istri_id: 'ANG-005', tanggal_menikah: '1995-05-07', status: 'Menikah', tanggal_berakhir: '', catatan: '', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' },
-          { id: 'NKH-004', suami_id: 'ANG-007', istri_id: 'ANG-008', tanggal_menikah: '2020-09-19', status: 'Menikah', tanggal_berakhir: '', catatan: 'Akad nikah di Semarang', is_deleted: false, created_at: now, updated_at: now, created_by: 'USR-001', updated_by: 'USR-001' }
+          { id: 'NKH-001', suami_id: 'ANG-001', istri_id: 'ANG-002', tanggal_menikah: '1963-06-15', status: 'Cerai Mati', tanggal_berakhir: '2014-08-22', catatan: 'Menikah di Yogyakarta' },
+          { id: 'NKH-002', suami_id: 'ANG-003', istri_id: 'ANG-004', tanggal_menikah: '1991-11-20', status: 'Menikah', tanggal_berakhir: '', catatan: '' },
+          { id: 'NKH-003', suami_id: 'ANG-006', istri_id: 'ANG-005', tanggal_menikah: '1995-05-07', status: 'Menikah', tanggal_berakhir: '', catatan: '' },
+          { id: 'NKH-004', suami_id: 'ANG-007', istri_id: 'ANG-008', tanggal_menikah: '2020-09-19', status: 'Menikah', tanggal_berakhir: '', catatan: '' }
         ],
         orangtua_anak: [
-          { id: 'REL-001', anak_id: 'ANG-003', orangtua_id: 'ANG-001', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001', is_deleted: false },
-          { id: 'REL-002', anak_id: 'ANG-003', orangtua_id: 'ANG-002', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001', is_deleted: false },
-          { id: 'REL-003', anak_id: 'ANG-005', orangtua_id: 'ANG-001', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001', is_deleted: false },
-          { id: 'REL-004', anak_id: 'ANG-005', orangtua_id: 'ANG-002', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001', is_deleted: false },
-          { id: 'REL-005', anak_id: 'ANG-007', orangtua_id: 'ANG-003', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002', is_deleted: false },
-          { id: 'REL-006', anak_id: 'ANG-007', orangtua_id: 'ANG-004', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002', is_deleted: false },
-          { id: 'REL-007', anak_id: 'ANG-009', orangtua_id: 'ANG-003', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002', is_deleted: false },
-          { id: 'REL-008', anak_id: 'ANG-009', orangtua_id: 'ANG-004', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002', is_deleted: false },
-          { id: 'REL-009', anak_id: 'ANG-010', orangtua_id: 'ANG-006', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-003', is_deleted: false },
-          { id: 'REL-010', anak_id: 'ANG-010', orangtua_id: 'ANG-005', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-003', is_deleted: false },
-          { id: 'REL-011', anak_id: 'ANG-011', orangtua_id: 'ANG-007', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-004', is_deleted: false },
-          { id: 'REL-012', anak_id: 'ANG-011', orangtua_id: 'ANG-008', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-004', is_deleted: false }
+          { id: 'REL-001', anak_id: 'ANG-003', orangtua_id: 'ANG-001', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001' },
+          { id: 'REL-002', anak_id: 'ANG-003', orangtua_id: 'ANG-002', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001' },
+          { id: 'REL-003', anak_id: 'ANG-005', orangtua_id: 'ANG-001', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001' },
+          { id: 'REL-004', anak_id: 'ANG-005', orangtua_id: 'ANG-002', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-001' },
+          { id: 'REL-005', anak_id: 'ANG-007', orangtua_id: 'ANG-003', peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002' },
+          { id: 'REL-006', anak_id: 'ANG-007', orangtua_id: 'ANG-004', peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: 'NKH-002' }
         ],
         arsip_media: [
-          { id: 'MED-001', anggota_id: 'ANG-001', tipe_media: 'Foto', judul: 'Foto Keluarga Besar Lebaran 1998', deskripsi: 'Dokumentasi berkumpul di rumah induk Kotagede Yogyakarta.', file_url: 'https://drive.google.com', tahun_dokumen: '1998', is_deleted: false },
-          { id: 'MED-002', anggota_id: 'ANG-002', tipe_media: 'Dokumen', judul: 'Catatan Silsilah Tulisan Tangan', deskripsi: 'Salinan digital buku silsilah keluarga yang ditulis Eyang Putri.', file_url: 'https://drive.google.com', tahun_dokumen: '2005', is_deleted: false },
-          { id: 'MED-003', anggota_id: 'ANG-007', tipe_media: 'Akta', judul: 'Dokumentasi Akad Nikah Dimas & Nadia', deskripsi: 'Album foto resmi pernikahan generasi ke-3.', file_url: 'https://drive.google.com', tahun_dokumen: '2020', is_deleted: false }
-        ],
-        users: [
-          { user_id: 'USR-001', email: 'admin@keluarga.id', nama_tampilan: 'Dimas Pratama (Admin)', auth_provider: 'PIN', role: 'admin', anggota_id: 'ANG-007', is_active: true, last_login_at: now, created_at: now },
-          { user_id: 'USR-002', email: 'hendra@keluarga.id', nama_tampilan: 'Hendra Wijaya', auth_provider: 'PIN', role: 'editor', anggota_id: 'ANG-003', is_active: true, last_login_at: '', created_at: now }
-        ],
-        audit_log: [
-          { log_id: 'LOG-001', timestamp: now, user_id: 'USR-001', aksi: 'INIT', tabel_target: 'app_config', record_id: 'versi_skema', ringkasan_perubahan: 'Inisialisasi mode demo lokal Silsilah Keluarga v2.0', payload_json: '{}' }
+          { id: 'MED-001', anggota_id: 'ANG-001', tipe_media: 'Foto', judul: 'Foto Keluarga Besar Lebaran 1998', deskripsi: 'Dokumentasi berkumpul di rumah induk Kotagede Yogyakarta.', file_url: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?w=900', tahun_dokumen: '1998' },
+          { id: 'MED-002', anggota_id: 'ANG-002', tipe_media: 'Dokumen', judul: 'Catatan Silsilah Tulisan Tangan', deskripsi: 'Salinan digital buku silsilah keluarga.', file_url: 'https://drive.google.com', tahun_dokumen: '2005' }
         ]
       };
     }
 
     /* ==========================================================================
-     * HELPER UTILITAS (STORAGE, XSS ESCAPE, TOAST, PRIVACY)
+     * HELPER UTILITAS
      * ========================================================================== */
-    function safeGetStorage(key) {
-      try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
-    }
-    function safeSetStorage(key, val) {
-      try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {}
-    }
+    function safeGetStorage(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+    function safeSetStorage(key, val) { try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val); } catch (e) {} }
     function esc(str) {
       return String(str === null || str === undefined ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
     function showToast(msg, type = 'success') {
       const wrap = document.getElementById('toastContainer');
-      const colors = {
-        success: 'bg-emeraldDeep text-white border-emerald-700',
-        error: 'bg-rose-700 text-white border-rose-800',
-        info: 'bg-slate-800 text-white border-slate-700'
-      };
+      const colors = { success: 'bg-emeraldDeep text-white border-emerald-700', error: 'bg-rose-700 text-white border-rose-800', info: 'bg-slate-800 text-white border-slate-700' };
       const el = document.createElement('div');
-      el.className = `px-4 py-3 rounded-xl border shadow-lg text-sm font-medium flex items-center gap-2 transition ${colors[type] || colors.info}`;
-      el.innerHTML = `<span>${esc(msg)}</span>`;
+      el.className = `px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transition ${colors[type] || colors.info}`;
+      el.textContent = msg;
       wrap.appendChild(el);
       setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 250); }, 3500);
     }
-    function roleRank(role) {
-      return { public: 0, viewer: 1, editor: 2, admin: 3 }[String(role || 'public').toLowerCase()] || 0;
+    function normalizeRoleKey(r) {
+      const s = String(r || 'public').trim().toLowerCase().replace(/\s+/g, '_');
+      if (s === 'super_admin' || s === 'superadmin') return 'super_admin';
+      if (s === 'admin') return 'admin';
+      if (s === 'editor') return 'editor';
+      if (s === 'viewer') return 'viewer';
+      return 'public';
     }
-    function canEdit() { return roleRank(state.session.role) >= 2; }
-    function isAdmin() { return roleRank(state.session.role) >= 3; }
+    function roleRank(r) { return { public: 0, viewer: 1, editor: 2, admin: 3, super_admin: 4 }[normalizeRoleKey(r)] || 0; }
+    function canEdit() { return roleRank(state.session.role_key || state.session.role) >= 2; }
+    function isAdmin() { return roleRank(state.session.role_key || state.session.role) >= 3; }
+    function isSuperAdmin() { return roleRank(state.session.role_key || state.session.role) >= 4; }
 
-    function getMemberById(id) {
-      return state.anggota.find(a => a.id === id) || null;
-    }
-    function getMemberName(id) {
-      const m = getMemberById(id);
-      return m ? m.nama_lengkap : (id || '-');
-    }
+    function getMemberById(id) { return state.anggota.find(a => a.id === id) || null; }
+    function getMemberName(id) { const m = getMemberById(id); return m ? m.nama_lengkap : (id || '-'); }
     function getContactDisplay(m) {
       const vis = String(m.visibilitas_kontak || 'KELUARGA').toUpperCase();
-      const r = roleRank(state.session.role);
+      const r = roleRank(state.session.role_key || state.session.role);
       let allowed = vis === 'PUBLIK' || (vis === 'KELUARGA' && r >= 1) || (vis === 'ADMIN' && r >= 3);
       if (m._kontak_tersembunyi) allowed = false;
-      if (!allowed) {
-        return { hidden: true, label: vis === 'ADMIN' ? 'Khusus Admin' : 'Khusus Keluarga (Login)', hp: '', alamat: '' };
-      }
+      if (!allowed) return { hidden: true, label: vis === 'ADMIN' ? 'Khusus Admin' : 'Khusus Keluarga (Login)', hp: '', alamat: '' };
       return { hidden: false, label: vis, hp: m.nomor_hp || '', alamat: m.alamat_domisili || '' };
     }
     function getBirthDisplay(m) {
@@ -722,16 +539,23 @@
     }
     function initials(name) {
       const parts = String(name || '?').trim().split(/\s+/);
-      return (parts[0]?.[0] || '') + (parts[1]?.[0] || '').toUpperCase();
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase();
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Gagal membaca file.'));
+        reader.readAsDataURL(file);
+      });
     }
 
     /* ==========================================================================
      * API CLIENT (CORS-SAFE POST text/plain + DEMO FALLBACK)
      * ========================================================================== */
     async function apiCall(action, payload = {}) {
-      if (state.isDemo || !state.gasUrl) {
-        return handleDemoAction(action, payload);
-      }
+      if (state.isDemo || !state.gasUrl) return handleDemoAction(action, payload);
       const res = await fetch(state.gasUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -744,208 +568,126 @@
 
     function handleDemoAction(action, payload) {
       const now = new Date().toISOString();
-      const uid = state.session.user_id || 'DEMO';
-      const logDemo = (aksi, tbl, id, ringkasan) => {
-        state.audit_log.unshift({ log_id: 'LOG-' + Date.now().toString().slice(-5), timestamp: now, user_id: uid, aksi, tabel_target: tbl, record_id: id, ringkasan_perubahan: ringkasan, payload_json: JSON.stringify(payload) });
-      };
-
+      if (action === 'login') {
+        const id = String(payload.identifier || '').trim().toLowerCase();
+        const pass = String(payload.pass_id || '').trim();
+        if ((id === 'adm-001' || id === '085726207090' || id === 'admin') && (pass === 'adm340410' || pass === '000001')) {
+          return { token: 'DEMO-SUPER', session: { user_id: 'adm-001', nama_tampilan: 'admin', no_wa: '085726207090', role: 'Super_Admin', role_key: 'super_admin', anggota_id: 'ANG-000' } };
+        }
+        throw new Error('Mode Demo: Gunakan User ID adm-001 / 085726207090 dan Pass ID adm340410.');
+      }
       if (action === 'save_anggota') {
         if (payload.id) {
           const idx = state.anggota.findIndex(a => a.id === payload.id);
-          if (idx === -1) throw new Error('Anggota tidak ditemukan.');
-          state.anggota[idx] = { ...state.anggota[idx], ...payload, updated_at: now, updated_by: uid };
-          logDemo('UPDATE', 'anggota', payload.id, 'Memperbarui anggota: ' + payload.nama_lengkap);
+          if (idx !== -1) state.anggota[idx] = { ...state.anggota[idx], ...payload, updated_at: now };
           return state.anggota[idx];
         } else {
-          const rec = { ...payload, id: 'ANG-' + Date.now().toString().slice(-5), is_deleted: false, created_at: now, updated_at: now, created_by: uid, updated_by: uid };
+          const rec = { ...payload, id: 'ANG-' + Date.now().toString().slice(-5), is_deleted: false, created_at: now, updated_at: now };
           state.anggota.push(rec);
-          logDemo('CREATE', 'anggota', rec.id, 'Menambahkan anggota: ' + rec.nama_lengkap);
+          if (payload.quick_ayah_id) state.orangtua_anak.push({ id: 'REL-' + Date.now(), anak_id: rec.id, orangtua_id: payload.quick_ayah_id, peran: 'Ayah', jenis_hubungan: 'Kandung', pernikahan_id: '' });
+          if (payload.quick_ibu_id) state.orangtua_anak.push({ id: 'REL-' + (Date.now() + 1), anak_id: rec.id, orangtua_id: payload.quick_ibu_id, peran: 'Ibu', jenis_hubungan: 'Kandung', pernikahan_id: '' });
+          if (payload.quick_pasangan_id) {
+            const sId = rec.jenis_kelamin === 'P' ? payload.quick_pasangan_id : rec.id;
+            const iId = rec.jenis_kelamin === 'P' ? rec.id : payload.quick_pasangan_id;
+            state.pernikahan.push({ id: 'NKH-' + Date.now(), suami_id: sId, istri_id: iId, status: 'Menikah', tanggal_menikah: '', catatan: '' });
+          }
           return rec;
         }
       }
       if (action === 'delete_anggota') {
-        const idx = state.anggota.findIndex(a => a.id === payload.id);
-        if (idx !== -1) {
-          const [removed] = state.anggota.splice(idx, 1);
-          removed.is_deleted = true;
-          state.deleted_records.push({ tabel: 'anggota', id: removed.id, label: removed.nama_lengkap, updated_at: now, updated_by: uid, raw: removed });
-          logDemo('SOFT_DELETE', 'anggota', removed.id, 'Menghapus anggota: ' + removed.nama_lengkap);
-        }
+        state.anggota = state.anggota.filter(a => a.id !== payload.id);
         return { ok: true };
+      }
+      if (action === 'update_member_photo') {
+        const m = getMemberById(payload.anggota_id || payload.id);
+        if (m) m.foto_url = payload.foto_url;
+        return m;
+      }
+      if (action === 'delete_member_photo') {
+        const m = getMemberById(payload.anggota_id || payload.id);
+        if (m) m.foto_url = '';
+        return m;
+      }
+      if (action === 'upload_media_file') {
+        return { file_url: payload.base64, preview_url: payload.base64, thumbnail_url: payload.base64 };
       }
       if (action === 'save_pernikahan') {
-        if (payload.suami_id === payload.istri_id) throw new Error('Suami dan istri tidak boleh sama.');
         if (payload.id) {
           const idx = state.pernikahan.findIndex(p => p.id === payload.id);
-          state.pernikahan[idx] = { ...state.pernikahan[idx], ...payload, updated_at: now, updated_by: uid };
-          logDemo('UPDATE', 'pernikahan', payload.id, 'Memperbarui pernikahan');
-          return state.pernikahan[idx];
+          if (idx !== -1) state.pernikahan[idx] = { ...state.pernikahan[idx], ...payload };
         } else {
-          const rec = { ...payload, id: 'NKH-' + Date.now().toString().slice(-5), is_deleted: false, created_at: now, updated_at: now, created_by: uid, updated_by: uid };
-          state.pernikahan.push(rec);
-          logDemo('CREATE', 'pernikahan', rec.id, 'Menambahkan pernikahan baru');
-          return rec;
-        }
-      }
-      if (action === 'delete_pernikahan') {
-        const idx = state.pernikahan.findIndex(p => p.id === payload.id);
-        if (idx !== -1) {
-          const [removed] = state.pernikahan.splice(idx, 1);
-          state.deleted_records.push({ tabel: 'pernikahan', id: removed.id, label: getMemberName(removed.suami_id) + ' & ' + getMemberName(removed.istri_id), updated_at: now, updated_by: uid, raw: removed });
-          logDemo('SOFT_DELETE', 'pernikahan', removed.id, 'Menghapus pernikahan');
+          state.pernikahan.push({ ...payload, id: 'NKH-' + Date.now().toString().slice(-5) });
         }
         return { ok: true };
       }
+      if (action === 'delete_pernikahan') { state.pernikahan = state.pernikahan.filter(p => p.id !== payload.id); return { ok: true }; }
       if (action === 'save_relasi') {
-        if (payload.anak_id === payload.orangtua_id) throw new Error('Anak dan orangtua tidak boleh sama.');
-        if (wouldCreateCycleClient(payload.id || '', payload.anak_id, payload.orangtua_id)) {
-          throw new Error('Relasi ditolak: akan membentuk siklus silsilah.');
-        }
-        const rec = { ...payload, id: payload.id || ('REL-' + Date.now().toString().slice(-5)), is_deleted: false, created_at: now, updated_at: now, created_by: uid, updated_by: uid };
-        if (payload.id) {
-          const idx = state.orangtua_anak.findIndex(r => r.id === payload.id);
-          state.orangtua_anak[idx] = rec;
-        } else {
-          state.orangtua_anak.push(rec);
-        }
-        logDemo(payload.id ? 'UPDATE' : 'CREATE', 'orangtua_anak', rec.id, 'Menyimpan relasi orangtua-anak');
-        return rec;
-      }
-      if (action === 'delete_relasi') {
-        const idx = state.orangtua_anak.findIndex(r => r.id === payload.id);
-        if (idx !== -1) {
-          const [removed] = state.orangtua_anak.splice(idx, 1);
-          state.deleted_records.push({ tabel: 'orangtua_anak', id: removed.id, label: getMemberName(removed.orangtua_id) + ' → ' + getMemberName(removed.anak_id), updated_at: now, updated_by: uid, raw: removed });
-          logDemo('SOFT_DELETE', 'orangtua_anak', removed.id, 'Menghapus relasi orangtua-anak');
-        }
+        state.orangtua_anak.push({ ...payload, id: 'REL-' + Date.now().toString().slice(-5) });
         return { ok: true };
       }
-      if (action === 'save_media') {
-        const rec = { ...payload, id: payload.id || ('MED-' + Date.now().toString().slice(-5)), is_deleted: false, created_at: now, updated_at: now, created_by: uid, updated_by: uid };
-        if (payload.id) {
-          const idx = state.arsip_media.findIndex(m => m.id === payload.id);
-          state.arsip_media[idx] = rec;
-        } else {
-          state.arsip_media.push(rec);
-        }
-        logDemo(payload.id ? 'UPDATE' : 'CREATE', 'arsip_media', rec.id, 'Menyimpan arsip: ' + rec.judul);
-        return rec;
-      }
-      if (action === 'delete_media') {
-        const idx = state.arsip_media.findIndex(m => m.id === payload.id);
-        if (idx !== -1) {
-          const [removed] = state.arsip_media.splice(idx, 1);
-          state.deleted_records.push({ tabel: 'arsip_media', id: removed.id, label: removed.judul, updated_at: now, updated_by: uid, raw: removed });
-          logDemo('SOFT_DELETE', 'arsip_media', removed.id, 'Menghapus arsip: ' + removed.judul);
-        }
-        return { ok: true };
-      }
-      if (action === 'restore_record') {
-        const idx = state.deleted_records.findIndex(d => d.tabel === payload.tabel && d.id === payload.id);
-        if (idx !== -1) {
-          const [item] = state.deleted_records.splice(idx, 1);
-          if (item.raw) {
-            item.raw.is_deleted = false;
-            state[item.tabel].push(item.raw);
-          }
-          logDemo('RESTORE', payload.tabel, payload.id, 'Memulihkan data ' + payload.id);
-        }
-        return { ok: true };
-      }
-      if (action === 'save_user') {
-        const rec = { ...payload, user_id: payload.user_id || ('USR-' + Date.now().toString().slice(-4)), created_at: now, last_login_at: '' };
-        if (payload.user_id) {
-          const idx = state.users.findIndex(u => u.user_id === payload.user_id);
-          if (idx !== -1) state.users[idx] = { ...state.users[idx], ...rec };
-        } else {
-          state.users.push(rec);
-        }
-        logDemo('SAVE', 'users', rec.user_id, 'Menyimpan pengguna: ' + rec.email);
-        return rec;
-      }
-      if (action === 'save_config') {
-        state.config[payload.config_key] = payload.config_value;
-        logDemo('UPDATE', 'app_config', payload.config_key, 'Mengubah config ' + payload.config_key);
-        return payload;
-      }
-      if (action === 'get_audit_log') return state.audit_log;
-      if (action === 'get_deleted_records') return state.deleted_records;
+      if (action === 'delete_relasi') { state.orangtua_anak = state.orangtua_anak.filter(r => r.id !== payload.id); return { ok: true }; }
       return { ok: true };
     }
 
-    function wouldCreateCycleClient(ignoreId, anakId, orangtuaId) {
-      const parentsMap = {};
-      state.orangtua_anak.forEach(r => {
-        if (r.id === ignoreId) return;
-        if (!parentsMap[r.anak_id]) parentsMap[r.anak_id] = [];
-        parentsMap[r.anak_id].push(r.orangtua_id);
-      });
-      const visited = new Set();
-      const q = [orangtuaId];
-      while (q.length) {
-        const curr = q.shift();
-        if (curr === anakId) return true;
-        if (visited.has(curr)) continue;
-        visited.add(curr);
-        (parentsMap[curr] || []).forEach(p => { if (!visited.has(p)) q.push(p); });
-      }
-      return false;
-    }
-
     /* ==========================================================================
-     * BOOTSTRAP & SINKRONISASI DATA
+     * BOOTSTRAP & PERSISTENT SESSION
      * ========================================================================== */
     async function loadAppData() {
-      const savedUrl = safeGetStorage(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL;
-      state.gasUrl = savedUrl.trim();
+      state.gasUrl = (safeGetStorage(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL).trim();
       state.token = safeGetStorage(STORAGE_KEYS.TOKEN);
       const savedSession = safeGetStorage(STORAGE_KEYS.SESSION);
       if (savedSession) {
         try { state.session = JSON.parse(savedSession); } catch (e) {}
       }
 
-      document.getElementById('inputGasUrl').value = state.gasUrl;
-
       if (state.gasUrl) {
         try {
           state.isDemo = false;
           const data = await apiCall('bootstrap', {});
-          state.session = data.session || state.session;
+          if (data.session && data.session.role_key !== 'public') {
+            state.session = data.session;
+            safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(data.session));
+          } else if (!state.token) {
+            state.session = data.session || state.session;
+          }
           state.config = { ...state.config, ...(data.config || {}) };
           state.anggota = data.anggota || [];
           state.pernikahan = data.pernikahan || [];
           state.orangtua_anak = data.orangtua_anak || [];
           state.arsip_media = data.arsip_media || [];
-          if (data.users) state.users = data.users;
-          showToast('Tersinkronisasi dengan Google Sheets', 'success');
         } catch (err) {
           state.isDemo = true;
-          loadDemoFallback();
-          showToast('Gagal terhubung ke GAS (' + err.message + '). Beralih ke Mode Demo.', 'error');
+          const demo = buildDemoDataset();
+          state.anggota = demo.anggota;
+          state.pernikahan = demo.pernikahan;
+          state.orangtua_anak = demo.orangtua_anak;
+          state.arsip_media = demo.arsip_media;
+          showToast('Koneksi server gagal, menampilkan Mode Demo Lokal.', 'info');
         }
       } else {
         state.isDemo = true;
-        loadDemoFallback();
+        const demo = buildDemoDataset();
+        state.anggota = demo.anggota;
+        state.pernikahan = demo.pernikahan;
+        state.orangtua_anak = demo.orangtua_anak;
+        state.arsip_media = demo.arsip_media;
       }
       renderAll();
     }
 
-    function loadDemoFallback() {
-      const demo = buildDemoDataset();
-      state.anggota = demo.anggota;
-      state.pernikahan = demo.pernikahan;
-      state.orangtua_anak = demo.orangtua_anak;
-      state.arsip_media = demo.arsip_media;
-      state.users = demo.users;
-      state.audit_log = demo.audit_log;
-      state.deleted_records = [];
+    function performLogout() {
+      state.token = '';
+      state.session = { user_id: 'PUBLIC', nama_tampilan: 'Pengunjung', no_wa: '', role: 'Public', role_key: 'public', anggota_id: '' };
+      safeSetStorage(STORAGE_KEYS.TOKEN, null);
+      safeSetStorage(STORAGE_KEYS.SESSION, null);
+      showToast('Anda telah keluar (Logout).', 'info');
+      loadAppData();
     }
 
     /* ==========================================================================
      * RENDER MASTER
      * ========================================================================== */
     function renderAll() {
-      // Header & Branding
       const famName = state.config.nama_keluarga || 'Silsilah Keluarga';
       const tagline = state.config.tagline || 'Arsip Digital & Pohon Kekerabatan';
       document.getElementById('headerTitle').textContent = famName;
@@ -953,44 +695,43 @@
       document.getElementById('heroFamilyName').textContent = famName;
       document.getElementById('heroTagline').textContent = tagline;
 
-      // Connection & Role UI
-      const connBtn = document.getElementById('btnConnectionStatus');
+      const connPill = document.getElementById('connectionPill');
+      const connDot = document.getElementById('connectionDot');
       const connTxt = document.getElementById('connectionStatusText');
       const banner = document.getElementById('modeBanner');
       const bannerTxt = document.getElementById('modeBannerText');
       const roleBadge = document.getElementById('sessionRoleBadge');
       const authBtnLabel = document.getElementById('authBtnLabel');
+      const quickLogout = document.getElementById('btnQuickLogout');
 
       if (state.isDemo) {
-        connBtn.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition';
+        connPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-amber-200 bg-amber-50 text-amber-800';
+        connDot.className = 'w-2 h-2 rounded-full bg-amber-500';
         connTxt.textContent = 'Mode Demo';
         banner.className = 'bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900';
-        bannerTxt.innerHTML = 'Menampilkan <strong>Data Demo Lokal</strong>. Hubungkan URL Google Apps Script di menu <strong>Pengaturan</strong> untuk sinkronisasi live.';
+        bannerTxt.innerHTML = 'Menampilkan <strong>Data Demo Lokal</strong>. Pengaturan koneksi database tersedia khusus untuk <strong>Super Admin</strong> di Panel Admin.';
       } else {
-        connBtn.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition';
+        connPill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-800';
+        connDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         connTxt.textContent = 'Live Sheets';
         banner.className = 'bg-emerald-50 border-b border-emerald-200 px-4 py-2 text-xs text-emerald-900';
-        bannerTxt.innerHTML = 'Terhubung langsung ke <strong>Google Spreadsheet</strong> secara real-time.';
+        bannerTxt.innerHTML = 'Terhubung ke <strong>Database Silsilah Keluarga</strong> secara real-time.';
       }
 
-      const roleName = String(state.session.role || 'public').toUpperCase();
-      roleBadge.textContent = 'Role: ' + roleName + (state.session.nama_tampilan && state.session.role !== 'public' ? ' (' + state.session.nama_tampilan + ')' : '');
-      authBtnLabel.textContent = state.session.role === 'public' ? 'Masuk' : 'Akun (' + roleName + ')';
+      const rk = normalizeRoleKey(state.session.role_key || state.session.role);
+      const roleDisplay = state.session.role || 'Public';
+      const isLoggedIn = rk !== 'public';
+      roleBadge.textContent = 'Role: ' + roleDisplay + (isLoggedIn && state.session.nama_tampilan ? ' (' + state.session.nama_tampilan + ')' : '');
+      authBtnLabel.textContent = isLoggedIn ? roleDisplay : 'Masuk';
+      quickLogout.classList.toggle('hidden', !isLoggedIn);
 
-      // Visibility based on RBAC
-      document.querySelectorAll('.editor-only').forEach(el => {
-        el.classList.toggle('hidden', !canEdit());
-      });
-      document.getElementById('adminOnlyNotice').classList.toggle('hidden', isAdmin());
-      document.getElementById('adminPanelContent').classList.toggle('hidden', !isAdmin());
+      document.querySelectorAll('.editor-only').forEach(el => el.classList.toggle('hidden', !canEdit()));
 
       populateFilterSelects();
       renderDashboard();
       renderTree();
       renderAnggota();
       renderRelasi();
-      renderMedia();
-      if (isAdmin()) renderAdminPanel();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1039,14 +780,15 @@
       document.getElementById('kpiRelasiSub').textContent = `${state.orangtua_anak.length} relasi orangtua-anak`;
       document.getElementById('kpiMedia').textContent = state.arsip_media.length;
 
-      // Sesepuh list
       const minGen = gens[0] || 1;
       const sesepuh = state.anggota.filter(a => (Number(a.generasi) || 1) === minGen).slice(0, 5);
       document.getElementById('listSesepuh').innerHTML = sesepuh.length
         ? sesepuh.map(m => `
           <button type="button" data-open-member="${esc(m.id)}" class="w-full text-left flex items-center justify-between p-2.5 rounded-xl border border-stone-100 hover:border-emeraldDeep/40 hover:bg-emerald-50/40 transition">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-full ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-xs flex items-center justify-center shrink-0">${esc(initials(m.nama_lengkap))}</div>
+              <div class="w-9 h-9 rounded-full ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-xs flex items-center justify-center shrink-0 overflow-hidden">
+                ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : esc(initials(m.nama_lengkap))}
+              </div>
               <div class="min-w-0">
                 <p class="font-semibold text-sm text-slate-900 truncate">${esc(m.nama_lengkap)}</p>
                 <p class="text-xs text-slate-500 truncate">${esc(m.nama_panggilan || 'Generasi ' + m.generasi)} · Lahir ${esc(getBirthDisplay(m))}</p>
@@ -1056,34 +798,24 @@
           </button>`).join('')
         : '<p class="text-xs text-slate-400">Belum ada data anggota.</p>';
 
-      // Recent Media
       const recMedia = [...state.arsip_media].slice(-4).reverse();
       document.getElementById('listRecentMedia').innerHTML = recMedia.length
         ? recMedia.map(m => `
-          <a href="${esc(m.file_url)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-2.5 rounded-xl border border-stone-100 hover:border-emeraldDeep/40 hover:bg-stone-50 transition">
+          <a href="dokumentasi.html" class="flex items-center justify-between p-2.5 rounded-xl border border-stone-100 hover:border-emeraldDeep/40 hover:bg-stone-50 transition">
             <div class="min-w-0">
               <p class="font-semibold text-sm text-slate-900 truncate">${esc(m.judul)}</p>
               <p class="text-xs text-slate-500 truncate">${esc(m.tipe_media)} · ${esc(getMemberName(m.anggota_id))} ${m.tahun_dokumen ? '(' + esc(m.tahun_dokumen) + ')' : ''}</p>
             </div>
-            <i data-lucide="external-link" class="w-4 h-4 text-slate-400 shrink-0 ml-2"></i>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0 ml-2"></i>
           </a>`).join('')
-        : '<p class="text-xs text-slate-400">Belum ada arsip media.</p>';
+        : '<p class="text-xs text-slate-400">Belum ada dokumentasi media.</p>';
 
-      // Charts
       const genCounts = gens.map(g => state.anggota.filter(a => (Number(a.generasi) || 1) === g).length);
       if (state.charts.generasi) state.charts.generasi.destroy();
       state.charts.generasi = new Chart(document.getElementById('chartGenerasi'), {
         type: 'bar',
-        data: {
-          labels: gens.map(g => 'Gen ' + g),
-          datasets: [{ label: 'Jumlah Anggota', data: genCounts, backgroundColor: '#0F4C3A', borderRadius: 8, maxBarThickness: 48 }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } }
-        }
+        data: { labels: gens.map(g => 'Gen ' + g), datasets: [{ label: 'Jumlah Anggota', data: genCounts, backgroundColor: '#0F4C3A', borderRadius: 8, maxBarThickness: 48 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
       });
 
       if (state.charts.status) state.charts.status.destroy();
@@ -1101,17 +833,12 @@
             borderWidth: 0
           }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '64%',
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
       });
     }
 
     /* ==========================================================================
-     * VIEW 2: POHON SILSILAH INTERAKTIF (GENERATIONAL LAYOUT + SVG CONNECTORS)
+     * VIEW 2: POHON SILSILAH INTERAKTIF
      * ========================================================================== */
     function renderTree() {
       const rootId = document.getElementById('treeRootSelect').value;
@@ -1119,11 +846,9 @@
       const nodesLayer = document.getElementById('treeNodesLayer');
       const svgLines = document.getElementById('treeSvgLines');
 
-      // Filter subset jika fokus pada leluhur tertentu
       let visibleIds = new Set(state.anggota.map(a => a.id));
       if (rootId && rootId !== 'ALL') {
         visibleIds = new Set([rootId]);
-        // Tambahkan pasangan dari root dan seluruh keturunan + pasangan keturunan
         const q = [rootId];
         while (q.length) {
           const curr = q.shift();
@@ -1132,10 +857,7 @@
             if (p.istri_id === curr && !visibleIds.has(p.suami_id)) visibleIds.add(p.suami_id);
           });
           state.orangtua_anak.forEach(r => {
-            if (r.orangtua_id === curr && !visibleIds.has(r.anak_id)) {
-              visibleIds.add(r.anak_id);
-              q.push(r.anak_id);
-            }
+            if (r.orangtua_id === curr && !visibleIds.has(r.anak_id)) { visibleIds.add(r.anak_id); q.push(r.anak_id); }
           });
         }
       }
@@ -1176,8 +898,7 @@
           if (marriage) {
             const spouseId = marriage.suami_id === m.id ? marriage.istri_id : marriage.suami_id;
             const spouse = getMemberById(spouseId);
-            placed.add(m.id);
-            placed.add(spouseId);
+            placed.add(m.id); placed.add(spouseId);
             units.push({ members: [m, spouse], marriage });
           } else {
             placed.add(m.id);
@@ -1218,9 +939,7 @@
       nodesLayer.style.height = totalHeight + 'px';
       nodesLayer.innerHTML = html;
 
-      // Gambar garis SVG pernikahan & keturunan
       let paths = '';
-      // Garis pernikahan
       state.pernikahan.forEach(p => {
         const a = positions[p.suami_id], b = positions[p.istri_id];
         if (!a || !b) return;
@@ -1233,7 +952,6 @@
         }
       });
 
-      // Garis orangtua -> anak (kelompokkan berdasarkan anak agar garis dari pasangan menyatu rapi)
       const childParents = {};
       state.orangtua_anak.forEach(r => {
         if (!positions[r.anak_id] || !positions[r.orangtua_id]) return;
@@ -1265,8 +983,7 @@
     }
 
     function applyTreeTransform() {
-      const canvas = document.getElementById('treeCanvas');
-      canvas.style.transform = `translate(${state.treePan.x}px, ${state.treePan.y}px) scale(${state.treeZoom})`;
+      document.getElementById('treeCanvas').style.transform = `translate(${state.treePan.x}px, ${state.treePan.y}px) scale(${state.treeZoom})`;
       document.getElementById('zoomLabel').textContent = Math.round(state.treeZoom * 100) + '%';
     }
 
@@ -1326,9 +1043,12 @@
                 ? `<p class="text-amber-700 flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Kontak dilindungi (${esc(contact.label)})</p>`
                 : `<p class="truncate"><span class="text-slate-400">HP:</span> ${esc(contact.hp || '—')}</p><p class="truncate"><span class="text-slate-400">Domisili:</span> ${esc(contact.alamat || '—')}</p>`}
             </div>
-            <div class="flex items-center justify-between pt-1">
-              <button type="button" data-open-member="${esc(m.id)}" class="text-xs font-semibold text-emeraldDeep hover:underline">Lihat Profil &amp; Silsilah →</button>
-              ${canEdit() ? `<button type="button" data-edit-member="${esc(m.id)}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Edit</button>` : ''}
+            <div class="flex items-center justify-between pt-1 gap-2">
+              <button type="button" data-open-member="${esc(m.id)}" class="text-xs font-semibold text-emeraldDeep hover:underline">Profil &amp; Silsilah →</button>
+              <div class="flex items-center gap-2">
+                <button type="button" data-photo-member="${esc(m.id)}" class="text-xs font-semibold text-indigo-700 hover:underline">Foto</button>
+                ${canEdit() ? `<button type="button" data-edit-member="${esc(m.id)}" class="text-xs font-semibold text-slate-600 hover:text-slate-900">Edit</button>` : ''}
+              </div>
             </div>
           </div>`;
       }).join('');
@@ -1345,6 +1065,7 @@
             <td class="px-4 py-3 text-xs">${contact.hidden ? `<span class="text-amber-700">${esc(contact.label)}</span>` : `${esc(contact.hp || '—')}<div class="text-slate-500 truncate max-w-[180px]">${esc(contact.alamat || '')}</div>`}</td>
             <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
               <button type="button" data-open-member="${esc(m.id)}" class="text-xs font-semibold text-emeraldDeep hover:underline">Detail</button>
+              <button type="button" data-photo-member="${esc(m.id)}" class="text-xs font-semibold text-indigo-700 hover:underline">Foto</button>
               ${canEdit() ? `<button type="button" data-edit-member="${esc(m.id)}" class="text-xs font-semibold text-slate-600 hover:underline">Edit</button>` : ''}
             </td>
           </tr>`;
@@ -1352,35 +1073,32 @@
     }
 
     /* ==========================================================================
-     * VIEW 4: PERNIKAHAN, RELASI & KALKULATOR KEKERABATAN
+     * VIEW 4: RELASI & KALKULATOR KEKERABATAN
      * ========================================================================== */
     function renderRelasi() {
-      const nkhWrap = document.getElementById('listPernikahan');
-      nkhWrap.innerHTML = state.pernikahan.length
+      document.getElementById('listPernikahan').innerHTML = state.pernikahan.length
         ? state.pernikahan.map(p => `
           <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-stone-50">
             <div class="min-w-0">
               <p class="font-semibold text-sm text-slate-900 truncate">${esc(getMemberName(p.suami_id))} &amp; ${esc(getMemberName(p.istri_id))}</p>
-              <p class="text-xs text-slate-500">${esc(p.status || 'Menikah')} ${p.tanggal_menikah ? '· Menikah ' + esc(p.tanggal_menikah) : ''} ${p.catatan ? '· ' + esc(p.catatan) : ''}</p>
+              <p class="text-xs text-slate-500">${esc(p.status || 'Menikah')} ${p.tanggal_menikah ? '· Menikah ' + esc(p.tanggal_menikah) : ''}</p>
             </div>
             ${canEdit() ? `
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" data-edit-pernikahan="${esc(p.id)}" class="px-2 py-1 rounded border border-stone-200 text-xs hover:bg-white">Edit</button>
-                <button type="button" data-del-pernikahan="${esc(p.id)}" class="px-2 py-1 rounded border border-rose-200 text-rose-700 text-xs hover:bg-rose-50">Hapus</button>
+                ${isAdmin() ? `<button type="button" data-del-pernikahan="${esc(p.id)}" class="px-2 py-1 rounded border border-rose-200 text-rose-700 text-xs hover:bg-rose-50">Hapus</button>` : ''}
               </div>` : ''}
           </div>`).join('')
         : '<div class="p-6 text-center text-xs text-slate-400">Belum ada data pernikahan.</div>';
 
-      const relWrap = document.getElementById('listRelasi');
-      relWrap.innerHTML = state.orangtua_anak.length
+      document.getElementById('listRelasi').innerHTML = state.orangtua_anak.length
         ? state.orangtua_anak.map(r => `
           <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-stone-50">
             <div class="min-w-0">
               <p class="font-semibold text-sm text-slate-900 truncate">${esc(getMemberName(r.orangtua_id))} <span class="text-emeraldDeep">→</span> ${esc(getMemberName(r.anak_id))}</p>
-              <p class="text-xs text-slate-500">${esc(r.peran || 'Orangtua')} · ${esc(r.jenis_hubungan || 'Kandung')} ${r.pernikahan_id ? '· ' + esc(r.pernikahan_id) : ''}</p>
+              <p class="text-xs text-slate-500">${esc(r.peran || 'Orangtua')} · ${esc(r.jenis_hubungan || 'Kandung')}</p>
             </div>
-            ${canEdit() ? `
-              <button type="button" data-del-relasi="${esc(r.id)}" class="px-2 py-1 rounded border border-rose-200 text-rose-700 text-xs hover:bg-rose-50 shrink-0">Hapus</button>` : ''}
+            ${isAdmin() ? `<button type="button" data-del-relasi="${esc(r.id)}" class="px-2 py-1 rounded border border-rose-200 text-rose-700 text-xs hover:bg-rose-50 shrink-0">Hapus</button>` : ''}
           </div>`).join('')
         : '<div class="p-6 text-center text-xs text-slate-400">Belum ada relasi orangtua-anak.</div>';
     }
@@ -1390,57 +1108,33 @@
       const idB = document.getElementById('kinPersonB').value;
       const box = document.getElementById('kinshipResult');
       box.classList.remove('hidden');
-
       if (!idA || !idB) return;
-      if (idA === idB) {
-        box.innerHTML = `<strong>${esc(getMemberName(idA))}</strong> adalah orang yang sama.`;
-        return;
-      }
+      if (idA === idB) { box.innerHTML = `<strong>${esc(getMemberName(idA))}</strong> adalah orang yang sama.`; return; }
 
-      // Bangun graf tak berarah berlabel
       const adj = {};
-      const addEdge = (u, v, label) => {
-        if (!adj[u]) adj[u] = [];
-        adj[u].push({ to: v, label });
-      };
-      state.orangtua_anak.forEach(r => {
-        addEdge(r.orangtua_id, r.anak_id, 'orangtua dari');
-        addEdge(r.anak_id, r.orangtua_id, 'anak dari');
-      });
-      state.pernikahan.forEach(p => {
-        addEdge(p.suami_id, p.istri_id, 'pasangan dari');
-        addEdge(p.istri_id, p.suami_id, 'pasangan dari');
-      });
+      const addEdge = (u, v, label) => { if (!adj[u]) adj[u] = []; adj[u].push({ to: v, label }); };
+      state.orangtua_anak.forEach(r => { addEdge(r.orangtua_id, r.anak_id, 'orangtua dari'); addEdge(r.anak_id, r.orangtua_id, 'anak dari'); });
+      state.pernikahan.forEach(p => { addEdge(p.suami_id, p.istri_id, 'pasangan dari'); addEdge(p.istri_id, p.suami_id, 'pasangan dari'); });
 
-      // BFS jalur terpendek
       const queue = [[{ id: idA, via: null }]];
       const visited = new Set([idA]);
       let foundPath = null;
-
       while (queue.length) {
         const path = queue.shift();
         const curr = path[path.length - 1].id;
         if (curr === idB) { foundPath = path; break; }
         for (const edge of (adj[curr] || [])) {
-          if (!visited.has(edge.to)) {
-            visited.add(edge.to);
-            queue.push([...path, { id: edge.to, via: edge.label }]);
-          }
+          if (!visited.has(edge.to)) { visited.add(edge.to); queue.push([...path, { id: edge.to, via: edge.label }]); }
         }
       }
+      if (!foundPath) { box.innerHTML = `Belum ditemukan jalur kekerabatan langsung antara <strong>${esc(getMemberName(idA))}</strong> dan <strong>${esc(getMemberName(idB))}</strong>.`; return; }
 
-      if (!foundPath) {
-        box.innerHTML = `Belum ditemukan jalur kekerabatan langsung antara <strong>${esc(getMemberName(idA))}</strong> dan <strong>${esc(getMemberName(idB))}</strong> dalam data relasi saat ini.`;
-        return;
-      }
-
-      const steps = foundPath.slice(1).map(s => s.via);
-      let summary = 'Kerabat Terhubung (' + steps.length + ' langkah)';
-      const sig = steps.join('|');
+      const sig = foundPath.slice(1).map(s => s.via).join('|');
+      let summary = 'Kerabat Terhubung (' + (foundPath.length - 1) + ' langkah)';
       if (sig === 'pasangan dari') summary = 'Suami / Istri (Pasangan)';
       else if (sig === 'orangtua dari') summary = 'Orangtua → Anak';
       else if (sig === 'anak dari') summary = 'Anak → Orangtua';
-      else if (sig === 'anak dari|orangtua dari') summary = 'Saudara Kandung / Sebapak-Seibu';
+      else if (sig === 'anak dari|orangtua dari') summary = 'Saudara Kandung';
       else if (sig === 'orangtua dari|orangtua dari') summary = 'Kakek / Nenek → Cucu';
       else if (sig === 'anak dari|anak dari') summary = 'Cucu → Kakek / Nenek';
       else if (sig === 'anak dari|anak dari|orangtua dari') summary = 'Keponakan → Paman / Bibi';
@@ -1454,93 +1148,7 @@
     }
 
     /* ==========================================================================
-     * VIEW 5: ARSIP MEDIA
-     * ========================================================================== */
-    function renderMedia() {
-      const q = document.getElementById('filterMediaSearch').value.trim().toLowerCase();
-      const tipe = document.getElementById('filterMediaTipe').value;
-      const filtered = state.arsip_media.filter(m => {
-        if (tipe && m.tipe_media !== tipe) return false;
-        if (q) {
-          const hay = [m.judul, m.deskripsi, m.tahun_dokumen, getMemberName(m.anggota_id)].join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      const grid = document.getElementById('mediaGrid');
-      if (!filtered.length) {
-        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-stone-200">Belum ada arsip media yang sesuai.</div>';
-        return;
-      }
-
-      grid.innerHTML = filtered.map(m => `
-        <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm flex flex-col justify-between gap-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700">${esc(m.tipe_media || 'Dokumen')}</span>
-              <span class="text-xs font-medium text-slate-500">${esc(m.tahun_dokumen || '—')}</span>
-            </div>
-            <h4 class="font-display font-bold text-slate-900">${esc(m.judul)}</h4>
-            <p class="text-xs text-slate-600 line-clamp-3">${esc(m.deskripsi || 'Tidak ada deskripsi.')}</p>
-            <p class="text-xs text-slate-500">Terkait: <button type="button" data-open-member="${esc(m.anggota_id)}" class="font-semibold text-emeraldDeep hover:underline">${esc(getMemberName(m.anggota_id))}</button></p>
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-stone-100">
-            <a href="${esc(m.file_url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-emeraldDeep hover:underline">Buka Berkas <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
-            ${canEdit() ? `<button type="button" data-del-media="${esc(m.id)}" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>` : ''}
-          </div>
-        </div>`).join('');
-    }
-
-    /* ==========================================================================
-     * VIEW 6: ADMIN PANEL (CONFIG, USERS, TRASH, AUDIT LOG)
-     * ========================================================================== */
-    async function renderAdminPanel() {
-      const form = document.getElementById('formAppConfig');
-      form.nama_keluarga.value = state.config.nama_keluarga || '';
-      form.tagline.value = state.config.tagline || '';
-      form.allow_public_view.value = String(state.config.allow_public_view || 'true');
-      form.visibilitas_default.value = state.config.visibilitas_default || 'KELUARGA';
-
-      // Users list
-      document.getElementById('listUsers').innerHTML = state.users.length
-        ? state.users.map(u => `
-          <div class="p-3.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="font-semibold text-sm text-slate-900 truncate">${esc(u.nama_tampilan)} <span class="text-xs font-normal text-slate-500">(${esc(u.role)})</span></p>
-              <p class="text-xs text-slate-500 truncate">${esc(u.email)} · ${u.is_active ? 'Aktif' : 'Nonaktif'}</p>
-            </div>
-            <button type="button" data-edit-user="${esc(u.user_id)}" class="px-2.5 py-1 rounded border border-stone-200 text-xs hover:bg-stone-50">Edit</button>
-          </div>`).join('')
-        : '<div class="p-4 text-xs text-slate-400">Belum ada pengguna terdaftar.</div>';
-
-      // Trash list
-      document.getElementById('listTrash').innerHTML = state.deleted_records.length
-        ? state.deleted_records.map(d => `
-          <div class="p-3.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="font-semibold text-xs text-slate-900 truncate">[${esc(d.tabel)}] ${esc(d.label)}</p>
-              <p class="text-[11px] text-slate-500">ID: ${esc(d.id)}</p>
-            </div>
-            <button type="button" data-restore-tabel="${esc(d.tabel)}" data-restore-id="${esc(d.id)}" class="px-2.5 py-1 rounded bg-emerald-50 text-emeraldDeep border border-emerald-200 text-xs font-semibold hover:bg-emerald-100">Pulihkan</button>
-          </div>`).join('')
-        : '<div class="p-4 text-xs text-slate-400">Tidak ada data di kotak sampah.</div>';
-
-      // Audit Log
-      document.getElementById('auditLogBody').innerHTML = state.audit_log.length
-        ? state.audit_log.slice(0, 50).map(l => `
-          <tr>
-            <td class="px-4 py-2 text-slate-500 whitespace-nowrap">${esc(String(l.timestamp || '').replace('T', ' ').slice(0, 19))}</td>
-            <td class="px-4 py-2 font-medium">${esc(l.user_id)}</td>
-            <td class="px-4 py-2"><span class="px-1.5 py-0.5 rounded bg-stone-100 font-semibold">${esc(l.aksi)}</span></td>
-            <td class="px-4 py-2 text-slate-600">${esc(l.tabel_target)}</td>
-            <td class="px-4 py-2 text-slate-800">${esc(l.ringkasan_perubahan)}</td>
-          </tr>`).join('')
-        : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada log audit.</td></tr>';
-    }
-
-    /* ==========================================================================
-     * SLIDE-OVER DETAIL ANGGOTA
+     * SLIDE-OVER DETAIL ANGGOTA (TERMASUK UPLOAD/EDIT FOTO UNTUK SEMUA ANGGOTA)
      * ========================================================================== */
     function openMemberDetail(id) {
       const m = getMemberById(id);
@@ -1550,10 +1158,7 @@
 
       const parents = state.orangtua_anak.filter(r => r.anak_id === id).map(r => ({ role: r.peran, member: getMemberById(r.orangtua_id) })).filter(x => x.member);
       const children = state.orangtua_anak.filter(r => r.orangtua_id === id).map(r => ({ jenis: r.jenis_hubungan, member: getMemberById(r.anak_id) })).filter(x => x.member);
-      const marriages = state.pernikahan.filter(p => p.suami_id === id || p.istri_id === id).map(p => ({
-        marriage: p,
-        spouse: getMemberById(p.suami_id === id ? p.istri_id : p.suami_id)
-      })).filter(x => x.spouse);
+      const marriages = state.pernikahan.filter(p => p.suami_id === id || p.istri_id === id).map(p => ({ marriage: p, spouse: getMemberById(p.suami_id === id ? p.istri_id : p.suami_id) })).filter(x => x.spouse);
       const media = state.arsip_media.filter(x => x.anggota_id === id);
 
       const chipList = (arr, emptyText) => arr.length
@@ -1562,13 +1167,19 @@
 
       document.getElementById('detailDrawerBody').innerHTML = `
         <div class="flex items-center gap-4">
-          <div class="w-16 h-16 rounded-2xl ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden">
+          <div class="w-16 h-16 rounded-2xl ${m.jenis_kelamin === 'P' ? 'bg-rose-100 text-rose-700' : 'bg-sky-100 text-sky-700'} font-bold text-xl flex items-center justify-center shrink-0 overflow-hidden border border-stone-200">
             ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : esc(initials(m.nama_lengkap))}
           </div>
-          <div>
+          <div class="min-w-0 flex-1">
             <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-50 text-emeraldDeep">Generasi ${esc(m.generasi)} · ${esc(m.id)}</span>
-            <h4 class="font-display text-xl font-bold text-slate-900 mt-1">${esc(m.nama_lengkap)}</h4>
+            <h4 class="font-display text-xl font-bold text-slate-900 mt-1 truncate">${esc(m.nama_lengkap)}</h4>
             <p class="text-xs text-slate-500">Panggilan: ${esc(m.nama_panggilan || '—')} · Anak ke-${esc(m.anak_ke || '—')}</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button type="button" data-photo-member="${esc(m.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold hover:bg-indigo-100">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i> ${m.foto_url ? 'Ganti Foto' : 'Upload Foto'}
+              </button>
+              ${m.foto_url && isAdmin() ? `<button type="button" data-del-photo="${esc(m.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold hover:bg-rose-100">Hapus Foto</button>` : ''}
+            </div>
           </div>
         </div>
 
@@ -1590,39 +1201,38 @@
           <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Orangtua</h5>
           ${chipList(parents.map(p => ({ member: p.member, tag: p.role || 'Orangtua' })), 'Belum ada data orangtua.')}
         </div>
-
         <div class="space-y-1.5">
           <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pasangan</h5>
           ${chipList(marriages.map(x => ({ member: x.spouse, tag: x.marriage.status || 'Menikah' })), 'Belum ada data pernikahan.')}
         </div>
-
         <div class="space-y-1.5">
           <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Anak (${children.length})</h5>
           ${chipList(children.map(c => ({ member: c.member, tag: c.jenis || 'Kandung' })), 'Belum ada data anak.')}
         </div>
-
         ${m.catatan ? `<div class="space-y-1"><h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Catatan Biografi</h5><p class="text-xs text-slate-700 bg-stone-50 p-3 rounded-xl border border-stone-200 leading-relaxed">${esc(m.catatan)}</p></div>` : ''}
-
         <div class="space-y-1.5">
-          <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Arsip Media Terkait (${media.length})</h5>
-          ${media.length ? media.map(x => `<a href="${esc(x.file_url)}" target="_blank" rel="noopener noreferrer" class="block p-2.5 rounded-lg border border-stone-200 hover:bg-stone-50 text-xs font-medium text-emeraldDeep">${esc(x.judul)} (${esc(x.tipe_media)}) ↗</a>`).join('') : '<p class="text-xs text-slate-400">Tidak ada arsip terkait.</p>'}
+          <div class="flex items-center justify-between">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500">Dokumentasi Terkait (${media.length})</h5>
+            <a href="dokumentasi.html" class="text-xs font-semibold text-emeraldDeep hover:underline">Buka Galeri →</a>
+          </div>
+          ${media.length ? media.map(x => `<a href="dokumentasi.html" class="block p-2.5 rounded-lg border border-stone-200 hover:bg-stone-50 text-xs font-medium text-emeraldDeep">${esc(x.judul)} (${esc(x.tipe_media)}) →</a>`).join('') : '<p class="text-xs text-slate-400">Belum ada dokumentasi terkait.</p>'}
         </div>`;
 
       document.getElementById('detailDrawerFooter').innerHTML = canEdit()
-        ? `<button type="button" data-edit-member="${esc(m.id)}" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">Edit Data</button>
-           <button type="button" data-del-member="${esc(m.id)}" class="px-4 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Hapus Sementara</button>`
-        : `<span class="text-xs text-slate-500">Masuk sebagai Editor/Admin untuk mengubah data.</span>`;
+        ? `<div class="flex flex-wrap gap-2">
+             <button type="button" data-edit-member="${esc(m.id)}" class="px-3.5 py-2 rounded-lg bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900">Edit Data</button>
+             <button type="button" data-quick-child="${esc(m.id)}" class="px-3 py-2 rounded-lg bg-emerald-50 text-emeraldDeep border border-emerald-200 text-xs font-semibold hover:bg-emerald-100">+ Tambah Anak</button>
+           </div>
+           ${isAdmin() ? `<button type="button" data-del-member="${esc(m.id)}" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50">Hapus</button>` : ''}`
+        : `<span class="text-xs text-slate-500">Semua anggota dapat menambahkan/mengedit foto profil.</span>`;
 
       document.getElementById('detailDrawerOverlay').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
-
-    function closeDrawer() {
-      document.getElementById('detailDrawerOverlay').classList.add('hidden');
-    }
+    function closeDrawer() { document.getElementById('detailDrawerOverlay').classList.add('hidden'); }
 
     /* ==========================================================================
-     * MODALS (LOGIN, FORM ANGGOTA, PERNIKAHAN, RELASI, MEDIA, USER, CONFIRM)
+     * MODALS (LOGIN, UPLOAD FOTO ANGGOTA, FORM ANGGOTA USER-FRIENDLY)
      * ========================================================================== */
     function openModal(title, htmlContent) {
       document.getElementById('modalTitle').textContent = title;
@@ -1630,162 +1240,294 @@
       document.getElementById('modalOverlay').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
-    function closeModal() {
-      document.getElementById('modalOverlay').classList.add('hidden');
-    }
+    function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
 
     function openAuthModal() {
-      if (state.isDemo) {
-        openModal('Simulasi Role (Mode Demo Lokal)', `
-          <p class="text-xs text-slate-600">Karena aplikasi sedang berjalan dalam <strong>Mode Demo Lokal</strong>, Anda dapat langsung mencoba setiap tingkat hak akses RBAC:</p>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" data-demo-role="public" class="p-3 rounded-xl border border-stone-200 hover:border-emeraldDeep text-left"><strong class="block text-sm">Publik</strong><span class="text-xs text-slate-500">Lihat data &amp; kontak publik</span></button>
-            <button type="button" data-demo-role="viewer" class="p-3 rounded-xl border border-stone-200 hover:border-emeraldDeep text-left"><strong class="block text-sm">Viewer (Keluarga)</strong><span class="text-xs text-slate-500">Lihat kontak keluarga</span></button>
-            <button type="button" data-demo-role="editor" class="p-3 rounded-xl border border-stone-200 hover:border-emeraldDeep text-left"><strong class="block text-sm">Editor</strong><span class="text-xs text-slate-500">Tambah &amp; ubah data silsilah</span></button>
-            <button type="button" data-demo-role="admin" class="p-3 rounded-xl border border-emeraldDeep bg-emerald-50 text-left"><strong class="block text-sm text-emeraldDeep">Admin</strong><span class="text-xs text-emerald-800">Akses penuh, Audit &amp; Users</span></button>
-          </div>`);
-        return;
-      }
-
-      if (state.session.role !== 'public') {
+      const rk = normalizeRoleKey(state.session.role_key || state.session.role);
+      if (rk !== 'public') {
         openModal('Sesi Aktif', `
-          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm space-y-1">
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 text-sm space-y-1.5">
             <p><strong>Nama:</strong> ${esc(state.session.nama_tampilan)}</p>
-            <p><strong>Role:</strong> ${esc(state.session.role.toUpperCase())}</p>
-            <p><strong>Email:</strong> ${esc(state.session.email || '—')}</p>
+            <p><strong>User ID:</strong> ${esc(state.session.user_id)}</p>
+            <p><strong>Role:</strong> <span class="px-2 py-0.5 rounded bg-emerald-100 text-emeraldDeep font-bold text-xs">${esc(state.session.role)}</span></p>
+            <p class="text-xs text-slate-500 pt-1">Sesi Anda tetap aktif saat berpindah ke halaman Dokumentasi maupun Panel Admin hingga Anda menekan Logout.</p>
           </div>
-          <div class="flex justify-end gap-2">
-            <button type="button" id="btnLogoutConfirm" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Keluar (Logout)</button>
+          <div class="flex flex-wrap justify-between gap-2 pt-2">
+            <a href="paneladmin.html" class="px-4 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Buka Panel Admin →</a>
+            <button type="button" id="btnLogoutConfirm" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Logout</button>
           </div>`);
-        document.getElementById('btnLogoutConfirm').addEventListener('click', () => {
-          state.token = '';
-          state.session = { user_id: 'PUBLIC', email: '', nama_tampilan: 'Pengunjung', role: 'public', anggota_id: '' };
-          safeSetStorage(STORAGE_KEYS.TOKEN, null);
-          safeSetStorage(STORAGE_KEYS.SESSION, null);
-          closeModal();
-          loadAppData();
-        });
+        document.getElementById('btnLogoutConfirm').addEventListener('click', () => { closeModal(); performLogout(); });
         return;
       }
 
-      openModal('Masuk ke Database Silsilah', `
+      openModal('Masuk Akun Silsilah Keluarga', `
         <form id="formLoginLive" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Email (Opsional — untuk mencocokkan akun di sheet users)</label>
-            <input name="email" type="email" placeholder="nama@email.com" class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">User ID atau No. WhatsApp *</label>
+            <input name="identifier" required placeholder="Contoh: adm-001 atau 085726207090" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Akses (Viewer / Editor / Admin)</label>
-            <input name="pin" type="password" required placeholder="Masukkan PIN akses..." class="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pass ID / Kode OTP *</label>
+            <input name="pass_id" type="password" required placeholder="Masukkan Pass ID..." class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm" />
           </div>
-          <div class="flex justify-end">
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-semibold">Batal</button>
             <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white text-sm font-semibold hover:bg-emerald-900">Masuk</button>
           </div>
         </form>`);
+
       document.getElementById('formLoginLive').addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(e.target);
         try {
-          const res = await apiCall('login', { email: fd.get('email'), pin: fd.get('pin') });
+          const res = await apiCall('login', { identifier: fd.get('identifier'), pass_id: fd.get('pass_id') });
           state.token = res.token;
           state.session = res.session;
           safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
           safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
           closeModal();
-          showToast('Berhasil masuk sebagai ' + res.session.role.toUpperCase());
+          showToast('Berhasil masuk sebagai ' + res.session.role);
           loadAppData();
+        } catch (err) { showToast(err.message, 'error'); }
+      });
+    }
+
+    /**
+     * Modal Upload / Edit Foto Profil — BISA DIAKSES SEMUA ANGGOTA (Hapus hanya Admin/Super_Admin)
+     */
+    function openMemberPhotoModal(memberId) {
+      const m = getMemberById(memberId);
+      if (!m) return;
+      openModal('Foto Profil: ' + m.nama_lengkap, `
+        <form id="formMemberPhoto" class="space-y-4 text-sm">
+          <div class="flex items-center gap-4 bg-stone-50 p-3.5 rounded-xl border border-stone-200">
+            <div id="photoPreviewBox" class="w-16 h-16 rounded-2xl bg-stone-200 flex items-center justify-center overflow-hidden shrink-0 font-bold text-slate-500">
+              ${m.foto_url ? `<img src="${esc(m.foto_url)}" alt="" class="w-full h-full object-cover" />` : esc(initials(m.nama_lengkap))}
+            </div>
+            <div class="text-xs text-slate-600">
+              <p class="font-semibold text-slate-800">Semua anggota dapat menambahkan atau mengganti foto profil.</p>
+              <p class="text-slate-500 mt-0.5">Penghapusan foto hanya dapat dilakukan oleh Admin atau Super Admin.</p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Foto dari HP / Komputer (JPG/PNG)</label>
+            <input id="inputPhotoFile" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emeraldDeep file:font-semibold hover:file:bg-emerald-100 border border-stone-300 rounded-lg p-1.5" />
+          </div>
+          <div class="text-center text-xs text-slate-400">— atau tempel link foto —</div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">URL Foto (https://...)</label>
+            <input id="inputPhotoUrl" name="foto_url" type="url" value="${esc(m.foto_url || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
+            <button id="btnSubmitPhoto" type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Foto</button>
+          </div>
+        </form>`);
+
+      const fileInput = document.getElementById('inputPhotoFile');
+      const urlInput = document.getElementById('inputPhotoUrl');
+      const preview = document.getElementById('photoPreviewBox');
+
+      fileInput.addEventListener('change', async () => {
+        const f = fileInput.files[0];
+        if (!f) return;
+        const b64 = await fileToBase64(f);
+        preview.innerHTML = `<img src="${b64}" alt="" class="w-full h-full object-cover" />`;
+      });
+
+      document.getElementById('formMemberPhoto').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btnSubmitPhoto');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+        try {
+          let finalUrl = urlInput.value.trim();
+          const f = fileInput.files[0];
+          if (f) {
+            const b64 = await fileToBase64(f);
+            const up = await apiCall('upload_media_file', { file_name: 'foto_' + m.id + '_' + f.name, mime_type: f.type || 'image/jpeg', base64: b64 });
+            finalUrl = up.file_url;
+          }
+          if (!finalUrl) throw new Error('Pilih file foto atau masukkan URL foto terlebih dahulu.');
+          await apiCall('update_member_photo', { anggota_id: m.id, foto_url: finalUrl });
+          closeModal();
+          showToast('Foto profil berhasil diperbarui.');
+          if (!state.isDemo) await loadAppData(); else renderAll();
+          openMemberDetail(m.id);
         } catch (err) {
           showToast(err.message, 'error');
+          btn.disabled = false;
+          btn.textContent = 'Simpan Foto';
         }
       });
     }
 
-    function openAnggotaModal(memberId = '') {
+    /**
+     * Form Pengisian Anggota User-Friendly (Ringkas + Detail Opsional + Auto-Relasi)
+     */
+    function openAnggotaModal(memberId = '', presetParentId = '') {
       const m = memberId ? getMemberById(memberId) : {};
-      openModal(memberId ? 'Edit Anggota Keluarga' : 'Tambah Anggota Baru', `
-        <form id="formAnggota" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+      const presetParent = presetParentId ? getMemberById(presetParentId) : null;
+      const defaultGen = m.generasi || (presetParent ? (Number(presetParent.generasi) || 1) + 1 : 1);
+      const isWafat = String(m.status_hidup || 'Hidup').toLowerCase() === 'wafat';
+      const memberOpts = '<option value="">— Tidak dipilih —</option>' + state.anggota.map(a => `<option value="${esc(a.id)}">Gen ${a.generasi} — ${esc(a.nama_lengkap)}</option>`).join('');
+
+      openModal(memberId ? 'Edit Data Anggota' : (presetParent ? 'Tambah Anak dari ' + presetParent.nama_lengkap : 'Tambah Anggota Baru (Mudah & Cepat)'), `
+        <form id="formAnggota" class="space-y-4 text-sm">
           <input type="hidden" name="id" value="${esc(m.id || '')}" />
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap *</label>
-            <input name="nama_lengkap" required value="${esc(m.nama_lengkap || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+
+          <!-- BAGIAN 1: DATA UTAMA -->
+          <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-3.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emeraldDeep">1. Identitas Utama</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+                <input name="nama_lengkap" required placeholder="Masukkan nama lengkap..." value="${esc(m.nama_lengkap || '')}" class="w-full px-3.5 py-2 rounded-lg border border-stone-300 bg-white focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Panggilan</label>
+                <input name="nama_panggilan" placeholder="Contoh: Mas Dimas / Eyang" value="${esc(m.nama_panggilan || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin *</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="pill-radio cursor-pointer">
+                    <input type="radio" name="jenis_kelamin" value="L" class="hidden" ${(m.jenis_kelamin || 'L') === 'L' ? 'checked' : ''} />
+                    <span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold transition">Laki-laki</span>
+                  </label>
+                  <label class="pill-radio cursor-pointer">
+                    <input type="radio" name="jenis_kelamin" value="P" class="hidden" ${m.jenis_kelamin === 'P' ? 'checked' : ''} />
+                    <span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold transition">Perempuan</span>
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Generasi *</label>
+                <input id="inputGenerasi" name="generasi" type="number" min="1" max="20" required value="${esc(defaultGen)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Status Hidup</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="pill-radio cursor-pointer">
+                    <input type="radio" name="status_hidup" value="Hidup" class="hidden" ${!isWafat ? 'checked' : ''} />
+                    <span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold transition">Masih Hidup</span>
+                  </label>
+                  <label class="pill-radio cursor-pointer">
+                    <input type="radio" name="status_hidup" value="Wafat" class="hidden" ${isWafat ? 'checked' : ''} />
+                    <span class="block text-center py-2 rounded-lg border border-stone-300 bg-white text-xs font-semibold transition">Wafat</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div id="wafatFieldsWrap" class="${isWafat ? '' : 'hidden'} grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Wafat</label>
+                <input name="tanggal_wafat" type="date" value="${esc(m.tanggal_wafat || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Makam</label>
+                <input name="tempat_makam" value="${esc(m.tempat_makam || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white" />
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Panggilan</label>
-            <input name="nama_panggilan" value="${esc(m.nama_panggilan || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin</label>
-            <select name="jenis_kelamin" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="L" ${m.jenis_kelamin === 'L' ? 'selected' : ''}>Laki-laki (L)</option>
-              <option value="P" ${m.jenis_kelamin === 'P' ? 'selected' : ''}>Perempuan (P)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Generasi *</label>
-            <input name="generasi" type="number" min="1" max="20" required value="${esc(m.generasi || 1)}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Anak Ke-</label>
-            <input name="anak_ke" type="number" min="1" value="${esc(m.anak_ke || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Lahir</label>
-            <input name="tempat_lahir" value="${esc(m.tempat_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir</label>
-            <input name="tanggal_lahir" type="date" value="${esc(m.tanggal_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Perkiraan Tahun Lahir</label>
-            <input name="perkiraan_tahun_lahir" type="number" placeholder="Contoh: 1945" value="${esc(m.perkiraan_tahun_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Hidup</label>
-            <select name="status_hidup" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="Hidup" ${String(m.status_hidup || 'Hidup').toLowerCase() !== 'wafat' ? 'selected' : ''}>Hidup</option>
-              <option value="Wafat" ${String(m.status_hidup || '').toLowerCase() === 'wafat' ? 'selected' : ''}>Wafat</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Wafat (Jika Wafat)</label>
-            <input name="tanggal_wafat" type="date" value="${esc(m.tanggal_wafat || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Makam</label>
-            <input name="tempat_makam" value="${esc(m.tempat_makam || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP / WhatsApp</label>
-            <input name="nomor_hp" value="${esc(m.nomor_hp || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Visibilitas Kontak</label>
-            <select name="visibilitas_kontak" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="PUBLIK" ${m.visibilitas_kontak === 'PUBLIK' ? 'selected' : ''}>PUBLIK</option>
-              <option value="KELUARGA" ${(m.visibilitas_kontak || 'KELUARGA') === 'KELUARGA' ? 'selected' : ''}>KELUARGA</option>
-              <option value="ADMIN" ${m.visibilitas_kontak === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Domisili</label>
-            <input name="alamat_domisili" value="${esc(m.alamat_domisili || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">URL Foto Profil (https://...)</label>
-            <input name="foto_url" type="url" value="${esc(m.foto_url || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Biografi</label>
-            <textarea name="catatan" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300">${esc(m.catatan || '')}</textarea>
-          </div>
-          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+
+          ${!memberId ? `
+          <!-- BAGIAN 2: HUBUNGAN KELUARGA LANGSUNG (OPSIONAL) -->
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600">2. Tautkan Keluarga Sekaligus (Opsional)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ayah</label>
+                <select id="quickAyah" name="quick_ayah_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${memberOpts}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Ibu</label>
+                <select id="quickIbu" name="quick_ibu_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${memberOpts}</select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pasangan</label>
+                <select name="quick_pasangan_id" class="w-full px-2.5 py-2 rounded-lg border border-stone-300 bg-white text-xs">${memberOpts}</select>
+              </div>
+            </div>
+          </div>` : ''}
+
+          <!-- BAGIAN 3: DETAIL KELAHIRAN, KONTAK & FOTO (COLLAPSIBLE) -->
+          <details class="rounded-xl border border-stone-200 bg-white p-4" ${memberId ? 'open' : ''}>
+            <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-600 select-none">3. Detail Kelahiran, Kontak, Foto &amp; Biografi (Opsional)</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat Lahir</label>
+                <input name="tempat_lahir" value="${esc(m.tempat_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir</label>
+                <input name="tanggal_lahir" type="date" value="${esc(m.tanggal_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Perkiraan Tahun Lahir</label>
+                <input name="perkiraan_tahun_lahir" type="number" placeholder="Contoh: 1965" value="${esc(m.perkiraan_tahun_lahir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Anak Ke-</label>
+                <input name="anak_ke" type="number" min="1" value="${esc(m.anak_ke || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor HP / WhatsApp</label>
+                <input name="nomor_hp" value="${esc(m.nomor_hp || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Visibilitas Kontak</label>
+                <select name="visibilitas_kontak" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
+                  <option value="PUBLIK" ${m.visibilitas_kontak === 'PUBLIK' ? 'selected' : ''}>PUBLIK</option>
+                  <option value="KELUARGA" ${(m.visibilitas_kontak || 'KELUARGA') === 'KELUARGA' ? 'selected' : ''}>KELUARGA</option>
+                  <option value="ADMIN" ${m.visibilitas_kontak === 'ADMIN' ? 'selected' : ''}>ADMIN</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Domisili</label>
+                <input name="alamat_domisili" value="${esc(m.alamat_domisili || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">URL Foto Profil (https://...)</label>
+                <input name="foto_url" type="url" value="${esc(m.foto_url || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Biografi</label>
+                <textarea name="catatan" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300">${esc(m.catatan || '')}</textarea>
+              </div>
+            </div>
+          </details>
+
+          <div class="flex justify-end gap-2 pt-1">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-slate-700 font-semibold">Batal</button>
             <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Anggota</button>
           </div>
         </form>`);
 
-      document.getElementById('formAnggota').addEventListener('submit', async (e) => {
+      const form = document.getElementById('formAnggota');
+      form.querySelectorAll('input[name="status_hidup"]').forEach(r => {
+        r.addEventListener('change', () => {
+          document.getElementById('wafatFieldsWrap').classList.toggle('hidden', r.value !== 'Wafat' || !r.checked);
+        });
+      });
+
+      if (!memberId && presetParent) {
+        if (presetParent.jenis_kelamin === 'P') document.getElementById('quickIbu').value = presetParent.id;
+        else document.getElementById('quickAyah').value = presetParent.id;
+      }
+
+      // Auto-hitung generasi jika memilih Ayah/Ibu
+      const autoGen = (el) => {
+        if (!el) return;
+        el.addEventListener('change', () => {
+          const p = getMemberById(el.value);
+          if (p && p.generasi) document.getElementById('inputGenerasi').value = Number(p.generasi) + 1;
+        });
+      };
+      autoGen(document.getElementById('quickAyah'));
+      autoGen(document.getElementById('quickIbu'));
+
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const obj = Object.fromEntries(new FormData(e.target).entries());
         try {
@@ -1794,9 +1536,7 @@
           closeDrawer();
           showToast('Data anggota berhasil disimpan.');
           if (!state.isDemo) await loadAppData(); else renderAll();
-        } catch (err) {
-          showToast(err.message, 'error');
-        }
+        } catch (err) { showToast(err.message, 'error'); }
       });
     }
 
@@ -1827,7 +1567,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Berakhir (Opsional)</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Berakhir</label>
             <input name="tanggal_berakhir" type="date" value="${esc(p.tanggal_berakhir || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
           </div>
           <div>
@@ -1869,17 +1609,13 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Peran</label>
             <select name="peran" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="Ayah">Ayah</option>
-              <option value="Ibu">Ibu</option>
-              <option value="Wali">Wali</option>
+              <option value="Ayah">Ayah</option><option value="Ibu">Ibu</option><option value="Wali">Wali</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Hubungan</label>
             <select name="jenis_hubungan" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="Kandung">Kandung</option>
-              <option value="Angkat">Angkat</option>
-              <option value="Tiri">Tiri</option>
+              <option value="Kandung">Kandung</option><option value="Angkat">Angkat</option><option value="Tiri">Tiri</option>
             </select>
           </div>
           <div class="sm:col-span-2">
@@ -1902,105 +1638,6 @@
       });
     }
 
-    function openMediaModal() {
-      const memberOpts = state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)} (Gen ${a.generasi})</option>`).join('');
-      openModal('Tambah Arsip Media', `
-        <form id="formMedia" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Arsip *</label>
-            <input name="judul" required class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Anggota Terkait *</label>
-            <select name="anggota_id" required class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Media</label>
-            <select name="tipe_media" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="Foto">Foto</option><option value="Dokumen">Dokumen</option><option value="Akta">Akta</option><option value="Surat">Surat</option><option value="Video">Video</option><option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Dokumen</label>
-            <input name="tahun_dokumen" type="number" placeholder="Contoh: 1998" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">URL File (Google Drive / https) *</label>
-            <input name="file_url" type="url" required placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi</label>
-            <textarea name="deskripsi" rows="2" class="w-full px-3 py-2 rounded-lg border border-stone-300"></textarea>
-          </div>
-          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Arsip</button>
-          </div>
-        </form>`);
-      document.getElementById('formMedia').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-          await apiCall('save_media', Object.fromEntries(new FormData(e.target).entries()));
-          closeModal();
-          showToast('Arsip media tersimpan.');
-          if (!state.isDemo) await loadAppData(); else renderAll();
-        } catch (err) { showToast(err.message, 'error'); }
-      });
-    }
-
-    function openUserModal(userId = '') {
-      const u = userId ? state.users.find(x => x.user_id === userId) || {} : {};
-      const memberOpts = '<option value="">— Tidak ditautkan —</option>' + state.anggota.map(a => `<option value="${esc(a.id)}">${esc(a.nama_lengkap)}</option>`).join('');
-      openModal(userId ? 'Edit Pengguna' : 'Tambah Pengguna Baru', `
-        <form id="formUser" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
-          <input type="hidden" name="user_id" value="${esc(u.user_id || '')}" />
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Email *</label>
-            <input name="email" type="email" required value="${esc(u.email || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Tampilan *</label>
-            <input name="nama_tampilan" required value="${esc(u.nama_tampilan || '')}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Role</label>
-            <select name="role" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>viewer</option>
-              <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>editor</option>
-              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Aktif</label>
-            <select name="is_active" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">
-              <option value="true" ${u.is_active !== false ? 'selected' : ''}>Aktif</option>
-              <option value="false" ${u.is_active === false ? 'selected' : ''}>Nonaktif</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Tautkan ke Anggota Silsilah</label>
-            <select name="anggota_id" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white">${memberOpts}</select>
-          </div>
-          <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 font-semibold">Batal</button>
-            <button type="submit" class="px-5 py-2 rounded-lg bg-emeraldDeep text-white font-semibold hover:bg-emerald-900">Simpan Pengguna</button>
-          </div>
-        </form>`);
-      const form = document.getElementById('formUser');
-      if (u.anggota_id) form.anggota_id.value = u.anggota_id;
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const obj = Object.fromEntries(new FormData(e.target).entries());
-        obj.is_active = obj.is_active === 'true';
-        try {
-          await apiCall('save_user', obj);
-          closeModal();
-          showToast('Data pengguna tersimpan.');
-          if (!state.isDemo) await loadAppData(); else renderAll();
-        } catch (err) { showToast(err.message, 'error'); }
-      });
-    }
-
     function openConfirmModal(message, onConfirm) {
       openModal('Konfirmasi Tindakan', `
         <p class="text-sm text-slate-700">${esc(message)}</p>
@@ -2008,45 +1645,7 @@
           <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-stone-300 text-sm font-semibold">Batal</button>
           <button type="button" id="btnConfirmYes" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Lanjutkan</button>
         </div>`);
-      document.getElementById('btnConfirmYes').addEventListener('click', async () => {
-        closeModal();
-        await onConfirm();
-      });
-    }
-
-    /* ==========================================================================
-     * EKSPOR CSV & JSON
-     * ========================================================================== */
-    function downloadBlob(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    function exportAnggotaCsv() {
-      const cols = ['id', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'status_hidup', 'generasi', 'anak_ke', 'visibilitas_kontak'];
-      const rows = [cols.join(',')].concat(state.anggota.map(m => cols.map(c => '"' + String(m[c] || '').replace(/"/g, '""') + '"').join(',')));
-      downloadBlob(rows.join('\n'), 'silsilah_anggota.csv', 'text/csv;charset=utf-8');
-      showToast('CSV anggota berhasil diunduh.');
-    }
-
-    function exportBackupJson() {
-      const payload = {
-        exported_at: new Date().toISOString(),
-        config: state.config,
-        anggota: state.anggota,
-        pernikahan: state.pernikahan,
-        orangtua_anak: state.orangtua_anak,
-        arsip_media: state.arsip_media
-      };
-      downloadBlob(JSON.stringify(payload, null, 2), 'backup_silsilah_keluarga.json', 'application/json');
-      showToast('Backup JSON berhasil diunduh.');
+      document.getElementById('btnConfirmYes').addEventListener('click', async () => { closeModal(); await onConfirm(); });
     }
 
     /* ==========================================================================
@@ -2060,36 +1659,15 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('mobileNav').classList.add('hidden');
       if (tab === 'tree') renderTree();
-      if (tab === 'admin' && isAdmin() && !state.isDemo) refreshAdminExtras();
-    }
-
-    async function refreshAdminExtras() {
-      try {
-        const [logs, deleted] = await Promise.all([apiCall('get_audit_log', { limit: 100 }), apiCall('get_deleted_records', {})]);
-        state.audit_log = logs || [];
-        state.deleted_records = deleted || [];
-        renderAdminPanel();
-      } catch (e) {}
     }
 
     function initEvents() {
-      // Tab navigation
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-      document.querySelectorAll('[data-jump-tab]').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
-      });
-      document.getElementById('btnMobileMenu').addEventListener('click', () => {
-        document.getElementById('mobileNav').classList.toggle('hidden');
-      });
-
-      // Header buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll('[data-jump-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab)));
+      document.getElementById('btnMobileMenu').addEventListener('click', () => document.getElementById('mobileNav').classList.toggle('hidden'));
       document.getElementById('btnAuthAction').addEventListener('click', openAuthModal);
-      document.getElementById('btnConnectionStatus').addEventListener('click', () => switchTab('admin'));
-      document.getElementById('btnBannerConnect').addEventListener('click', () => switchTab('admin'));
+      document.getElementById('btnQuickLogout').addEventListener('click', performLogout);
 
-      // Quick search
       const qInput = document.getElementById('quickSearchInput');
       const qRes = document.getElementById('quickSearchResults');
       qInput.addEventListener('input', () => {
@@ -2101,11 +1679,8 @@
           : '<div class="px-3.5 py-2.5 text-xs text-slate-400">Tidak ditemukan.</div>';
         qRes.classList.remove('hidden');
       });
-      document.addEventListener('click', (e) => {
-        if (!qInput.contains(e.target) && !qRes.contains(e.target)) qRes.classList.add('hidden');
-      });
+      document.addEventListener('click', (e) => { if (!qInput.contains(e.target) && !qRes.contains(e.target)) qRes.classList.add('hidden'); });
 
-      // Tree controls & pan/zoom
       document.getElementById('treeRootSelect').addEventListener('change', renderTree);
       document.getElementById('treeGenFilter').addEventListener('change', renderTree);
       document.getElementById('btnZoomIn').addEventListener('click', () => { state.treeZoom = Math.min(1.6, +(state.treeZoom + 0.15).toFixed(2)); applyTreeTransform(); });
@@ -2114,21 +1689,10 @@
 
       const viewport = document.getElementById('treeViewport');
       let dragging = false, startX = 0, startY = 0;
-      viewport.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('button')) return;
-        dragging = true;
-        startX = e.clientX - state.treePan.x;
-        startY = e.clientY - state.treePan.y;
-      });
-      window.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        state.treePan.x = e.clientX - startX;
-        state.treePan.y = e.clientY - startY;
-        applyTreeTransform();
-      });
+      viewport.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; dragging = true; startX = e.clientX - state.treePan.x; startY = e.clientY - state.treePan.y; });
+      window.addEventListener('pointermove', (e) => { if (!dragging) return; state.treePan.x = e.clientX - startX; state.treePan.y = e.clientY - startY; applyTreeTransform(); });
       window.addEventListener('pointerup', () => { dragging = false; });
 
-      // Anggota filters & view toggle
       ['filterAnggotaSearch', 'filterAnggotaGen', 'filterAnggotaGender', 'filterAnggotaStatus'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderAnggota);
         document.getElementById(id).addEventListener('change', renderAnggota);
@@ -2146,76 +1710,47 @@
         renderAnggota();
       });
 
-      // Add buttons
       document.getElementById('btnAddAnggota').addEventListener('click', () => openAnggotaModal());
       document.getElementById('btnAddPernikahan').addEventListener('click', () => openPernikahanModal());
       document.getElementById('btnAddRelasi').addEventListener('click', openRelasiModal);
-      document.getElementById('btnAddMedia').addEventListener('click', openMediaModal);
-      document.getElementById('btnAddUser').addEventListener('click', () => openUserModal());
-
-      // Kinship & Media filters
       document.getElementById('btnCheckKinship').addEventListener('click', computeKinship);
-      document.getElementById('filterMediaSearch').addEventListener('input', renderMedia);
-      document.getElementById('filterMediaTipe').addEventListener('change', renderMedia);
 
-      // Admin actions
-      document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
-        const url = document.getElementById('inputGasUrl').value.trim();
-        if (!url || !/^https:\/\/script\.google\.com\//i.test(url)) {
-          showToast('Masukkan URL Web App Google Apps Script yang valid (https://script.google.com/...).', 'error');
-          return;
-        }
-        safeSetStorage(STORAGE_KEYS.GAS_URL, url);
-        loadAppData();
-      });
-      document.getElementById('btnUseDemo').addEventListener('click', () => {
-        safeSetStorage(STORAGE_KEYS.GAS_URL, null);
-        state.gasUrl = '';
-        state.isDemo = true;
-        loadDemoFallback();
-        renderAll();
-        showToast('Beralih ke Mode Demo Lokal.', 'info');
-      });
-      document.getElementById('btnExportCsv').addEventListener('click', exportAnggotaCsv);
-      document.getElementById('btnExportJson').addEventListener('click', exportBackupJson);
-      document.getElementById('btnRefreshTrash').addEventListener('click', refreshAdminExtras);
-      document.getElementById('btnRefreshAudit').addEventListener('click', refreshAdminExtras);
-
-      document.getElementById('formAppConfig').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        try {
-          for (const [k, v] of fd.entries()) {
-            await apiCall('save_config', { config_key: k, config_value: v });
-            state.config[k] = v;
-          }
-          showToast('Konfigurasi aplikasi berhasil diperbarui.');
-          renderAll();
-        } catch (err) { showToast(err.message, 'error'); }
-      });
-
-      // Modal & Drawer close
       document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
-      document.getElementById('detailDrawerOverlay').addEventListener('click', (e) => {
-        if (e.target.id === 'detailDrawerOverlay') closeDrawer();
-      });
+      document.getElementById('detailDrawerOverlay').addEventListener('click', (e) => { if (e.target.id === 'detailDrawerOverlay') closeDrawer(); });
       document.getElementById('btnCloseModal').addEventListener('click', closeModal);
-      document.getElementById('modalOverlay').addEventListener('click', (e) => {
-        if (e.target.id === 'modalOverlay') closeModal();
-      });
+      document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target.id === 'modalOverlay') closeModal(); });
 
-      // Global delegated click handlers
       document.body.addEventListener('click', (e) => {
         const openMem = e.target.closest('[data-open-member]');
         if (openMem) { openMemberDetail(openMem.dataset.openMember); qRes.classList.add('hidden'); return; }
 
+        const photoMem = e.target.closest('[data-photo-member]');
+        if (photoMem) { openMemberPhotoModal(photoMem.dataset.photoMember); return; }
+
+        const delPhoto = e.target.closest('[data-del-photo]');
+        if (delPhoto) {
+          const id = delPhoto.dataset.delPhoto;
+          openConfirmModal('Hapus foto profil anggota ini?', async () => {
+            try {
+              await apiCall('delete_member_photo', { anggota_id: id });
+              showToast('Foto profil dihapus.');
+              if (!state.isDemo) await loadAppData(); else renderAll();
+              openMemberDetail(id);
+            } catch (err) { showToast(err.message, 'error'); }
+          });
+          return;
+        }
+
         const editMem = e.target.closest('[data-edit-member]');
         if (editMem) { openAnggotaModal(editMem.dataset.editMember); return; }
+
+        const quickChild = e.target.closest('[data-quick-child]');
+        if (quickChild) { openAnggotaModal('', quickChild.dataset.quickChild); return; }
 
         const delMem = e.target.closest('[data-del-member]');
         if (delMem) {
           const id = delMem.dataset.delMember;
-          openConfirmModal('Hapus sementara anggota ini? Data masih dapat dipulihkan oleh Admin.', async () => {
+          openConfirmModal('Hapus sementara anggota ini? Data masih dapat dipulihkan oleh Super Admin.', async () => {
             try {
               await apiCall('delete_anggota', { id });
               closeDrawer();
@@ -2235,7 +1770,7 @@
           openConfirmModal('Hapus sementara data pernikahan ini?', async () => {
             try {
               await apiCall('delete_pernikahan', { id });
-              showToast('Data pernikahan dihapus sementara.');
+              showToast('Data pernikahan dihapus.');
               if (!state.isDemo) await loadAppData(); else renderAll();
             } catch (err) { showToast(err.message, 'error'); }
           });
@@ -2248,55 +1783,15 @@
           openConfirmModal('Hapus sementara relasi orangtua-anak ini?', async () => {
             try {
               await apiCall('delete_relasi', { id });
-              showToast('Relasi dihapus sementara.');
+              showToast('Relasi dihapus.');
               if (!state.isDemo) await loadAppData(); else renderAll();
             } catch (err) { showToast(err.message, 'error'); }
           });
-          return;
-        }
-
-        const delMed = e.target.closest('[data-del-media]');
-        if (delMed) {
-          const id = delMed.dataset.delMedia;
-          openConfirmModal('Hapus sementara arsip media ini?', async () => {
-            try {
-              await apiCall('delete_media', { id });
-              showToast('Arsip media dihapus sementara.');
-              if (!state.isDemo) await loadAppData(); else renderAll();
-            } catch (err) { showToast(err.message, 'error'); }
-          });
-          return;
-        }
-
-        const editUsr = e.target.closest('[data-edit-user]');
-        if (editUsr) { openUserModal(editUsr.dataset.editUser); return; }
-
-        const restoreBtn = e.target.closest('[data-restore-id]');
-        if (restoreBtn) {
-          const tabel = restoreBtn.dataset.restoreTabel;
-          const id = restoreBtn.dataset.restoreId;
-          apiCall('restore_record', { tabel, id }).then(() => {
-            showToast('Data ' + id + ' berhasil dipulihkan.');
-            if (!state.isDemo) loadAppData(); else renderAll();
-          }).catch(err => showToast(err.message, 'error'));
-          return;
-        }
-
-        const demoRole = e.target.closest('[data-demo-role]');
-        if (demoRole) {
-          const r = demoRole.dataset.demoRole;
-          state.session = { user_id: 'DEMO-' + r.toUpperCase(), email: r + '@demo.local', nama_tampilan: 'Demo ' + r.toUpperCase(), role: r, anggota_id: '' };
-          closeModal();
-          showToast('Beralih ke role Demo: ' + r.toUpperCase());
-          renderAll();
         }
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      initEvents();
-      loadAppData();
-    });
+    window.addEventListener('DOMContentLoaded', () => { initEvents(); loadAppData(); });
   </script>
 </body>
 </html>
