@@ -36,6 +36,14 @@
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     .animate-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes spinReverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+    @keyframes shimmerBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+    @keyframes pulseSoft { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.08); opacity: 0.85; } }
+    .loader-ring-outer { animation: spinSlow 2.2s linear infinite; }
+    .loader-ring-inner { animation: spinReverse 1.5s linear infinite; }
+    .loader-emblem { animation: pulseSoft 1.8s ease-in-out infinite; }
+    .loader-bar-fill { animation: shimmerBar 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
   </style>
 </head>
 <body class="font-sans antialiased text-slate-800 flex items-center justify-center p-2 sm:p-4 min-h-screen">
@@ -187,6 +195,26 @@
     </div>
   </div>
 
+  <!-- ===================== ANIMATED LOADING OVERLAY ===================== -->
+  <div id="appLoaderOverlay" class="hidden fixed inset-0 z-[80] bg-slate-950/65 backdrop-blur-md flex items-center justify-center p-4 transition-opacity duration-300">
+    <div class="animate-pop bg-white/95 rounded-3xl shadow-2xl border border-stone-200/80 p-7 sm:p-8 w-full max-w-sm text-center space-y-5">
+      <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
+        <div class="loader-ring-outer absolute inset-0 rounded-full border-[3px] border-emerald-100 border-t-emeraldDeep border-r-amber-500"></div>
+        <div class="loader-ring-inner absolute inset-2.5 rounded-full border-[3px] border-amber-100 border-b-amber-600 border-l-emerald-600"></div>
+        <div class="loader-emblem w-12 h-12 rounded-2xl bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <h3 id="appLoaderTitle" class="font-display font-extrabold text-lg text-slate-900">Memuat Silsilah Keluarga</h3>
+        <p id="appLoaderSubtitle" class="text-xs text-slate-500 leading-relaxed">Menghubungkan sesi &amp; menyinkronkan database...</p>
+      </div>
+      <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+        <div class="loader-bar-fill w-2/5 h-full rounded-full bg-gradient-to-r from-emeraldDeep via-emerald-500 to-amber-500"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODERN INFO POPUP -->
   <div id="infoPopupOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="animate-pop bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-stone-200">
@@ -255,6 +283,18 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function showAppLoader(title = 'Memuat Data...', subtitle = 'Mohon tunggu sebentar, sedang menyinkronkan database...') {
+      const ov = document.getElementById('appLoaderOverlay');
+      if (!ov) return;
+      document.getElementById('appLoaderTitle').textContent = title;
+      document.getElementById('appLoaderSubtitle').textContent = subtitle;
+      ov.classList.remove('hidden');
+    }
+    function hideAppLoader() {
+      const ov = document.getElementById('appLoaderOverlay');
+      if (ov) ov.classList.add('hidden');
+    }
+
     function closeInfoPopup() {
       document.getElementById('infoPopupOverlay').classList.add('hidden');
       if (typeof infoPopupCallback === 'function') {
@@ -302,12 +342,13 @@
         inp.type = inp.type === 'password' ? 'text' : 'password';
       });
 
-      // LOGIN
+      // LOGIN DENGAN ANIMASI LOADING MENARIK
       document.getElementById('formLogin').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('btnSubmitLogin');
         btn.disabled = true;
         btn.textContent = 'Memeriksa akun...';
+        showAppLoader('Memverifikasi Akun...', 'Memeriksa Username & Password pada database Silsilah Keluarga...');
         try {
           const fd = new FormData(e.target);
           const res = await apiCall('login', {
@@ -316,21 +357,20 @@
           });
           safeSetStorage(STORAGE_KEYS.TOKEN, res.token);
           safeSetStorage(STORAGE_KEYS.SESSION, JSON.stringify(res.session));
-          showInfoPopup(
-            'Login Berhasil',
-            `Selamat datang, ${res.session.nama_tampilan}! Anda masuk dengan role ${res.session.role}.`,
-            'success',
-            () => {
-              if (isEmbedded) {
-                window.parent.postMessage({ type: 'SILSILAH_AUTH_SUCCESS', token: res.token, session: res.session }, '*');
-              } else {
-                window.location.href = 'index.html';
-              }
-            }
+          showAppLoader(
+            `Selamat Datang, ${res.session.nama_tampilan}!`,
+            `Login berhasil sebagai ${res.session.role}. Membuka aplikasi Silsilah Keluarga...`
           );
+          setTimeout(() => {
+            if (isEmbedded) {
+              window.parent.postMessage({ type: 'SILSILAH_AUTH_SUCCESS', token: res.token, session: res.session }, '*');
+            } else {
+              window.location.href = 'index.html';
+            }
+          }, 450);
         } catch (err) {
+          hideAppLoader();
           showInfoPopup('Login Gagal', err.message, 'error');
-        } finally {
           btn.disabled = false;
           btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i> Masuk Sekarang';
           if (window.lucide) lucide.createIcons();
@@ -448,7 +488,7 @@
             otp: otp
           });
           statusEl.className = 'text-[11px] text-emerald-700 mt-1.5 text-center font-bold';
-          statusEl.textContent = 'Kode OTP cocok! Melanjutkan pembuatan password...';
+          statusEl.textContent = 'Kode OTP cocok & OTP sementara terhapus otomatis! Melanjutkan pembuatan password...';
           showRegStep('regStepPassword');
           showInfoPopup('OTP Terverifikasi', res.message, 'success', () => {
             document.getElementById('regPass1').focus();
