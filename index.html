@@ -77,6 +77,13 @@
       animation: treePulseRing 1.1s ease-in-out 3;
       z-index: 35 !important;
     }
+    @keyframes familyPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(15, 76, 58, 0.35); border-color: #0F4C3A; }
+      50% { box-shadow: 0 0 0 8px rgba(15, 76, 58, 0); border-color: #0F4C3A; }
+    }
+    .family-group-highlight {
+      animation: familyPulse 1s ease-in-out 2;
+    }
     .collapse-pill {
       transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
     }
@@ -318,13 +325,13 @@
     </section>
 
     <!-- ===================== VIEW 2: POHON SILSILAH MODERN & INTERAKTIF ===================== -->
-    <section id="view-tree" class="tab-view hidden space-y-3.5">
-      <!-- Modern Command Bar -->
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200/90 shadow-sm space-y-3">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <section id="view-tree" class="tab-view hidden space-y-3">
+      <!-- Modern Compact Command Bar (Pencarian & Filter Collapse secara default) -->
+      <div class="bg-white rounded-2xl p-3 sm:p-3.5 border border-stone-200/90 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emeraldDeep to-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <i data-lucide="git-branch" class="w-4.5 h-4.5"></i>
+              <i data-lucide="git-branch" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
               <h2 class="font-display font-bold text-sm sm:text-base text-slate-900 leading-tight">Pohon Silsilah Interaktif</h2>
@@ -333,43 +340,52 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button id="btnToggleTreeSearch" type="button" aria-expanded="false" class="relative inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 text-xs font-semibold text-emeraldDeep transition" title="Buka / tutup pencarian &amp; filter pohon">
+              <i data-lucide="search" class="w-3.5 h-3.5"></i>
+              <span>Cari &amp; Filter</span>
+              <span id="treeFilterActiveDot" class="hidden w-2 h-2 rounded-full bg-amber-500"></span>
+              <i data-lucide="chevron-down" id="treeSearchChevron" class="w-3.5 h-3.5 transition-transform duration-200"></i>
+            </button>
             <button id="btnTreeExpandAll" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-emerald-50 hover:border-emerald-300 hover:text-emeraldDeep text-xs font-semibold text-slate-700 transition" title="Tampilkan semua cabang keturunan">
               <i data-lucide="unfold-vertical" class="w-3.5 h-3.5"></i> Buka Semua
             </button>
             <button id="btnTreeCollapseAll" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-xl border border-stone-200 bg-stone-50 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 text-xs font-semibold text-slate-700 transition" title="Sembunyikan cabang keturunan agar ringkas">
-              <i data-lucide="fold-vertical" class="w-3.5 h-3.5"></i> Ringkas Cabang
-            </button>
-            <button id="btnTreeAddRoot" type="button" class="member-add-only hidden inline-flex items-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-xl bg-emeraldDeep text-white text-xs font-semibold hover:bg-emerald-900 shadow-sm transition">
-              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Anggota
+              <i data-lucide="fold-vertical" class="w-3.5 h-3.5"></i> Ringkas
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 pt-2.5 border-t border-stone-100">
-          <div class="lg:col-span-5">
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari &amp; Fokus Anggota di Pohon</label>
-            <div id="treeFindMemberCombo"></div>
-          </div>
-          <div class="lg:col-span-4">
-            <label for="treeRootSelect" class="block text-[11px] font-semibold text-slate-500 mb-1">Fokus Leluhur / Cabang</label>
-            <select id="treeRootSelect" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emeraldDeep focus:outline-none">
-              <option value="ALL">Semua Generasi (Tampilan Lengkap)</option>
-            </select>
-          </div>
-          <div class="lg:col-span-3">
-            <label for="treeGenFilter" class="block text-[11px] font-semibold text-slate-500 mb-1">Batas Generasi</label>
-            <select id="treeGenFilter" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emeraldDeep focus:outline-none">
-              <option value="99">Semua Generasi</option>
-              <option value="2">Maks 2 Generasi</option>
-              <option value="3">Maks 3 Generasi</option>
-              <option value="4">Maks 4 Generasi</option>
-            </select>
+        <!-- Collapsible Search & Filter Panel (Default Tertutup) -->
+        <div id="treeSearchPanel" class="hidden mt-3 pt-3 border-t border-stone-100 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+            <div class="lg:col-span-5">
+              <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cari &amp; Fokus Anggota di Pohon</label>
+              <div id="treeFindMemberCombo"></div>
+            </div>
+            <div class="lg:col-span-4">
+              <label for="treeRootSelect" class="block text-[11px] font-semibold text-slate-500 mb-1">Fokus Leluhur / Cabang</label>
+              <select id="treeRootSelect" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emeraldDeep focus:outline-none">
+                <option value="ALL">Semua Generasi (Tampilan Lengkap)</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label for="treeGenFilter" class="block text-[11px] font-semibold text-slate-500 mb-1">Batas Generasi</label>
+              <select id="treeGenFilter" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emeraldDeep focus:outline-none">
+                <option value="99">Semua Generasi</option>
+                <option value="2">Maks 2 Generasi</option>
+                <option value="3">Maks 3 Generasi</option>
+                <option value="4">Maks 4 Generasi</option>
+              </select>
+            </div>
+            <div class="lg:col-span-1">
+              <button id="btnTreeResetFilter" type="button" class="w-full px-3 py-2.5 sm:py-2 rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-slate-600 transition" title="Reset pencarian &amp; filter">Reset</button>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Interactive Canvas Viewport -->
-      <div id="treeViewport" class="tree-viewport relative w-full h-[70vh] min-h-[460px] sm:h-[670px] rounded-3xl border border-stone-200/90 overflow-hidden shadow-inner">
+      <div id="treeViewport" class="tree-viewport relative w-full h-[74vh] min-h-[480px] sm:h-[690px] rounded-3xl border border-stone-200/90 overflow-hidden shadow-inner">
         <!-- Floating Top-Left Legend Pill (Collapsible) -->
         <div class="tree-hud absolute top-3 left-3 z-30 max-w-[calc(100%-1.5rem)]">
           <div class="bg-white/90 backdrop-blur-md border border-stone-200/90 rounded-2xl shadow-md overflow-hidden">
@@ -394,6 +410,13 @@
           </div>
         </div>
 
+        <!-- Floating Bottom-Left Add Member FAB (Melayang & Tidak Mengganggu Pohon) -->
+        <button id="btnTreeAddRoot" type="button" class="tree-hud member-add-only hidden absolute bottom-3 left-3 z-30 inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:px-4 sm:py-2.5 rounded-full bg-emeraldDeep/95 hover:bg-emerald-900 active:scale-95 text-white text-xs font-bold shadow-lg shadow-emeraldDeep/25 ring-2 ring-white/85 backdrop-blur-md transition" title="Tambah Anggota Keluarga Baru">
+          <i data-lucide="user-plus" class="w-4 h-4 shrink-0"></i>
+          <span class="hidden sm:inline">Tambah Anggota</span>
+          <span class="sm:hidden">Tambah</span>
+        </button>
+
         <!-- Floating Bottom-Right Glass HUD Controls -->
         <div class="tree-hud absolute bottom-3 right-3 z-30 flex items-center gap-1 bg-white/92 backdrop-blur-md border border-stone-200/90 rounded-2xl p-1.5 shadow-lg">
           <button id="btnZoomOut" type="button" class="p-2 rounded-xl hover:bg-stone-100 text-slate-700 transition" title="Perkecil"><i data-lucide="zoom-out" class="w-4 h-4"></i></button>
@@ -413,14 +436,17 @@
       </div>
     </section>
 
-    <!-- ===================== VIEW 3: DIREKTORI ANGGOTA ===================== -->
+    <!-- ===================== VIEW 3: DIREKTORI ANGGOTA (DIKELOMPOKKAN PER KELUARGA) ===================== -->
     <section id="view-anggota" class="tab-view hidden space-y-4">
-      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 flex-1">
-          <div class="relative col-span-2 sm:flex-1 sm:min-w-[200px]">
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-stone-200 shadow-sm space-y-3">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <div class="relative col-span-2 sm:flex-1 sm:min-w-[210px]">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="filterAnggotaSearch" type="text" placeholder="Cari nama, panggilan, tempat lahir..." class="w-full pl-9 pr-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
+            <input id="filterAnggotaSearch" type="text" placeholder="Cari nama anggota, keluarga, tempat lahir..." class="w-full pl-9 pr-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-sm focus:ring-2 focus:ring-emeraldDeep focus:outline-none" />
           </div>
+          <select id="filterAnggotaKeluarga" class="col-span-2 sm:col-span-1 sm:max-w-[230px] px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-sm bg-white focus:ring-2 focus:ring-emeraldDeep focus:outline-none">
+            <option value="">Semua Keluarga</option>
+          </select>
           <select id="filterAnggotaGen" class="px-3 py-2.5 sm:py-2 rounded-lg border border-stone-300 text-sm bg-white">
             <option value="">Semua Generasi</option>
           </select>
@@ -435,24 +461,39 @@
             <option value="Wafat">Wafat</option>
           </select>
         </div>
-        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
-          <div class="inline-flex rounded-lg border border-stone-200 p-0.5 bg-stone-50">
-            <button id="btnViewCards" type="button" class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold bg-white shadow-sm text-emeraldDeep">Kartu</button>
-            <button id="btnViewTable" type="button" class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold text-slate-600">Tabel</button>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-lg border border-stone-200 p-0.5 bg-stone-50">
+              <button id="btnViewFamily" type="button" class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold bg-white shadow-sm text-emeraldDeep">Per Keluarga</button>
+              <button id="btnViewCards" type="button" class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold text-slate-600">Kartu</button>
+              <button id="btnViewTable" type="button" class="px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold text-slate-600">Tabel</button>
+            </div>
+            <button id="btnToggleAllFamilies" type="button" class="inline-flex items-center gap-1 px-3 py-2 sm:py-1.5 rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-slate-700 transition">
+              <i data-lucide="fold-vertical" class="w-3.5 h-3.5"></i>
+              <span id="toggleAllFamiliesLabel">Ringkas Semua</span>
+            </button>
           </div>
-          <button id="btnReorderDirect" type="button" class="editor-only hidden inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emeraldDeep text-xs font-semibold hover:bg-emerald-100 transition">
-            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> Atur Urutan
-          </button>
-          <button id="btnAddAnggota" type="button" class="member-add-only hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg bg-emeraldDeep text-white text-xs sm:text-sm font-semibold hover:bg-emerald-900 transition shadow-sm">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Anggota
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnReorderDirect" type="button" class="editor-only hidden inline-flex items-center gap-1.5 px-3 py-2.5 sm:py-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emeraldDeep text-xs font-semibold hover:bg-emerald-100 transition">
+              <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i> Atur Urutan
+            </button>
+            <button id="btnAddAnggota" type="button" class="member-add-only hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg bg-emeraldDeep text-white text-xs sm:text-sm font-semibold hover:bg-emerald-900 transition shadow-sm">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Anggota
+            </button>
+          </div>
         </div>
       </div>
 
       <div id="anggotaCountInfo" class="text-xs text-slate-500 px-1">Menampilkan 0 anggota</div>
 
-      <div id="anggotaCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
+      <!-- Mode 1 (Default): Dikelompokkan Per Keluarga -->
+      <div id="anggotaFamilyWrap" class="space-y-4"></div>
 
+      <!-- Mode 2: Grid Kartu Semua Anggota -->
+      <div id="anggotaCardsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"></div>
+
+      <!-- Mode 3: Tabel -->
       <div id="anggotaTableWrap" class="hidden bg-white rounded-2xl border border-stone-200 shadow-sm overflow-x-auto">
         <table class="w-full text-left text-sm min-w-[640px]">
           <thead class="bg-stone-50 border-b border-stone-200 text-xs uppercase text-slate-500">
@@ -665,7 +706,9 @@
       orangtua_anak: [],
       arsip_media: [],
       activeTab: 'dashboard',
-      anggotaViewMode: 'cards',
+      anggotaViewMode: 'family',
+      collapsedFamilies: new Set(),
+      treeSearchOpen: false,
       treeZoom: 1,
       treePan: { x: 32, y: 32 },
       treeBounds: { w: 900, h: 600 },
@@ -1064,20 +1107,20 @@
     function openGuidePopup() {
       showInfoPopup(
         'Informasi & Panduan Silsilah Keluarga',
-        'Sistem arsip digital silsilah keluarga lintas generasi dengan pohon kekerabatan anti-tumpang tindih, collapse cabang, dan navigasi sentuh modern.',
+        'Sistem arsip digital silsilah keluarga lintas generasi dengan pohon kekerabatan anti-tumpang tindih, collapse cabang, dan direktori per keluarga.',
         'info',
         `<div class="space-y-2.5">
           <div class="p-2.5 rounded-xl bg-white border border-stone-200">
             <p class="font-bold text-emeraldDeep">1. Pohon Silsilah Interaktif &amp; Collapse Cabang</p>
-            <p class="text-slate-600 mt-0.5">Klik tombol <strong>−</strong> atau <strong>+ N</strong> di bawah pasangan untuk menyembunyikan/membuka cabang keturunan. Anda bisa menggeser 1 jari atau mencubit 2 jari (zoom) bebas di mana saja termasuk pada kartu anggota.</p>
+            <p class="text-slate-600 mt-0.5">Klik <strong>Cari &amp; Filter</strong> untuk membuka pencarian pohon, dan gunakan tombol melayang <strong>Tambah Anggota</strong> di kiri bawah kanvas. Klik <strong>−</strong> atau <strong>+ N</strong> di bawah pasangan untuk meringkas cabang.</p>
           </div>
           <div class="p-2.5 rounded-xl bg-white border border-stone-200">
-            <p class="font-bold text-emeraldDeep">2. Status Pernikahan &amp; Input Pasangan Langsung</p>
-            <p class="text-slate-600 mt-0.5">Pilih <strong>Belum Menikah</strong>, <strong>Menikah</strong>, <strong>Cerai Hidup</strong>, atau <strong>Cerai Mati</strong>. Jika sudah menikah/cerai, Anda bisa langsung mengisi detail pasangan baru tanpa perlu menambah anggota secara terpisah.</p>
+            <p class="font-bold text-emeraldDeep">2. Direktori Anggota Per Keluarga</p>
+            <p class="text-slate-600 mt-0.5">Pada menu <strong>Anggota</strong>, seluruh anggota dikelompokkan otomatis per keluarga inti agar mudah mencari dan melihat pasangan serta anak-anaknya.</p>
           </div>
           <div class="p-2.5 rounded-xl bg-white border border-stone-200">
-            <p class="font-bold text-emeraldDeep">3. Atur Urutan Anak &amp; Leluhur Gen 1</p>
-            <p class="text-slate-600 mt-0.5">Menyisipkan anak ke-N otomatis dapat menggeser saudara (+1) atau diatur manual via <strong>Atur Urutan</strong>. Menambah orangtua di atas Gen 1 otomatis menggeser seluruh generasi.</p>
+            <p class="font-bold text-emeraldDeep">3. Status Pernikahan &amp; Input Pasangan Langsung</p>
+            <p class="text-slate-600 mt-0.5">Pilih <strong>Belum Menikah</strong>, <strong>Menikah</strong>, <strong>Cerai Hidup</strong>, atau <strong>Cerai Mati</strong>. Anda bisa langsung mengisi detail pasangan baru tanpa perlu menambah anggota secara terpisah.</p>
           </div>
           <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
             <p class="font-bold text-amber-900">4. Hak Akses Akun</p>
@@ -1574,6 +1617,24 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function updateTreeFilterIndicator() {
+      const rootVal = document.getElementById('treeRootSelect').value;
+      const genVal = document.getElementById('treeGenFilter').value;
+      const hasActive = (rootVal && rootVal !== 'ALL') || (genVal && genVal !== '99');
+      const dot = document.getElementById('treeFilterActiveDot');
+      if (dot) dot.classList.toggle('hidden', !hasActive);
+    }
+
+    function setTreeSearchOpen(isOpen) {
+      state.treeSearchOpen = Boolean(isOpen);
+      const panel = document.getElementById('treeSearchPanel');
+      const btn = document.getElementById('btnToggleTreeSearch');
+      const chev = document.getElementById('treeSearchChevron');
+      if (panel) panel.classList.toggle('hidden', !state.treeSearchOpen);
+      if (btn) btn.setAttribute('aria-expanded', state.treeSearchOpen ? 'true' : 'false');
+      if (chev) chev.classList.toggle('rotate-180', state.treeSearchOpen);
+    }
+
     function populateFilterSelects() {
       const gens = [...new Set(state.anggota.map(a => Number(a.generasi) || 1))].sort((a, b) => a - b);
       const genSel = document.getElementById('filterAnggotaGen');
@@ -1581,11 +1642,21 @@
       genSel.innerHTML = '<option value="">Semua Generasi</option>' + gens.map(g => `<option value="${g}">Generasi ${g}</option>`).join('');
       genSel.value = prevGen;
 
+      const famSel = document.getElementById('filterAnggotaKeluarga');
+      if (famSel) {
+        const prevFam = famSel.value;
+        const { groups } = buildFamilyGroups(state.anggota);
+        famSel.innerHTML = '<option value="">Semua Keluarga (' + groups.length + ')</option>' +
+          groups.map(g => `<option value="${esc(g.id)}">Gen ${g.gen} — ${esc(g.title)} (${g.members.length})</option>`).join('');
+        if ([...famSel.options].some(o => o.value === prevFam)) famSel.value = prevFam;
+      }
+
       const sortedMembers = [...state.anggota].sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
       const rootSel = document.getElementById('treeRootSelect');
       const prevRoot = rootSel.value;
       rootSel.innerHTML = '<option value="ALL">Semua Generasi (Tampilan Lengkap)</option>' + sortedMembers.map(m => `<option value="${esc(m.id)}">Gen ${m.generasi} — ${esc(m.nama_lengkap)}</option>`).join('');
       if ([...rootSel.options].some(o => o.value === prevRoot)) rootSel.value = prevRoot;
+      updateTreeFilterIndicator();
 
       state.treeSearchCombo = initMemberCombobox(document.getElementById('treeFindMemberCombo'), {
         name: 'tree_find',
@@ -1594,7 +1665,10 @@
         placeholder: 'Ketik nama untuk langsung fokus ke kartu...',
         emptyLabel: '— Bersihkan fokus —',
         onChange: (val) => {
-          if (val) focusMemberOnTree(val);
+          if (val) {
+            focusMemberOnTree(val);
+            if (window.innerWidth < 1024) setTreeSearchOpen(false);
+          }
         }
       });
 
@@ -1734,11 +1808,9 @@
       const memberMap = new Map(members.map(m => [m.id, m]));
       const minGen = Math.min(...members.map(m => Number(m.generasi) || 1));
 
-      // Filter batas generasi
       const allowedMembers = members.filter(m => ((Number(m.generasi) || 1) - minGen + 1) <= maxGen);
       const allowedIds = new Set(allowedMembers.map(m => m.id));
 
-      // Peta relasi cepat dalam scope terlihat
       const parentsOfMap = {};
       const childrenOfMap = {};
       allowedMembers.forEach(m => { parentsOfMap[m.id] = []; childrenOfMap[m.id] = []; });
@@ -1759,7 +1831,6 @@
         marriagesOfMap[p.istri_id].push(p);
       });
 
-      // Tentukan daftar root awal (anggota tanpa orangtua di pohon, diurutkan per generasi)
       let rootCandidates = [];
       if (rootId && rootId !== 'ALL' && allowedIds.has(rootId)) {
         rootCandidates = [rootId];
@@ -1793,7 +1864,6 @@
         const unitId = 'UNIT:' + anchorId;
         unitParentMap[unitId] = parentUnitId;
 
-        // Kumpulkan pasangan yang belum dikunjungi (prioritaskan pernikahan pada generasi yang sama / langsung)
         const myMarriages = (marriagesOfMap[anchorId] || []).filter(p => {
           const spId = p.suami_id === anchorId ? p.istri_id : p.suami_id;
           return !visited.has(spId) && allowedIds.has(spId);
@@ -1807,7 +1877,6 @@
           const mar = myMarriages[0];
           const spId = mar.suami_id === anchorId ? mar.istri_id : mar.suami_id;
           const sp = memberMap.get(spId);
-          // Jika pasangan ini punya lebih dari 1 pernikahan, tetap jadikan anchor sebagai poros di unit ini
           unitMembers = (anchor.jenis_kelamin === 'P' && sp.jenis_kelamin !== 'P') ? [sp, anchor] : [anchor, sp];
           unitMarriages = [mar];
         } else if (myMarriages.length >= 2) {
@@ -1821,7 +1890,6 @@
           memberUnitMap[m.id] = unitId;
         });
 
-        // Kumpulkan seluruh anak dari anggota-anggota dalam unit ini (belum dikunjungi)
         const unitMemberIdSet = new Set(unitMembers.map(m => m.id));
         const candidateChildSet = new Set();
         unitMembers.forEach(m => {
@@ -1830,7 +1898,6 @@
           });
         });
 
-        // Kelompokkan anak ke cabang pernikahan spesifik atau orangtua tunggal agar urutan kiri-kanan tidak pernah bersilangan
         const branchMap = new Map();
         const getMemberIdx = (mid) => unitMembers.findIndex(m => m.id === mid);
 
@@ -1846,7 +1913,6 @@
             matchedMar = unitMarriages.find(p => pIds.has(p.suami_id) && pIds.has(p.istri_id)) || null;
           }
           if (!matchedMar && unitMarriages.length === 1 && rels.length === 1) {
-            // Jika hanya ada 1 pernikahan di unit, tautkan ke pernikahan tersebut
             matchedMar = unitMarriages[0];
           }
 
@@ -1876,7 +1942,6 @@
 
         const branches = [...branchMap.values()].sort((a, b) => a.sortOrder - b.sortOrder);
 
-        // Bangun sub-pohon anak secara rekursif
         branches.forEach(br => {
           br.childIds.forEach(cid => {
             if (!visited.has(cid)) {
@@ -1886,7 +1951,6 @@
           });
         });
 
-        // Hitung total keturunan (untuk label tombol collapse +N)
         function countMembersRecursive(u) {
           let total = u.members.length;
           u.branches.forEach(b => b.childUnits.forEach(cu => { total += countMembersRecursive(cu); }));
@@ -1925,7 +1989,6 @@
         }
       });
 
-      // Sertakan anggota terpisah (jika ada yang belum tersentuh)
       allowedMembers
         .sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap))
         .forEach(m => {
@@ -1939,7 +2002,6 @@
       state.treeMemberUnitMap = memberUnitMap;
       state.treeAllCollapsibleIds = allCollapsibleIds;
 
-      // Konstanta dimensi modern yang lega (anti-tumpang tindih)
       const CARD_W = 182;
       const CARD_H = 182;
       const COUPLE_GAP = 66;
@@ -1949,7 +2011,6 @@
       const LEFT_PAD = 132;
       const TOP_PAD = 56;
 
-      // PASS 1: Hitung lebar rekursif setiap sub-pohon (memperhatikan status collapse)
       function computeSubtreeWidth(u) {
         u.ownW = u.members.length * CARD_W + Math.max(0, u.members.length - 1) * COUPLE_GAP;
         const isCollapsed = state.collapsedUnits.has(u.id);
@@ -1974,10 +2035,9 @@
 
       rootUnits.forEach(u => computeSubtreeWidth(u));
 
-      // PASS 2: Penempatan koordinat Top-Down (setiap sub-pohon mendapat interval X eksklusif)
       const positions = {};
       const renderedUnits = [];
-      const genRowsUsed = new Map(); // rowIndex -> { genLabel, count }
+      const genRowsUsed = new Map();
       let maxX = 960;
       let maxY = 540;
 
@@ -2032,11 +2092,9 @@
       state.treePositions = positions;
       state.treeBounds = { w: maxX, h: maxY };
 
-      // PASS 3: Render HTML Kartu, Badge Generasi, Badge Pernikahan, Tombol Collapse & Jalur SVG
       let html = '';
       let svgPaths = '';
 
-      // Label baris generasi di sisi kiri
       [...genRowsUsed.entries()].sort((a, b) => a[0] - b[0]).forEach(([rowIdx, info]) => {
         const y = TOP_PAD + rowIdx * ROW_GAP;
         html += `
@@ -2051,7 +2109,6 @@
         const isCollapsed = state.collapsedUnits.has(u.id);
         const marriageAnchorMap = {};
 
-        // 3a. Render kartu anggota dalam unit
         u.members.forEach(m => {
           const pos = positions[m.id];
           const isWafat = String(m.status_hidup || '').toLowerCase() === 'wafat';
@@ -2092,7 +2149,6 @@
             </div>`;
         });
 
-        // 3b. Render garis & badge pernikahan dalam unit
         u.marriages.forEach((mar, mIdx) => {
           const pA = positions[mar.suami_id];
           const pB = positions[mar.istri_id];
@@ -2115,7 +2171,6 @@
                 ${(st.label !== 'Menikah' || yr) ? `<span class="mt-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full border shadow-xs whitespace-nowrap ${st.badgeBg}">${st.label !== 'Menikah' ? esc(st.label) : ''}${st.label !== 'Menikah' && yr ? ' ' : ''}${yr ? esc(yr) : ''}</span>` : ''}
               </div>`;
           } else {
-            // Pasangan ke-3 dst: lengkung rapi di atas kartu tanpa memotong kartu tengah
             const arcY = leftP.y - 20 - (mIdx * 12);
             const midX = (leftP.cx + rightP.cx) / 2;
             svgPaths += `<path d="M ${leftP.cx} ${leftP.top} L ${leftP.cx} ${arcY + 8} Q ${leftP.cx} ${arcY} ${leftP.cx + 8} ${arcY} L ${rightP.cx - 8} ${arcY} Q ${rightP.cx} ${arcY} ${rightP.cx} ${arcY + 8} L ${rightP.cx} ${rightP.top}" fill="none" stroke="${st.stroke}" stroke-width="2" ${dashAttr} />`;
@@ -2127,7 +2182,6 @@
           }
         });
 
-        // 3c. Tombol Collapse / Expand pada setiap unit yang punya keturunan
         if (u.descendantCount > 0) {
           let toggleX = u.ownStartX + u.ownW / 2;
           let toggleY = u.y + CARD_H + 16;
@@ -2148,7 +2202,6 @@
           }
         }
 
-        // 3d. Jalur SVG Ortogonal Halus ke Anak-Anak (jika tidak di-collapse)
         if (!isCollapsed && u.branches.length) {
           u.branches.forEach((br, bIdx) => {
             const childTargets = br.childUnits
@@ -2171,7 +2224,6 @@
             const minChildTop = Math.min(...childTargets.map(c => c.top));
             const railY = minChildTop - 36 - (bIdx * 16);
 
-            // Garis melengkung halus dari anchor ke setiap anak
             childTargets.forEach(cPos => {
               const d = buildOrthogonalPath(startX, startY, cPos.cx, cPos.top, railY);
               svgPaths += `<path d="${d}" fill="none" stroke="#0F4C3A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72" />`;
@@ -2200,7 +2252,6 @@
 
     function focusMemberOnTree(memberId) {
       if (!memberId) return;
-      // Buka semua leluhur yang sedang di-collapse agar kartu pasti terlihat
       let uId = state.treeMemberUnitMap[memberId];
       let changed = false;
       while (uId) {
@@ -2213,11 +2264,7 @@
       }
 
       state.treeHighlightId = memberId;
-      if (changed || !state.treePositions[memberId]) {
-        renderTree();
-      } else {
-        renderTree();
-      }
+      renderTree();
 
       const pos = state.treePositions[memberId];
       if (!pos) {
@@ -2272,72 +2319,366 @@
     }
 
     /* ==========================================================================
-     * VIEW 3: DIREKTORI ANGGOTA
+     * VIEW 3: DIREKTORI ANGGOTA — PENGELOMPOKAN PER KELUARGA + KARTU + TABEL
      * ========================================================================== */
+    function buildFamilyGroups(allMembers) {
+      const memberMap = new Map(allMembers.map(m => [m.id, m]));
+      const assigned = new Set();
+      const groups = [];
+      const memberToGroupId = {};
+
+      const getParentNames = (memberId) => {
+        const ps = state.orangtua_anak
+          .filter(r => r.anak_id === memberId)
+          .map(r => memberMap.get(r.orangtua_id))
+          .filter(Boolean);
+        if (!ps.length) return '';
+        return ps.map(p => p.nama_lengkap).join(' & ');
+      };
+
+      const sortedMarriages = [...state.pernikahan]
+        .filter(p => memberMap.has(p.suami_id) || memberMap.has(p.istri_id))
+        .sort((a, b) => {
+          const sA = memberMap.get(a.suami_id), iA = memberMap.get(a.istri_id);
+          const sB = memberMap.get(b.suami_id), iB = memberMap.get(b.istri_id);
+          const gA = Math.min(Number(sA?.generasi) || 99, Number(iA?.generasi) || 99);
+          const gB = Math.min(Number(sB?.generasi) || 99, Number(iB?.generasi) || 99);
+          if (gA !== gB) return gA - gB;
+          const oA = Math.min(Number(sA?.anak_ke) || 999, Number(iA?.anak_ke) || 999);
+          const oB = Math.min(Number(sB?.anak_ke) || 999, Number(iB?.anak_ke) || 999);
+          if (oA !== oB) return oA - oB;
+          return String(a.tanggal_menikah || '9999').localeCompare(String(b.tanggal_menikah || '9999'));
+        });
+
+      // 1. Unit Keluarga berdasarkan Pasangan Pernikahan
+      sortedMarriages.forEach(p => {
+        const suami = memberMap.get(p.suami_id);
+        const istri = memberMap.get(p.istri_id);
+        const headEntries = [];
+        if (suami && !assigned.has(suami.id)) {
+          headEntries.push({ member: suami, roleLabel: 'Suami' });
+          assigned.add(suami.id);
+        }
+        if (istri && !assigned.has(istri.id)) {
+          headEntries.push({ member: istri, roleLabel: 'Istri' });
+          assigned.add(istri.id);
+        }
+        if (!headEntries.length) return;
+
+        const famId = 'FAM-' + p.id;
+        headEntries.forEach(e => { memberToGroupId[e.member.id] = famId; });
+
+        const titleParts = [];
+        if (suami) titleParts.push(suami.nama_lengkap);
+        if (istri) titleParts.push(istri.nama_lengkap);
+        const title = 'Keluarga ' + titleParts.join(' & ');
+
+        const gen = Math.min(...headEntries.map(e => Number(e.member.generasi) || 1));
+        const orderHint = Math.min(...headEntries.map(e => Number(e.member.anak_ke) || 999));
+
+        const parentOrigins = [];
+        if (suami) { const po = getParentNames(suami.id); if (po) parentOrigins.push(po); }
+        if (istri) { const po = getParentNames(istri.id); if (po && !parentOrigins.includes(po)) parentOrigins.push(po); }
+
+        groups.push({
+          id: famId,
+          type: 'couple',
+          marriage: p,
+          suamiId: suami ? suami.id : '',
+          istriId: istri ? istri.id : '',
+          title,
+          gen,
+          orderHint,
+          parentOrigin: parentOrigins.join(' / '),
+          members: headEntries,
+          childFamilyIds: []
+        });
+      });
+
+      // 2. Unit Keluarga Orangtua Tunggal (punya anak tapi belum ada catatan pernikahan)
+      const singleParents = allMembers
+        .filter(m => !assigned.has(m.id) && state.orangtua_anak.some(r => r.orangtua_id === m.id && memberMap.has(r.anak_id)))
+        .sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || ((Number(a.anak_ke) || 999) - (Number(b.anak_ke) || 999)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+
+      singleParents.forEach(sp => {
+        if (assigned.has(sp.id)) return;
+        const famId = 'FAM-PAR-' + sp.id;
+        assigned.add(sp.id);
+        memberToGroupId[sp.id] = famId;
+        groups.push({
+          id: famId,
+          type: 'single_parent',
+          marriage: null,
+          suamiId: sp.jenis_kelamin === 'L' ? sp.id : '',
+          istriId: sp.jenis_kelamin === 'P' ? sp.id : '',
+          title: 'Keluarga ' + sp.nama_lengkap,
+          gen: Number(sp.generasi) || 1,
+          orderHint: Number(sp.anak_ke) || 999,
+          parentOrigin: getParentNames(sp.id),
+          members: [{ member: sp, roleLabel: sp.jenis_kelamin === 'P' ? 'Ibu' : 'Ayah' }],
+          childFamilyIds: []
+        });
+      });
+
+      const groupMap = new Map(groups.map(g => [g.id, g]));
+
+      // 3. Masukkan anak yang belum berkeluarga sendiri ke dalam grup keluarga orangtuanya
+      const remainingChildren = allMembers
+        .filter(m => !assigned.has(m.id))
+        .sort((a, b) => ((Number(a.anak_ke) || 999) - (Number(b.anak_ke) || 999)) || String(a.tanggal_lahir || '9999').localeCompare(String(b.tanggal_lahir || '9999')) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+
+      remainingChildren.forEach(child => {
+        const rels = state.orangtua_anak.filter(r => r.anak_id === child.id && memberMap.has(r.orangtua_id));
+        if (!rels.length) return;
+        let targetGroup = null;
+        const marRel = rels.find(r => r.pernikahan_id && groupMap.has('FAM-' + r.pernikahan_id));
+        if (marRel) {
+          targetGroup = groupMap.get('FAM-' + marRel.pernikahan_id);
+        } else {
+          for (const r of rels) {
+            const gid = memberToGroupId[r.orangtua_id];
+            if (gid && groupMap.has(gid)) { targetGroup = groupMap.get(gid); break; }
+          }
+        }
+        if (targetGroup) {
+          targetGroup.members.push({
+            member: child,
+            roleLabel: child.anak_ke ? ('Anak ke-' + child.anak_ke) : 'Anak'
+          });
+          assigned.add(child.id);
+          memberToGroupId[child.id] = targetGroup.id;
+        }
+      });
+
+      // Tautkan Keluarga Keturunan (anak yang sudah menikah & membentuk keluarga sendiri)
+      groups.forEach(g => {
+        const parentIds = [g.suamiId, g.istriId].filter(Boolean);
+        if (!parentIds.length) return;
+        const childIds = new Set();
+        state.orangtua_anak.forEach(r => {
+          if (g.marriage && r.pernikahan_id) {
+            if (r.pernikahan_id === g.marriage.id) childIds.add(r.anak_id);
+          } else if (parentIds.includes(r.orangtua_id)) {
+            childIds.add(r.anak_id);
+          }
+        });
+        const sortedC = [...childIds]
+          .map(cid => memberMap.get(cid))
+          .filter(Boolean)
+          .sort((a, b) => (Number(a.anak_ke) || 999) - (Number(b.anak_ke) || 999));
+        sortedC.forEach(c => {
+          const cFamId = memberToGroupId[c.id];
+          if (cFamId && cFamId !== g.id && !g.childFamilyIds.includes(cFamId)) {
+            g.childFamilyIds.push(cFamId);
+          }
+        });
+      });
+
+      // 4. Anggota yang belum tertaut pasangan maupun orangtua
+      const ungrouped = allMembers
+        .filter(m => !assigned.has(m.id))
+        .sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
+
+      if (ungrouped.length) {
+        groups.push({
+          id: 'FAM-LAINNYA',
+          type: 'ungrouped',
+          marriage: null,
+          suamiId: '',
+          istriId: '',
+          title: 'Anggota Belum Tertaut Keluarga',
+          gen: Math.min(...ungrouped.map(m => Number(m.generasi) || 1)),
+          orderHint: 9999,
+          parentOrigin: '',
+          members: ungrouped.map(m => ({ member: m, roleLabel: 'Anggota' })),
+          childFamilyIds: []
+        });
+      }
+
+      groups.sort((a, b) => {
+        if (a.type === 'ungrouped' && b.type !== 'ungrouped') return 1;
+        if (b.type === 'ungrouped' && a.type !== 'ungrouped') return -1;
+        if (a.gen !== b.gen) return a.gen - b.gen;
+        if (a.orderHint !== b.orderHint) return a.orderHint - b.orderHint;
+        return a.title.localeCompare(b.title);
+      });
+
+      return { groups, groupMap, memberToGroupId };
+    }
+
+    function renderMemberCardHtml(m, roleLabel = '') {
+      const contact = getContactDisplay(m);
+      const isWafat = String(m.status_hidup).toLowerCase() === 'wafat';
+      const rolePillCls = (roleLabel === 'Suami' || roleLabel === 'Ayah')
+        ? 'bg-sky-100 text-sky-800 border-sky-200'
+        : ((roleLabel === 'Istri' || roleLabel === 'Ibu')
+          ? 'bg-rose-100 text-rose-800 border-rose-200'
+          : 'bg-amber-50 text-amber-800 border-amber-200');
+      return `
+        <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm hover:border-emeraldDeep/50 transition flex flex-col justify-between gap-3">
+          <div class="flex items-start gap-3.5">
+            ${renderRoundAvatar(m, 'w-14 h-14')}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${roleLabel ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${rolePillCls}">${esc(roleLabel)}</span>` : ''}
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emeraldDeep">Gen ${esc(m.generasi)}</span>
+                ${!roleLabel && m.anak_ke ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">Anak ke-${esc(m.anak_ke)}</span>` : ''}
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${isWafat ? 'bg-stone-100 text-stone-600' : 'bg-sky-50 text-sky-700'}">${esc(m.status_hidup)}</span>
+              </div>
+              <h4 class="font-display font-bold text-slate-900 mt-1 truncate">${esc(m.nama_lengkap)}</h4>
+              <p class="text-xs text-slate-500 truncate">${esc(m.nama_panggilan || '—')} · ${esc(m.tempat_lahir || '—')}, ${esc(getBirthDisplay(m))}</p>
+            </div>
+          </div>
+          <div class="text-xs text-slate-600 bg-stone-50 rounded-xl p-2.5 space-y-1">
+            ${contact.hidden
+              ? `<p class="text-amber-700 flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Kontak dilindungi (${esc(contact.label)})</p>`
+              : `<p class="truncate"><span class="text-slate-400">HP:</span> ${esc(contact.hp || '—')}</p><p class="truncate"><span class="text-slate-400">Domisili:</span> ${esc(contact.alamat || '—')}</p>`}
+          </div>
+          <div class="flex items-center justify-between pt-1 gap-2">
+            <button type="button" data-open-member="${esc(m.id)}" class="py-1 text-xs font-semibold text-emeraldDeep hover:underline">Profil &amp; Relasi →</button>
+            <div class="flex items-center gap-3">
+              <button type="button" data-photo-member="${esc(m.id)}" class="py-1 text-xs font-semibold text-indigo-700 hover:underline">Foto</button>
+              ${canEdit() ? `<button type="button" data-edit-member="${esc(m.id)}" class="py-1 text-xs font-semibold text-slate-600 hover:text-slate-900">Edit</button>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function updateAnggotaViewButtons() {
+      const mode = state.anggotaViewMode;
+      const activeCls = 'px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold bg-white shadow-sm text-emeraldDeep';
+      const idleCls = 'px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold text-slate-600';
+      document.getElementById('btnViewFamily').className = mode === 'family' ? activeCls : idleCls;
+      document.getElementById('btnViewCards').className = mode === 'cards' ? activeCls : idleCls;
+      document.getElementById('btnViewTable').className = mode === 'table' ? activeCls : idleCls;
+      document.getElementById('btnToggleAllFamilies').classList.toggle('hidden', mode !== 'family');
+    }
+
     function renderAnggota() {
       const q = document.getElementById('filterAnggotaSearch').value.trim().toLowerCase();
+      const famFilter = document.getElementById('filterAnggotaKeluarga').value;
       const gen = document.getElementById('filterAnggotaGen').value;
       const jk = document.getElementById('filterAnggotaGender').value;
       const status = document.getElementById('filterAnggotaStatus').value;
 
+      const { groups: allFamilyGroups, groupMap, memberToGroupId } = buildFamilyGroups(state.anggota);
+
       const filtered = state.anggota.filter(m => {
+        if (famFilter && memberToGroupId[m.id] !== famFilter) return false;
         if (gen && String(m.generasi) !== gen) return false;
         if (jk && m.jenis_kelamin !== jk) return false;
         if (status && String(m.status_hidup).toLowerCase() !== status.toLowerCase()) return false;
         if (q) {
-          const hay = [m.nama_lengkap, m.nama_panggilan, m.tempat_lahir, m.alamat_domisili, m.catatan, m.id].join(' ').toLowerCase();
+          const famTitle = (groupMap.get(memberToGroupId[m.id])?.title || '');
+          const hay = [m.nama_lengkap, m.nama_panggilan, m.tempat_lahir, m.alamat_domisili, m.catatan, m.id, famTitle].join(' ').toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       }).sort((a, b) => (Number(a.generasi) - Number(b.generasi)) || ((Number(a.anak_ke) || 999) - (Number(b.anak_ke) || 999)) || a.nama_lengkap.localeCompare(b.nama_lengkap));
 
-      document.getElementById('anggotaCountInfo').textContent = `Menampilkan ${filtered.length} dari ${state.anggota.length} anggota aktif`;
+      const filteredIds = new Set(filtered.map(m => m.id));
+      const visibleGroups = allFamilyGroups
+        .map(g => ({
+          ...g,
+          visibleMembers: g.members.filter(e => filteredIds.has(e.member.id))
+        }))
+        .filter(g => g.visibleMembers.length > 0);
 
+      updateAnggotaViewButtons();
+
+      document.getElementById('anggotaCountInfo').textContent = state.anggotaViewMode === 'family'
+        ? `Menampilkan ${filtered.length} dari ${state.anggota.length} anggota dalam ${visibleGroups.length} kelompok keluarga`
+        : `Menampilkan ${filtered.length} dari ${state.anggota.length} anggota aktif`;
+
+      const familyWrap = document.getElementById('anggotaFamilyWrap');
       const cardsWrap = document.getElementById('anggotaCardsGrid');
       const tableWrap = document.getElementById('anggotaTableWrap');
+
+      familyWrap.classList.toggle('hidden', state.anggotaViewMode !== 'family');
       cardsWrap.classList.toggle('hidden', state.anggotaViewMode !== 'cards');
       tableWrap.classList.toggle('hidden', state.anggotaViewMode !== 'table');
 
+      // Perbarui label tombol Ringkas Semua / Buka Semua
+      const allCollapsed = visibleGroups.length > 0 && visibleGroups.every(g => state.collapsedFamilies.has(g.id));
+      const toggleLabelEl = document.getElementById('toggleAllFamiliesLabel');
+      if (toggleLabelEl) toggleLabelEl.textContent = allCollapsed ? 'Buka Semua' : 'Ringkas Semua';
+
       if (!filtered.length) {
+        familyWrap.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-stone-200">Tidak ada anggota atau keluarga yang sesuai filter.</div>';
         cardsWrap.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-stone-200">Tidak ada anggota yang sesuai filter.</div>';
         document.getElementById('anggotaTableBody').innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Tidak ada data.</td></tr>';
         return;
       }
 
-      cardsWrap.innerHTML = filtered.map(m => {
-        const contact = getContactDisplay(m);
-        const isWafat = String(m.status_hidup).toLowerCase() === 'wafat';
+      // 1. Render Mode Per Keluarga
+      const forceExpand = Boolean(q || famFilter);
+      familyWrap.innerHTML = visibleGroups.map(g => {
+        const isCollapsed = !forceExpand && state.collapsedFamilies.has(g.id);
+        const marStyle = g.marriage ? getMarriageStyle(g.marriage.status) : null;
+        const headerBg = g.type === 'ungrouped'
+          ? 'bg-stone-100/80 border-stone-200'
+          : 'bg-gradient-to-r from-emerald-50/90 via-white to-amber-50/50 border-stone-200';
+        const childLinks = (g.childFamilyIds || [])
+          .map(cid => groupMap.get(cid))
+          .filter(Boolean);
+
         return `
-          <div class="bg-white rounded-2xl p-4 border border-stone-200 shadow-sm hover:border-emeraldDeep/50 transition flex flex-col justify-between gap-3">
-            <div class="flex items-start gap-3.5">
-              ${renderRoundAvatar(m, 'w-14 h-14')}
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emeraldDeep">Gen ${esc(m.generasi)}</span>
-                  ${m.anak_ke ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800">Anak ke-${esc(m.anak_ke)}</span>` : ''}
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${isWafat ? 'bg-stone-100 text-stone-600' : 'bg-sky-50 text-sky-700'}">${esc(m.status_hidup)}</span>
+          <div id="fam-card-${esc(g.id)}" class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden transition">
+            <div class="px-4 py-3.5 ${headerBg} border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <button type="button" data-toggle-family="${esc(g.id)}" class="flex items-start sm:items-center gap-3 text-left min-w-0 flex-1 group">
+                <div class="w-9 h-9 rounded-xl ${g.type === 'ungrouped' ? 'bg-stone-200 text-slate-600' : 'bg-emeraldDeep text-white'} flex items-center justify-center shrink-0 shadow-xs">
+                  <i data-lucide="${g.type === 'ungrouped' ? 'users' : 'home'}" class="w-4 h-4"></i>
                 </div>
-                <h4 class="font-display font-bold text-slate-900 mt-1 truncate">${esc(m.nama_lengkap)}</h4>
-                <p class="text-xs text-slate-500 truncate">${esc(m.nama_panggilan || '—')} · ${esc(m.tempat_lahir || '—')}, ${esc(getBirthDisplay(m))}</p>
-              </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 group-hover:text-emeraldDeep transition truncate">${esc(g.title)}</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emeraldDeep">Gen ${g.gen}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-slate-600">${g.visibleMembers.length} anggota</span>
+                    ${marStyle && marStyle.label !== 'Menikah' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${marStyle.badgeBg}">${marStyle.icon} ${esc(marStyle.label)}</span>` : ''}
+                  </div>
+                  ${g.parentOrigin
+                    ? `<p class="text-[11px] text-slate-500 mt-0.5 truncate">Cabang dari: <span class="font-medium text-slate-700">${esc(g.parentOrigin)}</span></p>`
+                    : `<p class="text-[11px] text-slate-500 mt-0.5">${g.type === 'ungrouped' ? 'Anggota yang belum memiliki relasi pasangan atau orangtua' : 'Keluarga Inti / Generasi Awal'}</p>`}
+                </div>
+                <span class="p-1.5 rounded-lg bg-white/80 border border-stone-200 text-slate-500 shrink-0">
+                  <i data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200 ${isCollapsed ? '-rotate-90' : ''}"></i>
+                </span>
+              </button>
+
+              ${canAddAnggota() && g.type === 'couple' && g.suamiId && g.istriId ? `
+                <div class="flex items-center gap-1.5 shrink-0 pl-12 sm:pl-0">
+                  <button type="button" data-couple-child-ayah="${esc(g.suamiId)}" data-couple-child-ibu="${esc(g.istriId)}" data-couple-marriage-id="${esc(g.marriage ? g.marriage.id : '')}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emeraldDeep text-[11px] font-bold transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Anak
+                  </button>
+                </div>` : ''}
             </div>
-            <div class="text-xs text-slate-600 bg-stone-50 rounded-xl p-2.5 space-y-1">
-              ${contact.hidden
-                ? `<p class="text-amber-700 flex items-center gap-1.5"><i data-lucide="lock" class="w-3.5 h-3.5"></i> Kontak dilindungi (${esc(contact.label)})</p>`
-                : `<p class="truncate"><span class="text-slate-400">HP:</span> ${esc(contact.hp || '—')}</p><p class="truncate"><span class="text-slate-400">Domisili:</span> ${esc(contact.alamat || '—')}</p>`}
-            </div>
-            <div class="flex items-center justify-between pt-1 gap-2">
-              <button type="button" data-open-member="${esc(m.id)}" class="py-1 text-xs font-semibold text-emeraldDeep hover:underline">Profil &amp; Relasi →</button>
-              <div class="flex items-center gap-3">
-                <button type="button" data-photo-member="${esc(m.id)}" class="py-1 text-xs font-semibold text-indigo-700 hover:underline">Foto</button>
-                ${canEdit() ? `<button type="button" data-edit-member="${esc(m.id)}" class="py-1 text-xs font-semibold text-slate-600 hover:text-slate-900">Edit</button>` : ''}
+
+            <div class="${isCollapsed ? 'hidden' : ''} p-3.5 sm:p-4 bg-stone-50/50 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${g.visibleMembers.map(e => renderMemberCardHtml(e.member, e.roleLabel)).join('')}
               </div>
+
+              ${childLinks.length ? `
+                <div class="pt-2.5 border-t border-stone-200/80 flex flex-wrap items-center gap-1.5 text-xs">
+                  <span class="text-[11px] font-bold text-slate-500 mr-1 inline-flex items-center gap-1">
+                    <i data-lucide="git-branch" class="w-3.5 h-3.5 text-emeraldDeep"></i> Keluarga Keturunan:
+                  </span>
+                  ${childLinks.map(cf => `
+                    <button type="button" data-jump-family="${esc(cf.id)}" class="px-2.5 py-1 rounded-full bg-white hover:bg-emerald-50 border border-stone-200 hover:border-emerald-300 text-[11px] font-semibold text-emeraldDeep transition">
+                      → ${esc(cf.title.replace(/^Keluarga\s+/i, 'Kel. '))}
+                    </button>`).join('')}
+                </div>` : ''}
             </div>
           </div>`;
       }).join('');
 
+      // 2. Render Mode Kartu Datar
+      cardsWrap.innerHTML = filtered.map(m => renderMemberCardHtml(m, '')).join('');
+
+      // 3. Render Mode Tabel
       document.getElementById('anggotaTableBody').innerHTML = filtered.map(m => {
         const contact = getContactDisplay(m);
+        const famName = groupMap.get(memberToGroupId[m.id])?.title || '';
         return `
           <tr class="hover:bg-stone-50">
             <td class="px-4 py-3">
@@ -2345,7 +2686,7 @@
                 ${renderRoundAvatar(m, 'w-9 h-9')}
                 <div>
                   <div class="font-semibold text-slate-900">${esc(m.nama_lengkap)}</div>
-                  <div class="text-xs font-normal text-slate-400">${esc(m.nama_panggilan || m.id)}</div>
+                  <div class="text-xs font-normal text-slate-400">${esc(m.nama_panggilan || m.id)}${famName ? ' · ' + esc(famName.replace(/^Keluarga\s+/i, 'Kel. ')) : ''}</div>
                 </div>
               </div>
             </td>
@@ -2361,6 +2702,8 @@
             </td>
           </tr>`;
       }).join('');
+
+      if (window.lucide) lucide.createIcons();
     }
 
     /* ==========================================================================
@@ -3612,9 +3955,31 @@
       });
       document.addEventListener('click', (e) => { if (!qInput.contains(e.target) && !qRes.contains(e.target)) qRes.classList.add('hidden'); });
 
-      // Kontrol Pohon Silsilah
-      document.getElementById('treeRootSelect').addEventListener('change', () => { state.collapsedUnits.clear(); renderTree(); fitTreeToViewport(); });
-      document.getElementById('treeGenFilter').addEventListener('change', () => { renderTree(); fitTreeToViewport(); });
+      // Kontrol Pohon Silsilah (Toggle Pencarian Collapse & Filter)
+      document.getElementById('btnToggleTreeSearch').addEventListener('click', () => {
+        setTreeSearchOpen(!state.treeSearchOpen);
+      });
+      document.getElementById('btnTreeResetFilter').addEventListener('click', () => {
+        document.getElementById('treeRootSelect').value = 'ALL';
+        document.getElementById('treeGenFilter').value = '99';
+        if (state.treeSearchCombo) state.treeSearchCombo.setValue('', true);
+        state.collapsedUnits.clear();
+        updateTreeFilterIndicator();
+        renderTree();
+        fitTreeToViewport();
+      });
+
+      document.getElementById('treeRootSelect').addEventListener('change', () => {
+        state.collapsedUnits.clear();
+        updateTreeFilterIndicator();
+        renderTree();
+        fitTreeToViewport();
+      });
+      document.getElementById('treeGenFilter').addEventListener('change', () => {
+        updateTreeFilterIndicator();
+        renderTree();
+        fitTreeToViewport();
+      });
 
       document.getElementById('btnTreeExpandAll').addEventListener('click', () => {
         state.collapsedUnits.clear();
@@ -3625,7 +3990,6 @@
 
       document.getElementById('btnTreeCollapseAll').addEventListener('click', () => {
         state.collapsedUnits.clear();
-        // Ringkas seluruh cabang di bawah root utama (atau semua unit bercabang jika ingin sangat ringkas)
         const nonRootCollapsible = state.treeAllCollapsibleIds.filter(uid => Boolean(state.treeUnitParentMap[uid]));
         const targets = nonRootCollapsible.length ? nonRootCollapsible : state.treeAllCollapsibleIds;
         targets.forEach(uid => state.collapsedUnits.add(uid));
@@ -3656,7 +4020,7 @@
       document.getElementById('btnZoomFit').addEventListener('click', fitTreeToViewport);
       document.getElementById('btnZoomReset').addEventListener('click', () => { state.treeZoom = 1; state.treePan = { x: 32, y: 32 }; applyTreeTransform(); });
 
-      // GESTUR POINTER BEBAS (PAN 1 JARI & PINCH ZOOM 2 JARI TETAP AKTIF WALAU MENYENTUH KARTU ANGGOTA!)
+      // GESTUR POINTER BEBAS (PAN 1 JARI & PINCH ZOOM 2 JARI TETAP AKTIF WALAU MENYENTUH KARTU ANGGOTA)
       const viewport = document.getElementById('treeViewport');
       const activePointers = new Map();
       let dragging = false;
@@ -3667,7 +4031,6 @@
       let pinchStartCanvasMidX = 0, pinchStartCanvasMidY = 0;
 
       viewport.addEventListener('pointerdown', (e) => {
-        // Hanya abaikan tombol HUD melayang & tombol collapse (+/-); kartu anggota tetap bisa digeser & di-zoom!
         if (e.target.closest('[data-toggle-collapse], .tree-hud')) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
 
@@ -3734,7 +4097,6 @@
         }
 
         if (activePointers.size === 1) {
-          // Transisi mulus dari 2 jari kembali ke 1 jari tanpa lompat
           const remaining = Array.from(activePointers.values())[0];
           dragging = true;
           panStartX = remaining.x - state.treePan.x;
@@ -3757,20 +4119,35 @@
         zoomTreeAroundPoint(state.treeZoom + delta, e.clientX, e.clientY);
       }, { passive: false });
 
-      ['filterAnggotaSearch', 'filterAnggotaGen', 'filterAnggotaGender', 'filterAnggotaStatus'].forEach(id => {
-        document.getElementById(id).addEventListener('input', renderAnggota);
-        document.getElementById(id).addEventListener('change', renderAnggota);
+      // Filter & Tampilan Direktori Anggota
+      ['filterAnggotaSearch', 'filterAnggotaKeluarga', 'filterAnggotaGen', 'filterAnggotaGender', 'filterAnggotaStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', renderAnggota);
+        el.addEventListener('change', renderAnggota);
+      });
+
+      document.getElementById('btnViewFamily').addEventListener('click', () => {
+        state.anggotaViewMode = 'family';
+        renderAnggota();
       });
       document.getElementById('btnViewCards').addEventListener('click', () => {
         state.anggotaViewMode = 'cards';
-        document.getElementById('btnViewCards').className = 'px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold bg-white shadow-sm text-emeraldDeep';
-        document.getElementById('btnViewTable').className = 'px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold text-slate-600';
         renderAnggota();
       });
       document.getElementById('btnViewTable').addEventListener('click', () => {
         state.anggotaViewMode = 'table';
-        document.getElementById('btnViewTable').className = 'px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold bg-white shadow-sm text-emeraldDeep';
-        document.getElementById('btnViewCards').className = 'px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-md text-xs font-semibold text-slate-600';
+        renderAnggota();
+      });
+
+      document.getElementById('btnToggleAllFamilies').addEventListener('click', () => {
+        const { groups } = buildFamilyGroups(state.anggota);
+        const allCollapsed = groups.length > 0 && groups.every(g => state.collapsedFamilies.has(g.id));
+        if (allCollapsed) {
+          state.collapsedFamilies.clear();
+        } else {
+          groups.forEach(g => state.collapsedFamilies.add(g.id));
+        }
         renderAnggota();
       });
 
@@ -3787,6 +4164,35 @@
       document.getElementById('modalOverlay').addEventListener('click', (e) => { if (e.target.id === 'modalOverlay') closeModal(); });
 
       document.body.addEventListener('click', (e) => {
+        // Toggle Collapse / Expand Kelompok Keluarga di Menu Anggota
+        const toggleFam = e.target.closest('[data-toggle-family]');
+        if (toggleFam) {
+          const fid = toggleFam.dataset.toggleFamily;
+          if (state.collapsedFamilies.has(fid)) state.collapsedFamilies.delete(fid);
+          else state.collapsedFamilies.add(fid);
+          renderAnggota();
+          return;
+        }
+
+        // Lompat ke Keluarga Keturunan di Menu Anggota
+        const jumpFam = e.target.closest('[data-jump-family]');
+        if (jumpFam) {
+          const fid = jumpFam.dataset.jumpFamily;
+          state.collapsedFamilies.delete(fid);
+          const famSel = document.getElementById('filterAnggotaKeluarga');
+          if (famSel && famSel.value && famSel.value !== fid) famSel.value = '';
+          renderAnggota();
+          setTimeout(() => {
+            const targetEl = document.getElementById('fam-card-' + fid);
+            if (targetEl) {
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              targetEl.classList.add('family-group-highlight');
+              setTimeout(() => targetEl.classList.remove('family-group-highlight'), 2200);
+            }
+          }, 40);
+          return;
+        }
+
         const toggleCol = e.target.closest('[data-toggle-collapse]');
         if (toggleCol) {
           e.stopPropagation();
@@ -3799,7 +4205,6 @@
 
         const openMem = e.target.closest('[data-open-member]');
         if (openMem) {
-          // Cegah profil terbuka tak sengaja setelah drag/pinch di atas kartu pohon
           if (openMem.hasAttribute('data-tree-card') && Date.now() < state.suppressTreeClickUntil) return;
           openMemberDetail(openMem.dataset.openMember);
           qRes.classList.add('hidden');
